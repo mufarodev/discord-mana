@@ -1,0 +1,557 @@
+/* ===== Mana Tags, ListBox, Select, ComboBox, Tabs & Calendar/DatePickers ===== */
+
+/* Tag & TagGroup — 1:1 Canary CSS (448400.css _6v0VwV) */
+[data-mana-component="tag-group"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+[data-mana-component="tag-group"][data-layout="inline"] {
+  display: contents;
+}
+
+.mana-tag-list {
+  display: contents;
+}
+
+[data-mana-component="tag"] {
+  align-items: center;
+  background-color: var(--control-secondary-background-default);
+  border: 1px solid var(--control-secondary-border-default);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  color: var(--control-secondary-text-default);
+  cursor: pointer;
+  display: inline-flex;
+  gap: var(--space-8);
+  min-height: 40px;
+  outline: none;
+  padding: var(--space-4) var(--space-12);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 50ms ease-in, color 50ms ease-in, border-color 50ms ease-in, opacity 50ms ease-in;
+}
+
+[data-mana-component="tag"][data-variant="filter"] {
+  border-radius: var(--radius-round);
+}
+
+[data-mana-component="tag"]:hover:not([data-disabled="true"]) {
+  background-color: var(--control-secondary-background-hover);
+  border-color: var(--control-secondary-border-hover);
+  transition: background-color 0.15s ease-out, color 0.15s ease-out, border-color 0.15s ease-out;
+}
+
+[data-mana-component="tag"][data-size="xs"] {
+  border-radius: var(--radius-xs);
+  gap: var(--space-4);
+  min-height: 24px;
+  padding: 0 var(--space-8);
+}
+
+[data-mana-component="tag"][data-size="sm"] {
+  border-radius: var(--radius-xs);
+  gap: var(--space-4);
+  min-height: 30px;
+  padding: var(--space-4) var(--space-8);
+}
+
+[data-mana-component="tag"][data-size="md"] {
+  min-height: 40px;
+  padding: var(--space-4) var(--space-12);
+}
+
+[data-mana-component="tag"][data-selected="true"] {
+  background-color: var(--control-primary-background-default);
+  border-color: var(--control-primary-border-default);
+  color: var(--control-primary-text-default);
+}
+
+[data-mana-component="tag"][data-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mana-tag-remove {
+  align-items: center;
+  aspect-ratio: 1 / 1;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  outline: none;
+  padding: 2px;
+  transition: background-color 50ms ease-in, border-color 50ms ease-in;
+}
+
+.mana-tag-remove:hover {
+  background-color: var(--control-icon-only-background-hover);
+  border-color: var(--control-icon-only-border-hover);
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+}
+
+/* Select Dropdown Wrapper — 1:1 Canary CSS (332923.css .selectDropdown_vWC4bk) */
+.mana-select-dropdown {
+  background-color: var(--background-surface-higher);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 2px 8px 0 var(--opacity-black-16);
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  z-index: 10;
+}
+
+/* ListBox — 1:1 Canary CSS (448400.css _b5PEJH) */
+[data-mana-component="listbox"] {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
+  overflow-y: auto;
+  max-height: var(--custom-floating-layer-max-height, calc(var(--select-option-height, 40px) * 5 + var(--space-4) * 2));
+  width: 100%;
+  outline: none;
+}
+
+[data-mana-component="listbox"]:not([data-scrollable="true"]) {
+  scrollbar-width: none;
+}
+[data-mana-component="listbox"]:not([data-scrollable="true"])::-webkit-scrollbar {
+  height: 0;
+  width: 0;
+}
+
+.mana-listbox-group-label {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-8);
+  color: var(--text-muted);
+}
+
+.mana-listbox-option {
+  align-items: stretch;
+  background-color: transparent;
+  border-radius: var(--radius-xs);
+  box-sizing: border-box;
+  color: var(--text-strong);
+  cursor: pointer;
+  display: flex;
+  justify-content: flex-start;
+  transition: background-color 50ms ease-in;
+}
+
+.mana-listbox-option:hover:not([aria-disabled="true"]),
+.mana-listbox-option[data-focus-visible="true"]:not([aria-disabled="true"]) {
+  background-color: var(--background-mod-normal);
+  transition: background-color 0.15s ease-out;
+}
+
+.mana-listbox-option[aria-disabled="true"] {
+  background-color: transparent;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mana-listbox-option-content {
+  align-items: center;
+  box-sizing: border-box;
+  color: var(--text-strong);
+  display: flex;
+  flex-grow: 1;
+  gap: var(--space-8);
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: var(--select-option-height, 40px);
+  padding: calc(var(--space-xxs, 4px) - 1px) var(--space-4) calc(var(--space-xxs, 4px) - 1px) var(--space-8);
+}
+
+.mana-listbox-option-label {
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.mana-listbox-selected-icon {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  min-width: 24px;
+  padding: var(--space-xxs, 4px) var(--space-4);
+  color: var(--text-strong);
+}
+
+.mana-listbox-empty {
+  padding: var(--space-16);
+  text-align: center;
+  color: var(--text-subtle);
+}
+
+/* Select & SelectInputField & ComboBox — 1:1 Canary CSS (332923.css _vWC4bk) */
+[data-mana-component="select"],
+[data-mana-component="combobox"] {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+[data-mana-component="select"][data-full-width="true"],
+[data-mana-component="combobox"][data-full-width="true"] {
+  display: flex;
+  align-self: unset;
+  width: 100%;
+}
+
+[data-mana-component="select-input-field"] {
+  align-items: stretch;
+  display: grid;
+  gap: 0;
+  grid-template-columns: 1fr auto auto;
+  grid-template-rows: 1fr;
+  width: 100%;
+  cursor: pointer;
+  box-sizing: border-box;
+  border-radius: inherit;
+  outline: none;
+}
+
+[data-mana-component="select-input-field"]:not([data-inert="true"]):focus-within,
+[data-mana-component="select-input-field"]:not([data-inert="true"])[data-open="true"] {
+  outline: 2px solid var(--custom-input-focus-border-color, var(--input-border-active));
+  outline-offset: -2px;
+}
+
+[data-mana-component="select-input-field"][data-read-only="true"] {
+  cursor: default !important;
+}
+
+[data-mana-component="select-input-field"][data-disabled="true"] {
+  cursor: not-allowed !important;
+  opacity: 0.5;
+}
+
+.mana-select-button {
+  align-items: center;
+  background-color: transparent;
+  box-sizing: border-box;
+  display: flex;
+  gap: 4px;
+  max-width: 100%;
+  min-height: calc(var(--select-option-height, 40px) - 2px);
+  padding-inline-start: var(--space-4);
+  text-align: start;
+  width: 100%;
+  overflow: hidden;
+}
+
+.mana-select-placeholder,
+.mana-select-single-option {
+  align-items: center;
+  box-sizing: border-box;
+  display: inline-flex;
+  gap: var(--space-8);
+  justify-content: flex-start;
+  max-width: 100%;
+  min-width: 0;
+  flex-grow: 1;
+  padding-block: var(--space-xxs, 4px);
+  padding-inline: var(--space-8) var(--space-4);
+}
+
+.mana-select-placeholder {
+  color: var(--input-placeholder-text-default);
+}
+
+.mana-select-chevron-btn {
+  align-items: center;
+  background-color: transparent;
+  color: var(--icon-strong);
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  line-height: 0;
+  padding-block: 0;
+  padding-inline: 0 var(--space-4);
+  width: 36px;
+  box-sizing: border-box;
+}
+
+.mana-select-chevron {
+  display: block;
+  height: 20px;
+  width: 20px;
+  transform: rotateX(0deg);
+  transition: transform 0.2s ease-out;
+}
+
+.mana-select-chevron--open {
+  transform: rotateX(180deg);
+}
+
+.mana-select-clear {
+  align-items: center;
+  background-color: transparent;
+  border: 0;
+  color: var(--icon-subtle);
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  line-height: 0;
+  padding: 0 var(--space-4);
+  transition: color 0.2s ease-out;
+}
+
+.mana-select-clear:hover,
+.mana-select-clear:focus-visible {
+  color: var(--icon-strong);
+}
+
+/* Tabs — 1:1 Canary CSS (76ae0e0072aa3783.css _ydey4M) */
+[data-mana-component="tabs"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: 100%;
+}
+
+.mana-tabs-strip {
+  align-items: center;
+  display: flex;
+  position: relative;
+  width: 100%;
+}
+
+.mana-tabs-rail {
+  background-color: var(--border-subtle);
+  border-radius: var(--radius-round);
+  bottom: 0;
+  height: 2px;
+  left: 0;
+  position: absolute;
+  right: 0;
+}
+
+.mana-tabs-list {
+  align-items: center;
+  display: flex;
+  flex: 1 0 0;
+  gap: var(--space-32);
+  overflow-x: auto;
+  scrollbar-width: none;
+  position: relative;
+  z-index: 1;
+}
+
+.mana-tabs-list::-webkit-scrollbar {
+  display: none;
+}
+
+.mana-tab-item {
+  appearance: none;
+  background: none;
+  border: 0;
+  color: var(--text-subtle);
+  cursor: pointer;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-8);
+  justify-content: center;
+  outline: 0;
+  padding: 0 0 var(--space-16);
+  position: relative;
+  font-family: var(--font-primary);
+  white-space: nowrap;
+  transition-duration: var(--motion-spring-subtle-duration);
+  transition-property: color;
+  transition-timing-function: var(--motion-spring-subtle);
+}
+
+.mana-tab-item:hover:not(:disabled) {
+  color: var(--text-default);
+}
+
+.mana-tab-item[aria-selected="true"] {
+  color: var(--text-strong);
+}
+
+.mana-tab-item:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.mana-tab-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mana-tabs-indicator {
+  background-color: var(--tabs-indicator-default);
+  border-radius: var(--radius-round);
+  bottom: 0;
+  height: 2px;
+  left: 0;
+  position: absolute;
+  z-index: 2;
+  transition-duration: var(--motion-spring-subtle-duration);
+  transition-property: transform, width;
+  transition-timing-function: var(--motion-spring-subtle);
+}
+
+[data-mana-component="tabs"][data-variant="overlay"] .mana-tabs-indicator {
+  background-color: var(--tabs-indicator-overlay);
+}
+
+.mana-tab-panel {
+  outline: none;
+}
+
+/* Calendar & RangeCalendar — 1:1 Canary CSS (adb01a2603cc3892.css _02T8vR) */
+[data-mana-component="calendar"],
+[data-mana-component="range-calendar"] {
+  box-sizing: border-box;
+  color: var(--text-default);
+  padding: var(--space-12) var(--space-8);
+  width: fit-content;
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.mana-calendar-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--space-8);
+}
+
+.mana-calendar-months {
+  display: flex;
+  gap: var(--space-16);
+}
+
+.mana-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 40px);
+  row-gap: var(--space-4);
+  column-gap: 0;
+}
+
+.mana-calendar-weekday {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  width: 40px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.mana-calendar-cell {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 0;
+  background: transparent;
+  color: var(--text-default);
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-primary);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.mana-calendar-cell:hover:not(:disabled):not([data-selected="true"]):not([data-in-range="true"]) {
+  background-color: var(--background-mod-subtle);
+}
+
+.mana-calendar-cell[data-selected="true"] {
+  background-color: var(--control-primary-background-default);
+  color: var(--control-primary-text-default);
+}
+
+.mana-calendar-cell[data-in-range="true"] {
+  background-color: var(--datepicker-range-background-default);
+  border-radius: 0;
+  color: var(--text-strong);
+}
+
+.mana-calendar-cell[data-in-range="true"]:hover:not(:disabled) {
+  background-color: var(--datepicker-range-background-hover);
+}
+
+.mana-calendar-cell[data-selection-start="true"] {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-top-left-radius: var(--radius-sm);
+  border-bottom-left-radius: var(--radius-sm);
+}
+
+.mana-calendar-cell[data-selection-end="true"] {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-top-right-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+}
+
+.mana-calendar-cell[data-selection-start="true"][data-selection-end="true"] {
+  border-radius: var(--radius-sm);
+}
+
+.mana-calendar-cell:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  z-index: 3;
+}
+
+.mana-calendar-cell:disabled {
+  color: var(--text-muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* DatePicker & DateRangePicker — 1:1 Canary CSS (099515718a5b047e.css _vxox-C) */
+[data-mana-component="date-picker"],
+[data-mana-component="date-range-picker"] {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mana-datepicker-input-row {
+  align-items: center;
+  display: flex;
+  height: var(--control-input-height-md, 40px);
+  justify-content: space-between;
+  width: 100%;
+  padding-left: var(--space-8);
+  padding-right: var(--space-4);
+  gap: var(--space-8);
+  box-sizing: border-box;
+}
+
+.mana-datepicker-dialog {
+  background-color: var(--background-surface-higher);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 2px 8px 0 var(--opacity-black-16);
+  box-sizing: border-box;
+  max-height: 100%;
+  overflow: auto;
+}

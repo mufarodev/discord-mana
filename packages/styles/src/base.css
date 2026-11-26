@@ -1,0 +1,470 @@
+/* ===== Mana Base, Typography, Focus, Layout, Field & Visual Atoms ===== */
+
+.mana-hidden-visually {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mana-hidden-visually--show-on-focus:not(:focus):not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* FocusRing */
+.focus-rings-ring {
+  position: absolute;
+  pointer-events: none;
+  box-shadow: 0 0 0 3px var(--__adaptive-focus-ring-color, var(--border-focus));
+  border-radius: var(--__adaptive-focus-ring-radius, var(--radius-xs));
+  z-index: 1;
+}
+
+/* Clickable */
+.mana-clickable {
+  cursor: pointer;
+}
+
+.mana-clickable-container {
+  position: relative;
+}
+
+.mana-clickable-focus-target {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+/* Text & Heading */
+[data-text-variant] {
+  margin: 0;
+}
+
+.mana-text-default-color {
+  color: var(--text-default);
+}
+
+.mana-heading-default-color {
+  color: var(--text-strong);
+}
+
+.mana-text-selectable {
+  user-select: text;
+}
+
+.mana-text-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.mana-text-clamp-1 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mana-text-clamp-multi {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* rem scaling overrides for scaleFontToUserSetting (Canary 773047.css) */
+.mana-font-scaling[data-text-variant^="footnote/"] { font-size: 0.625rem; }
+.mana-font-scaling[data-text-variant^="body-xs/"],
+.mana-font-scaling[data-text-variant^="mono-md/"] { font-size: 0.75rem; }
+.mana-font-scaling[data-text-variant^="heading-xs/"],
+.mana-font-scaling[data-text-variant^="body-sm/"] { font-size: 0.875rem; }
+.mana-font-scaling[data-text-variant^="heading-sm/"],
+.mana-font-scaling[data-text-variant^="body-md/"],
+.mana-font-scaling[data-text-variant="display-xs"],
+.mana-font-scaling[data-text-variant="nitro-xs"] { font-size: 1rem; }
+.mana-font-scaling[data-text-variant^="heading-md/"] { font-size: 1.125rem; }
+.mana-font-scaling[data-text-variant^="heading-lg/"],
+.mana-font-scaling[data-text-variant^="body-lg/"] { font-size: 1.25rem; }
+.mana-font-scaling[data-text-variant^="heading-xl/"],
+.mana-font-scaling[data-text-variant="display-sm"],
+.mana-font-scaling[data-text-variant="nitro-sm"] { font-size: 1.5rem; }
+.mana-font-scaling[data-text-variant^="heading-xxl/"],
+.mana-font-scaling[data-text-variant="display-md"],
+.mana-font-scaling[data-text-variant="nitro-md"] { font-size: 2rem; }
+.mana-font-scaling[data-text-variant="display-lg"],
+.mana-font-scaling[data-text-variant="nitro-lg"] { font-size: 2.75rem; }
+
+/* Stack */
+.mana-stack {
+  display: flex;
+  box-sizing: border-box;
+}
+.mana-stack[data-direction="vertical"] { flex-direction: column; }
+.mana-stack[data-direction="horizontal"] { flex-direction: row; }
+.mana-stack[data-direction="horizontal-reversed"] { flex-direction: row-reverse; }
+.mana-stack[data-direction="vertical-reversed"] { flex-direction: column-reverse; }
+.mana-stack[data-align="start"] { align-items: flex-start; }
+.mana-stack[data-align="center"] { align-items: center; }
+.mana-stack[data-align="end"] { align-items: flex-end; }
+.mana-stack[data-align="stretch"] { align-items: stretch; }
+.mana-stack[data-align="baseline"] { align-items: baseline; }
+.mana-stack[data-justify="start"] { justify-content: flex-start; }
+.mana-stack[data-justify="center"] { justify-content: center; }
+.mana-stack[data-justify="end"] { justify-content: flex-end; }
+.mana-stack[data-justify="space-between"] { justify-content: space-between; }
+.mana-stack[data-justify="space-around"] { justify-content: space-around; }
+.mana-stack[data-wrap="true"] { flex-wrap: wrap; }
+.mana-stack[data-full-width="true"] { width: 100%; }
+
+/* Field & FieldSet */
+.mana-field-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.mana-field-container[data-layout="horizontal"] {
+  display: grid;
+  grid-template-columns: 1fr var(--custom-field-horizontal-control-width, auto);
+  column-gap: var(--space-16);
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .mana-field-container[data-layout="horizontal-responsive"] {
+    display: grid;
+    grid-template-columns: 1fr var(--custom-field-horizontal-control-width, auto);
+    column-gap: var(--space-16);
+    align-items: start;
+  }
+}
+
+.mana-field-label-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mana-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.mana-field-label[data-interactive="true"] {
+  cursor: pointer;
+}
+
+.mana-field-container[data-disabled="true"] .mana-field-label {
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+.mana-field-control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.mana-field-auxiliary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.mana-field-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.mana-field-status--error { color: var(--text-feedback-critical); }
+.mana-field-status--success { color: var(--text-feedback-positive); }
+.mana-field-status--helper { color: var(--text-subtle); }
+
+.mana-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.mana-fieldset-legend {
+  padding: 0;
+  margin-bottom: var(--space-8);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.mana-fieldset-description {
+  margin-bottom: var(--space-16);
+}
+
+/* InputField — 1:1 Canary CSS (448400.css _UcGqzv) */
+.mana-input-field-container {
+  display: inline-flex;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.mana-input-field-container[data-full-width="true"] {
+  display: flex;
+  width: 100%;
+}
+
+.mana-input-field-wrapper {
+  position: relative;
+  --custom-input-background-color: var(--input-background-default);
+  --custom-input-border-color: var(--input-border-default);
+  --custom-input-text-color: var(--input-text-default);
+  --custom-input-border-radius: var(--radius-sm);
+  --custom-input-hover-border-color: var(--input-border-hover);
+  --custom-input-focus-border-color: var(--input-border-active);
+  align-items: center;
+  background-color: var(--custom-input-background-color);
+  border: 1px solid var(--custom-input-border-color);
+  border-radius: var(--custom-input-border-radius);
+  box-sizing: border-box;
+  color: var(--custom-input-text-color);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  width: 100%;
+  transition: border-color 0.1s ease;
+}
+
+.mana-input-field-wrapper[data-read-only="true"] {
+  --custom-input-border-color: var(--input-border-readonly);
+}
+
+.mana-input-field-wrapper:not([data-read-only="true"]):not([data-disabled="true"]):not(:focus-within):hover {
+  --custom-input-border-color: var(--custom-input-hover-border-color);
+}
+
+.mana-input-field-wrapper:not([data-read-only="true"]):has(input:focus, textarea:focus) {
+  --custom-input-border-color: var(--custom-input-focus-border-color);
+  outline: 2px solid var(--custom-input-focus-border-color);
+  outline-offset: -2px;
+}
+
+.mana-input-field-wrapper[data-error="true"] {
+  --custom-input-border-color: var(--input-border-error-default);
+  --custom-input-text-color: var(--input-text-error-default);
+  --custom-input-background-color: var(--input-background-error-default);
+  --custom-input-hover-border-color: var(--input-border-error-default);
+  --custom-input-focus-border-color: var(--input-border-error-default);
+}
+
+.mana-input-field-wrapper[data-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Badge — 1:1 Canary CSS (384209.css _4guu7-) */
+.mana-badge {
+  align-items: center;
+  align-self: center;
+  border-radius: var(--radius-round);
+  border: var(--badge-border-width, 0px) solid transparent;
+  box-sizing: border-box;
+  display: inline-flex;
+  gap: var(--space-4);
+  max-width: 100%;
+  min-width: 0;
+  padding: 0 var(--space-8);
+  position: relative;
+  text-align: center;
+  text-transform: uppercase;
+  line-height: 16px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mana-badge.mana-badge--secondary {
+  background-color: var(--badge-secondary-background);
+  border-color: var(--badge-secondary-border);
+  color: var(--badge-secondary-text);
+}
+.mana-badge.mana-badge--primary {
+  background-color: var(--badge-primary-background);
+  border-color: var(--badge-primary-border);
+  color: var(--badge-primary-text);
+}
+.mana-badge.mana-badge--expressive {
+  background-color: var(--badge-expressive-background);
+  border-color: var(--badge-expressive-border);
+  color: var(--badge-expressive-text);
+}
+.mana-badge.mana-badge--warning {
+  background-color: var(--badge-warning-background);
+  border-color: var(--badge-warning-border);
+  color: var(--badge-warning-text);
+}
+.mana-badge.mana-badge--critical {
+  background-color: var(--badge-critical-background);
+  border-color: var(--badge-critical-border);
+  color: var(--badge-critical-text);
+}
+.mana-badge.mana-badge--success {
+  background-color: var(--badge-success-background);
+  border-color: var(--badge-success-border);
+  color: var(--badge-success-text);
+}
+.mana-badge.mana-badge--notification {
+  background-color: var(--badge-notification-background);
+  border-color: var(--badge-notification-border);
+  color: var(--badge-notification-text);
+}
+.mana-badge.mana-badge--inverted {
+  background-color: var(--badge-inverted-background);
+  border-color: var(--badge-inverted-border);
+  color: var(--badge-inverted-text);
+}
+.mana-badge.mana-badge--premium {
+  background: linear-gradient(
+    to right,
+    var(--badge-premium-background-gradient-start),
+    var(--badge-premium-background-gradient-mid),
+    var(--badge-premium-background-gradient-end)
+  ) border-box;
+  border: var(--badge-border-width, 1px) solid transparent;
+  color: var(--badge-premium-text);
+}
+.mana-badge.mana-badge--rarity-common {
+  background: var(--badge-common-background);
+  border: 1px solid var(--badge-common-border);
+  color: var(--badge-common-text);
+}
+.mana-badge.mana-badge--rarity-rare,
+.mana-badge.mana-badge--rarity-epic,
+.mana-badge.mana-badge--rarity-mythic {
+  border: 1px solid transparent;
+}
+.mana-badge.mana-badge--rarity-rare::before,
+.mana-badge.mana-badge--rarity-epic::before,
+.mana-badge.mana-badge--rarity-mythic::before {
+  background: linear-gradient(-78deg, var(--rarity-ring-start), var(--rarity-ring-end));
+  border-radius: inherit;
+  content: "";
+  inset: -1px;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 1px;
+  pointer-events: none;
+  position: absolute;
+}
+.mana-badge.mana-badge--rarity-rare {
+  --rarity-ring-start: var(--badge-rare-border-gradient-start);
+  --rarity-ring-end: var(--badge-rare-border-gradient-end);
+  background: var(--badge-rare-background);
+  color: var(--badge-rare-text);
+}
+.mana-badge.mana-badge--rarity-epic {
+  --rarity-ring-start: var(--badge-epic-border-gradient-start);
+  --rarity-ring-end: var(--badge-epic-border-gradient-end);
+  background: var(--badge-epic-background);
+  color: var(--badge-epic-text);
+}
+.mana-badge.mana-badge--rarity-mythic {
+  --rarity-ring-start: var(--badge-mythic-border-gradient-start);
+  --rarity-ring-end: var(--badge-mythic-border-gradient-end);
+  background: var(--badge-mythic-background);
+  color: var(--badge-mythic-text);
+}
+
+/* Chip (11 variants) */
+.mana-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 2px var(--space-8);
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.mana-chip.mana-chip--blurple-light { background-color: var(--chip-blurple-light-background); color: var(--chip-blurple-light-text); }
+.mana-chip.mana-chip--blurple-dark { background-color: var(--chip-blurple-dark-background); color: var(--chip-blurple-dark-text); }
+.mana-chip.mana-chip--green-light { background-color: var(--chip-green-light-background); color: var(--chip-green-light-text); }
+.mana-chip.mana-chip--green-dark { background-color: var(--chip-green-dark-background); color: var(--chip-green-dark-text); }
+.mana-chip.mana-chip--orange-light { background-color: var(--chip-orange-light-background); color: var(--chip-orange-light-text); }
+.mana-chip.mana-chip--yellow-light { background-color: var(--chip-yellow-light-background); color: var(--chip-yellow-light-text); }
+.mana-chip.mana-chip--red-light { background-color: var(--chip-red-light-background); color: var(--chip-red-light-text); }
+.mana-chip.mana-chip--red-dark { background-color: var(--chip-red-dark-background); color: var(--chip-red-dark-text); }
+.mana-chip.mana-chip--gray-light { background-color: var(--chip-gray-light-background); color: var(--chip-gray-light-text); }
+.mana-chip.mana-chip--gray-medium { background-color: var(--chip-gray-medium-background); color: var(--chip-gray-medium-text); }
+.mana-chip.mana-chip--gray-dark { background-color: var(--chip-gray-dark-background); color: var(--chip-gray-dark-text); }
+
+/* IndicatorDot */
+.mana-indicator-dot {
+  display: inline-block;
+  border-radius: var(--radius-round);
+  flex-shrink: 0;
+}
+.mana-indicator-dot--xs { width: 4px; height: 4px; }
+.mana-indicator-dot--sm { width: 6px; height: 6px; }
+.mana-indicator-dot--md { width: 8px; height: 8px; }
+.mana-indicator-dot--lg { width: 10px; height: 10px; }
+.mana-indicator-dot--primary { background-color: var(--background-brand); }
+.mana-indicator-dot--notification { background-color: var(--background-feedback-notification); }
+.mana-indicator-dot--neutral { background-color: var(--icon-muted); }
+.mana-indicator-dot--active { background-color: var(--icon-status-online); }
+.mana-indicator-dot--cutout-base-lower { box-shadow: 0 0 0 2px var(--background-base-lower); }
+
+/* Gradient */
+.mana-gradient {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    var(--custom-gradient-color-start, var(--expressive-gradient-purple-start)) 0%,
+    var(--custom-gradient-color-end, var(--expressive-gradient-purple-end)) calc(100% - var(--custom-gradient-offset-bottom, 0%)),
+    transparent 100%
+  );
+}
+.mana-gradient--purple { --custom-gradient-color-start: var(--expressive-gradient-purple-start); --custom-gradient-color-end: var(--expressive-gradient-purple-end); }
+.mana-gradient--blue { --custom-gradient-color-start: var(--expressive-gradient-blue-start); --custom-gradient-color-end: var(--expressive-gradient-blue-end); }
+.mana-gradient--green { --custom-gradient-color-start: var(--expressive-gradient-green-start); --custom-gradient-color-end: var(--expressive-gradient-green-end); }
+.mana-gradient--pink { --custom-gradient-color-start: var(--expressive-gradient-pink-start); --custom-gradient-color-end: var(--expressive-gradient-pink-end); }
+.mana-gradient--nitro-pink { --custom-gradient-color-start: var(--expressive-gradient-nitro-pink-start); --custom-gradient-color-end: var(--expressive-gradient-nitro-pink-end); }
+.mana-gradient--nitro-green { --custom-gradient-color-start: var(--expressive-gradient-nitro-green-start); --custom-gradient-color-end: var(--expressive-gradient-nitro-green-end); }
+
+/* Graphic */
+.mana-graphic {
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.mana-graphic--21-9 { aspect-ratio: 21 / 9; }
+.mana-graphic--16-9 { aspect-ratio: 16 / 9; }
+.mana-graphic--6-4 { aspect-ratio: 6 / 4; }
+.mana-graphic--2-1 { aspect-ratio: 2 / 1; }
+.mana-graphic--1-1 { aspect-ratio: 1 / 1; }
+.mana-graphic-image,
+.mana-graphic-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

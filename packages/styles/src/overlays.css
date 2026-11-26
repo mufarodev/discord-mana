@@ -1,0 +1,773 @@
+/* ===== Mana Overlays, Modals, Popovers, Tooltips, Banners, Notices & Toasts ===== */
+
+@keyframes mana-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes mana-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes mana-scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes mana-scale-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.95); }
+}
+
+@keyframes mana-toast-in {
+  from { opacity: 0; transform: translateY(-100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.mana-floating-layer {
+  z-index: 1200;
+  pointer-events: auto;
+}
+
+.mana-popout-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1150;
+}
+
+.mana-popout-backdrop[data-click-trap="true"] {
+  pointer-events: auto;
+}
+
+@keyframes mana-modal-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes mana-modal-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.9); }
+}
+
+/* Modal & LayerModal — 1:1 Canary CSS (776412.css _dvN-MP + 150591.js) */
+.mana-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: var(--background-scrim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+  animation: mana-fade-in 150ms ease-out forwards;
+}
+
+.mana-modal-backdrop[data-state="exit"] {
+  animation: mana-fade-out 150ms ease-in forwards;
+  pointer-events: none;
+}
+
+.mana-modal-outer {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  height: 100vh;
+  justify-content: center;
+  padding: var(--space-24);
+  position: relative;
+  width: 100vw;
+}
+
+[data-mana-component="modal"],
+[data-mana-component="layer-modal"] {
+  --custom-border-radius: var(--radius-md);
+  --custom-modal-padding: var(--space-24);
+  --custom-modal-padding-sm: var(--space-8);
+  --custom-modal-padding-md: var(--space-16);
+  --custom-modal-padding-top: var(--custom-modal-padding-sm);
+  --custom-modal-padding-bottom: var(--custom-modal-padding-md);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--custom-border-radius);
+  box-shadow: var(--shadow-high);
+  color: var(--text-default);
+  max-height: 100%;
+  overflow: hidden;
+  width: 100%;
+  outline: none;
+  box-sizing: border-box;
+  padding-top: var(--custom-modal-padding-top);
+  padding-bottom: var(--custom-modal-padding-bottom);
+  opacity: 0;
+  animation: mana-modal-in 200ms cubic-bezier(0.16, 1, 0.3, 1) 64ms forwards;
+}
+
+[data-mana-component="modal"][data-animation-variant="subtle"],
+[data-mana-component="layer-modal"][data-animation-variant="subtle"] {
+  animation: mana-fade-in 160ms ease-out 64ms forwards;
+}
+
+[data-mana-component="modal"][data-state="exit"],
+[data-mana-component="layer-modal"][data-state="exit"] {
+  animation: mana-modal-out 150ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+[data-mana-component="modal"][data-padding-size="lg"] {
+  --custom-modal-padding: var(--space-32);
+  --custom-modal-padding-sm: var(--space-16);
+  --custom-modal-padding-md: var(--space-16);
+  --custom-modal-padding-top: calc(var(--space-24) - var(--custom-modal-padding-md));
+  --custom-modal-padding-bottom: var(--custom-modal-padding-md);
+}
+
+[data-mana-component="modal"][data-size="sm"] { max-width: 400px; max-height: min(720px, 100%); }
+[data-mana-component="modal"][data-size="md"] { max-width: 480px; max-height: min(800px, 100%); }
+[data-mana-component="modal"][data-size="lg"] { max-width: 680px; }
+[data-mana-component="modal"][data-size="xl"] { max-width: 960px; }
+[data-mana-component="modal"][data-size="xxl"] { max-width: 1280px; }
+
+[data-mana-component="layer-modal"] {
+  max-width: 960px;
+  min-height: 480px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.mana-modal-section {
+  box-sizing: border-box;
+  flex-grow: 0;
+  flex-shrink: 0;
+  padding: var(--custom-modal-padding-md) var(--custom-modal-padding) var(--custom-modal-padding-sm);
+}
+
+.mana-modal-header {
+  position: relative;
+}
+
+.mana-modal-header--centered {
+  text-align: center;
+}
+
+.mana-modal-header-layout {
+  align-items: stretch;
+  display: flex;
+}
+
+.mana-modal-header-main {
+  box-sizing: border-box;
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.mana-modal-header-leading {
+  align-items: flex-start;
+  box-sizing: border-box;
+  display: flex;
+  flex-grow: 0;
+  flex-shrink: 0;
+  gap: var(--space-8);
+  margin-left: calc((var(--custom-modal-padding) - var(--space-8)) * -1);
+  margin-top: calc(var(--custom-modal-padding-md) * -1);
+  padding-right: var(--space-12);
+}
+
+.mana-modal-header-trailing {
+  align-items: flex-start;
+  box-sizing: border-box;
+  display: flex;
+  flex-grow: 0;
+  flex-shrink: 0;
+  gap: var(--space-8);
+  margin-right: calc((var(--custom-modal-padding) - var(--space-8)) * -1);
+  margin-top: calc(var(--custom-modal-padding-md) * -1);
+  padding-left: var(--space-12);
+}
+
+.mana-modal-header-leading--absolute {
+  position: absolute;
+  left: var(--custom-modal-padding);
+  top: var(--custom-modal-padding-md);
+}
+
+.mana-modal-header-trailing--absolute {
+  position: absolute;
+  right: var(--custom-modal-padding);
+  top: var(--custom-modal-padding-md);
+}
+
+.mana-modal-header-gradient {
+  margin-top: calc(var(--custom-modal-padding-top) * -1);
+  padding-top: var(--custom-modal-padding-top);
+  border-radius: var(--custom-border-radius) var(--custom-border-radius) 0 0;
+}
+
+.mana-modal-header-graphic {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  padding-bottom: calc(var(--space-24) - var(--space-8));
+  padding-top: calc(var(--space-24) - var(--space-4));
+  width: 100%;
+}
+
+.mana-modal-header-graphic-container {
+  box-sizing: border-box;
+  max-width: 288px;
+  width: 100%;
+}
+
+.mana-modal-header-badge[data-position="top"] {
+  display: flex;
+  justify-content: center;
+  padding-bottom: calc(var(--space-16) - var(--space-8));
+}
+
+.mana-modal-header-title,
+.mana-modal-header-subtitle {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.mana-modal-header-subtitle-wrapper {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-4);
+}
+
+.mana-modal-header--centered .mana-modal-header-subtitle-wrapper {
+  justify-content: center;
+}
+
+.mana-modal-body-spacer-top {
+  flex-grow: 0;
+  padding-top: var(--custom-modal-padding-md);
+}
+
+.mana-modal-body-controls {
+  padding: 0 var(--custom-modal-padding) var(--space-12);
+  position: relative;
+}
+
+.mana-modal-body {
+  box-sizing: border-box;
+  flex-grow: 0;
+  flex-shrink: 1;
+  min-height: 1px;
+  overflow-y: auto;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.mana-modal-body-inner {
+  box-sizing: border-box;
+  /* Sub-pixel text overflow at fractional browser zoom (e.g. 110%/140%) would otherwise make the
+     body show a scrollbar. The inner box is content-sized, so real overflow still scrolls the body. */
+  overflow-y: clip;
+  overflow-wrap: break-word;
+  padding-left: var(--custom-modal-padding);
+  padding-right: var(--custom-modal-padding);
+  word-break: break-word;
+}
+
+.mana-modal-body-spacer-bottom {
+  flex-grow: 0;
+  padding-bottom: var(--custom-modal-padding-sm);
+}
+
+.mana-modal-footer {
+  overflow-wrap: break-word;
+  padding-bottom: 0;
+  word-break: break-word;
+}
+
+.mana-modal-action-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--custom-modal-padding) var(--space-8);
+  padding-bottom: 0;
+}
+
+.mana-modal-action-bar-leading {
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.mana-modal-action-bar-trailing {
+  display: flex;
+  flex-grow: 0;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-left: auto;
+  max-width: 100%;
+}
+
+.mana-modal-action-bar-trailing--full-width {
+  width: 100%;
+}
+
+.mana-modal-action-bar-trailing--full-width > [data-mana-component="button-group"] {
+  display: flex;
+  width: 100%;
+  gap: var(--space-8);
+}
+
+.mana-modal-action-bar-trailing--full-width > [data-mana-component="button-group"] > * {
+  flex: 1 1 0;
+}
+
+/* Popover — 1:1 Canary CSS (991625.css _81IzEA + 909091.css _q722L8 caret) */
+[data-mana-component="popover"] {
+  --custom-popover-width: 280px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-16);
+  background: var(--background-surface-high);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--border-subtle), var(--shadow-high);
+  color: var(--text-default);
+  text-align: center;
+  width: var(--custom-popover-width);
+  max-width: var(--custom-popover-width);
+  box-sizing: border-box;
+  isolation: isolate;
+}
+
+[data-mana-component="popover"][data-size="sm"] { --custom-popover-width: 240px; }
+[data-mana-component="popover"][data-size="md"] { --custom-popover-width: 300px; }
+
+[data-mana-component="popover"][data-gradient="purple"] {
+  --custom-popover-caret-gradient-color: var(--expressive-gradient-purple-start);
+  background: linear-gradient(180deg, var(--expressive-gradient-purple-start) 0%, var(--expressive-gradient-purple-end) 45%, transparent 70%),
+    var(--background-surface-high);
+}
+[data-mana-component="popover"][data-gradient="blue"] {
+  --custom-popover-caret-gradient-color: var(--expressive-gradient-blue-start);
+  background: linear-gradient(180deg, var(--expressive-gradient-blue-start) 0%, var(--expressive-gradient-blue-end) 45%, transparent 70%),
+    var(--background-surface-high);
+}
+[data-mana-component="popover"][data-gradient="pink"] {
+  --custom-popover-caret-gradient-color: var(--expressive-gradient-pink-start);
+  background: linear-gradient(180deg, var(--expressive-gradient-pink-start) 0%, var(--expressive-gradient-pink-end) 45%, transparent 70%),
+    var(--background-surface-high);
+}
+
+.mana-popover-close {
+  position: absolute;
+  inset-inline-end: var(--space-4);
+  top: var(--space-4);
+  z-index: 2;
+}
+
+.mana-popover-header {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: var(--space-16) 0 var(--space-4);
+  position: relative;
+  z-index: 1;
+}
+
+.mana-popover-badge {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--space-8);
+}
+
+.mana-popover-title {
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.mana-popover-body {
+  color: var(--text-subtle);
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.mana-popover-multistep-actions {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--space-8);
+}
+
+.mana-popover-multistep-indicator {
+  color: var(--text-muted);
+  margin-inline-start: var(--space-4);
+  opacity: 0.7;
+}
+
+.mana-popover-caret {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: center;
+  z-index: 1;
+}
+
+.mana-popover-caret-fill {
+  fill: var(--background-surface-high);
+}
+
+.mana-popover-caret-gradient {
+  fill: var(--custom-popover-caret-gradient-color, transparent);
+}
+
+.mana-popover-caret-stroke {
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+}
+
+.mana-popover-caret--bottom {
+  top: calc(100% - 1px);
+  left: 50%;
+  margin-left: -8px;
+  transform: rotate(0deg);
+}
+
+.mana-popover-caret--top {
+  bottom: calc(100% - 1px);
+  left: 50%;
+  margin-left: -8px;
+  transform: rotate(180deg);
+}
+
+.mana-popover-caret--left {
+  left: -12px;
+  top: 50%;
+  margin-top: -5px;
+  transform: rotate(90deg);
+}
+
+.mana-popover-caret--right {
+  right: -12px;
+  top: 50%;
+  margin-top: -5px;
+  transform: rotate(-90deg);
+}
+
+/* Tooltip & MiniPremiumTooltip — 1:1 Canary CSS (909091.css _ZDdyhE) */
+[data-mana-component="tooltip"],
+[data-mana-component="mini-premium-tooltip"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  background-color: var(--background-surface-high);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--border-subtle), var(--shadow-high);
+  box-sizing: border-box;
+  color: var(--text-default);
+  max-width: 200px;
+  text-align: center;
+  width: auto;
+  z-index: 1200;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+[data-mana-component="tooltip"][data-position="top"] { transform-origin: 50% 100%; }
+[data-mana-component="tooltip"][data-position="bottom"] { transform-origin: 50% 0%; }
+[data-mana-component="tooltip"][data-position="left"] { transform-origin: 100% 50%; }
+[data-mana-component="tooltip"][data-position="right"] { transform-origin: 0% 50%; }
+
+.mana-tooltip-shortcut {
+  margin-left: var(--space-8);
+  padding: 1px var(--space-4);
+  border-radius: var(--radius-xs);
+  background-color: var(--background-mod-normal);
+  color: var(--text-subtle);
+}
+
+/* GlobalBanner — 1:1 Canary CSS (c4308403cc97a7b4.css _n-yNGx) */
+[data-mana-component="global-banner"] {
+  --custom-global-banner-first-row: max(var(--space-32), 1lh);
+  --custom-global-banner-text: var(--text-overlay-light);
+  --custom-global-banner-icon: var(--icon-overlay-light);
+  align-items: flex-start;
+  background: var(--custom-global-banner-background);
+  border-block-start: 1px solid var(--border-subtle);
+  border-inline-start: 1px solid var(--border-subtle);
+  border-start-start-radius: var(--radius-md);
+  box-sizing: border-box;
+  color: var(--custom-global-banner-text);
+  display: flex;
+  justify-content: center;
+  min-height: var(--space-48);
+  overflow: clip;
+  padding-block: calc(var(--space-8) - 1px) var(--space-8);
+  padding-inline: var(--space-48);
+  position: relative;
+  width: 100%;
+}
+
+.mana-global-banner-content {
+  align-items: flex-start;
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4) var(--space-16);
+  flex-wrap: wrap;
+}
+
+.mana-global-banner-copy {
+  align-items: center;
+  display: flex;
+  gap: var(--space-8);
+  min-width: 0;
+  min-height: var(--custom-global-banner-first-row);
+}
+
+.mana-global-banner-actions {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-8);
+  height: var(--custom-global-banner-first-row);
+}
+
+.mana-global-banner-dismiss {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  height: var(--custom-global-banner-first-row);
+  inset-block-start: calc(var(--space-8) - 1px);
+  inset-inline-end: var(--space-8);
+  position: absolute;
+}
+
+[data-mana-component="global-banner"][data-type="info"] {
+  --custom-global-banner-background: var(--background-feedback-info);
+}
+[data-mana-component="global-banner"][data-type="warning"] {
+  --custom-global-banner-background: var(--background-feedback-warning);
+  --custom-global-banner-text: var(--text-overlay-dark);
+  --custom-global-banner-icon: var(--icon-overlay-dark);
+}
+[data-mana-component="global-banner"][data-type="critical"] {
+  --custom-global-banner-background: var(--background-feedback-critical);
+}
+[data-mana-component="global-banner"][data-type="connected"] {
+  --custom-global-banner-background: var(--control-connected-background-default);
+}
+[data-mana-component="global-banner"][data-type="expressive"] {
+  background: linear-gradient(var(--opacity-black-20), var(--opacity-black-20)),
+    linear-gradient(to right, var(--brand-gradient-blurple), var(--brand-gradient-blurple-dark));
+}
+[data-mana-component="global-banner"][data-type="nitro"] {
+  --custom-global-banner-text: var(--global-banner-nitro-text);
+  --custom-global-banner-icon: var(--global-banner-nitro-icon);
+  background: linear-gradient(
+    to right,
+    var(--global-banner-nitro-start),
+    var(--global-banner-nitro-middle) 50%,
+    var(--global-banner-nitro-end)
+  );
+}
+
+/* InlineNotice — 1:1 Canary CSS (354320.css _0v8Ae1) */
+.mana-inline-notice {
+  align-items: flex-start;
+  border-radius: var(--radius-sm);
+  display: flex;
+  gap: var(--space-16);
+  padding: var(--space-12);
+  color: var(--text-default);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.mana-inline-notice-main {
+  display: flex;
+  flex: 1 0 0;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.mana-inline-notice-icon {
+  align-items: center;
+  align-self: flex-start;
+  display: flex;
+  flex-shrink: 0;
+  height: 20px;
+}
+
+.mana-inline-notice-copy {
+  align-items: flex-start;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.mana-inline-notice[data-type="info"] {
+  background: var(--background-feedback-mod-info);
+  border: 1px solid var(--inlinenotice-border-info);
+}
+.mana-inline-notice[data-type="info"] .mana-inline-notice-icon {
+  color: var(--icon-feedback-info);
+}
+.mana-inline-notice[data-type="success"] {
+  background: var(--background-feedback-mod-positive);
+  border: 1px solid var(--inlinenotice-border-positive);
+}
+.mana-inline-notice[data-type="success"] .mana-inline-notice-icon {
+  color: var(--icon-feedback-positive);
+}
+.mana-inline-notice[data-type="warning"] {
+  background: var(--background-feedback-mod-warning);
+  border: 1px solid var(--inlinenotice-border-warning);
+}
+.mana-inline-notice[data-type="warning"] .mana-inline-notice-icon {
+  color: var(--icon-feedback-warning);
+}
+.mana-inline-notice[data-type="critical"] {
+  background: var(--background-feedback-mod-critical);
+  border: 1px solid var(--inlinenotice-border-critical);
+}
+.mana-inline-notice[data-type="critical"] .mana-inline-notice-icon {
+  color: var(--icon-feedback-critical);
+}
+
+/* ProgressBar */
+.mana-progress-bar {
+  width: 100%;
+  border-radius: var(--radius-round);
+  background-color: var(--background-mod-normal);
+  overflow: hidden;
+}
+.mana-progress-bar[data-size="xs"] { height: 2px; }
+.mana-progress-bar[data-size="sm"] { height: 4px; }
+.mana-progress-bar[data-size="md"] { height: 8px; }
+.mana-progress-bar[data-size="lg"] { height: 12px; }
+
+.mana-progress-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-round);
+  background-color: var(--control-primary-background-default);
+  transition: width 300ms var(--motion-spring-subtle);
+}
+
+/* Countdown — 1:1 Canary CSS (c4308403cc97a7b4.css _CX9wot) */
+.mana-countdown {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  vertical-align: middle;
+  white-space: nowrap;
+  border-radius: var(--radius-round);
+  box-sizing: border-box;
+  gap: var(--space-4);
+  height: var(--space-24);
+  padding-inline: var(--space-8);
+  font-variant-numeric: tabular-nums;
+}
+.mana-countdown[data-variant="overlay-secondary"] {
+  --custom-countdown-icon-color: var(--control-overlay-secondary-icon-default);
+  background-color: var(--control-overlay-secondary-background-default);
+  color: var(--control-overlay-secondary-text-default);
+}
+.mana-countdown[data-variant="overlay-primary"] {
+  --custom-countdown-icon-color: var(--control-overlay-primary-icon-default);
+  background-color: var(--control-overlay-primary-background-default);
+  color: var(--control-overlay-primary-text-default);
+}
+.mana-countdown-digits {
+  align-items: center;
+  display: flex;
+  gap: calc(var(--space-4) / 2);
+}
+.mana-countdown-separator {
+  display: flex;
+  flex-direction: column;
+  height: 0.5em;
+  justify-content: space-between;
+  width: 0.15em;
+}
+.mana-countdown-separator::before,
+.mana-countdown-separator::after {
+  aspect-ratio: 1;
+  background: var(--custom-countdown-icon-color);
+  border-radius: var(--radius-round);
+  content: "";
+}
+
+/* ToastContainer & Toast — 1:1 Canary CSS (765531.css _O41c2- + _W6gbBa) */
+.mana-toast-container {
+  display: grid;
+  inset-inline: 0;
+  justify-items: center;
+  padding-inline: var(--space-8);
+  pointer-events: none;
+  position: fixed;
+  z-index: 4999;
+  gap: var(--space-8);
+}
+.mana-toast-container[data-position="top"] { top: var(--space-16); }
+.mana-toast-container[data-position="bottom"] { bottom: var(--space-16); }
+
+.mana-toast {
+  pointer-events: auto;
+  background-color: var(--background-surface-highest);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-high);
+  box-sizing: border-box;
+  display: inline-flex;
+  max-width: var(--toast-max-width, 480px);
+  padding: var(--space-12);
+  position: relative;
+  width: fit-content;
+  color: var(--text-strong);
+  animation: mana-toast-in 240ms var(--motion-spring-subtle);
+}
+.mana-toast[data-variant="success"],
+.mana-toast[data-variant="critical"] {
+  background-color: var(--background-base-low);
+}
+.mana-toast-baselayer {
+  border: 1px solid var(--border-normal);
+  border-radius: var(--radius-md);
+  inset: 0;
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+.mana-toast[data-variant="success"] .mana-toast-baselayer {
+  background-color: var(--toast-success-background);
+  border-color: var(--toast-success-border);
+}
+.mana-toast[data-variant="critical"] .mana-toast-baselayer {
+  background-color: var(--toast-critical-background);
+  border-color: var(--toast-critical-border);
+}
+.mana-toast-content {
+  align-items: center;
+  display: inline-flex;
+  flex-direction: row;
+  gap: var(--space-8);
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+.mana-toast-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+}
+.mana-toast[data-variant="success"] .mana-toast-icon { color: var(--icon-feedback-positive); }
+.mana-toast[data-variant="critical"] .mana-toast-icon { color: var(--icon-feedback-critical); }

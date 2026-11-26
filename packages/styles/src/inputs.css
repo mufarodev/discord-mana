@@ -1,0 +1,530 @@
+/* ===== Mana Form Inputs, Checkboxes, Radios, Switch & Slider — 1:1 Canary CSS ===== */
+
+/* Checkbox Keyframes (exact Canary 384209.css _vTUVyc) */
+@keyframes mana-dot-grow {
+  0% { opacity: 1; transform: scale(1); }
+  25% { opacity: 1; transform: scale(3); }
+  26% { opacity: 0; }
+  to { opacity: 0; }
+}
+
+@keyframes mana-dot-shrink {
+  0% { opacity: 0; transform: scale(2); }
+  25% { opacity: 0; transform: scale(2); }
+  26% { opacity: 1; transform: scale(2); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes mana-check-draw {
+  0% { opacity: 0; transform: scale(0.7); }
+  25% { opacity: 0; transform: scale(0.7); }
+  26% { opacity: 1; transform: scale(0.7); }
+  75% { transform: scale(1.1); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes mana-check-undraw {
+  0% { opacity: 1; transform: scale(1); }
+  25% { opacity: 1; transform: scale(0.7); }
+  26% { opacity: 0; transform: scale(0.7); }
+  to { opacity: 0; }
+}
+
+/* Checkbox (exact Canary 384209.css _vTUVyc) */
+[data-mana-component="checkbox"] {
+  --custom-checkbox-size: 20px;
+  --custom-checkbox-gap: var(--space-12);
+  align-items: start;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  gap: var(--custom-checkbox-gap);
+  max-width: 100%;
+  cursor: pointer;
+  user-select: none;
+}
+
+[data-mana-component="checkbox"][data-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mana-checkbox-box {
+  align-items: center;
+  background-color: var(--checkbox-background-default);
+  border: 1px solid var(--checkbox-border-default);
+  border-radius: var(--radius-xs);
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  height: var(--custom-checkbox-size);
+  justify-content: center;
+  position: relative;
+  width: var(--custom-checkbox-size);
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+[data-mana-component="checkbox"]:not([data-selected="true"]):hover:not([data-disabled="true"]) .mana-checkbox-box {
+  background-color: var(--checkbox-background-hover);
+  border-color: var(--checkbox-border-hover);
+}
+
+[data-mana-component="checkbox"][data-selected="true"] .mana-checkbox-box {
+  background-color: var(--checkbox-background-selected-default);
+  border-color: var(--checkbox-border-selected-default);
+}
+
+[data-mana-component="checkbox"][data-selected="true"]:hover:not([data-disabled="true"]) .mana-checkbox-box {
+  background-color: var(--checkbox-background-selected-hover);
+  border-color: var(--checkbox-border-selected-hover);
+}
+
+.mana-checkbox-dot-svg,
+.mana-checkbox-stroke {
+  color: var(--checkbox-icon-active);
+  display: block;
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.mana-checkbox-stroke {
+  opacity: 0;
+  padding: 2px;
+  box-sizing: border-box;
+}
+
+.mana-checkbox-dot {
+  opacity: 0;
+  transform-origin: 10px 10px;
+}
+
+[data-mana-component="checkbox"][data-selected="true"] .mana-checkbox-stroke,
+[data-mana-component="checkbox"][data-selected="true"] .mana-checkbox-dot-svg {
+  color: var(--checkbox-icon-active);
+  opacity: 1;
+}
+
+[data-mana-component="checkbox"][data-anim="in"] .mana-checkbox-dot {
+  animation: mana-dot-grow 0.3s cubic-bezier(0.65, 0, 0.83, 0.83) forwards;
+}
+[data-mana-component="checkbox"][data-anim="in"] .mana-checkbox-stroke {
+  animation: mana-check-draw 0.3s cubic-bezier(0.65, 0, 0.83, 0.83) both;
+}
+[data-mana-component="checkbox"][data-anim="out"] .mana-checkbox-dot {
+  animation: mana-dot-shrink 0.12s cubic-bezier(0.65, 0, 0.83, 0.84) backwards;
+}
+[data-mana-component="checkbox"][data-anim="out"] .mana-checkbox-stroke {
+  animation: mana-check-undraw 0.12s cubic-bezier(0.65, 0, 0.83, 0.84) backwards;
+}
+
+[data-mana-component="checkbox-group"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+/* BaseRadioGroup (exact Canary 311913.css _oJuRbG) */
+[data-mana-component="BaseRadioGroup"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.mana-radio-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: var(--space-12);
+  border-radius: var(--radius-lg);
+  background-color: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.mana-radio-item:hover:not([data-disabled="true"]) {
+  background-color: var(--interactive-background-hover);
+}
+
+.mana-radio-item[data-selected="true"] {
+  background-color: var(--background-surface-high);
+  border-color: var(--border-subtle);
+}
+
+.mana-radio-item[data-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mana-radio-indicator {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-round);
+  border: 2px solid var(--radio-border-default, var(--border-strong));
+  background-color: var(--radio-background-default, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.mana-radio-indicator::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background-color: var(--white);
+  transform: scale(0);
+  transition: transform 180ms var(--motion-spring-subtle);
+}
+
+.mana-radio-indicator[data-checked="true"] {
+  border-color: var(--control-primary-background-default);
+  background-color: var(--control-primary-background-default);
+}
+
+.mana-radio-indicator[data-checked="true"]::after {
+  transform: scale(1);
+}
+
+/* Switch (exact Canary 799075.css _9AraPt + 489718.js) */
+.mana-switch-container {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.mana-switch-container[data-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+[data-mana-component="switch"] {
+  border: 1px solid var(--switch-border-default);
+  border-radius: var(--radius-lg);
+  box-sizing: border-box;
+  height: 24px;
+  width: 48px;
+  position: relative;
+  padding: 0;
+  background-color: var(--switch-background-default);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+[data-mana-component="switch"]:hover:not(:disabled):not([data-checked="true"]) {
+  background-color: var(--switch-background-hover);
+  border-color: var(--switch-border-hover);
+}
+
+[data-mana-component="switch"]:active:not(:disabled) {
+  background-color: var(--switch-background-active);
+}
+
+[data-mana-component="switch"][data-checked="true"],
+[data-mana-component="switch"][aria-checked="true"] {
+  background-color: var(--switch-background-selected-default);
+  border-color: var(--switch-border-selected-default);
+}
+
+[data-mana-component="switch"][data-checked="true"]:hover:not(:disabled),
+[data-mana-component="switch"][aria-checked="true"]:hover:not(:disabled) {
+  background-color: var(--switch-background-selected-hover);
+  border-color: var(--switch-border-selected-hover);
+}
+
+[data-mana-component="switch"]:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+[data-mana-component="switch"][data-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mana-switch-thumb-svg {
+  align-items: center;
+  display: flex;
+  height: 24px;
+  width: 24px;
+  justify-content: center;
+  margin-left: -1px;
+  margin-top: -1px;
+  position: absolute;
+  top: 0;
+  left: 1px;
+  transition: left 260ms var(--motion-spring-subtle);
+}
+
+[data-mana-component="switch"][data-checked="true"] .mana-switch-thumb-svg,
+[data-mana-component="switch"][aria-checked="true"] .mana-switch-thumb-svg {
+  left: 24px;
+}
+
+.mana-switch-thumb-rect {
+  fill: var(--switch-thumb-background-default);
+  transition: fill 200ms ease, width 120ms ease, x 120ms ease, height 120ms ease, y 120ms ease;
+}
+
+[data-mana-component="switch"][data-checked="true"] .mana-switch-thumb-rect,
+[data-mana-component="switch"][aria-checked="true"] .mana-switch-thumb-rect {
+  fill: var(--switch-thumb-background-selected-default);
+}
+
+.mana-switch-thumb-icon {
+  fill: var(--switch-thumb-icon-default);
+  transition: fill 200ms ease;
+}
+
+[data-mana-component="switch"][data-checked="true"] .mana-switch-thumb-icon,
+[data-mana-component="switch"][aria-checked="true"] .mana-switch-thumb-icon {
+  fill: var(--switch-thumb-icon-active);
+}
+
+/* TextInput & TextArea — 1:1 Canary CSS (332923.css _0PLWhS + 142753.css _uI0xjn) */
+[data-mana-component="text-input"] {
+  --custom-input-padding: 10px;
+  --custom-text-input-icon-spacing: var(--space-4);
+  --custom-text-input-height: var(--control-input-height-md, 40px);
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  min-height: var(--custom-text-input-height);
+  box-sizing: border-box;
+}
+
+[data-mana-component="text-input"][data-size="sm"] {
+  --custom-text-input-height: var(--control-item-height-sm, 32px);
+}
+
+[data-mana-component="text-input"][data-size="md"] {
+  --custom-text-input-height: var(--control-input-height-md, 40px);
+}
+
+[data-mana-component="text-input"][data-has-leading="true"] {
+  padding-inline-start: var(--custom-text-input-icon-spacing);
+}
+
+[data-mana-component="text-input"][data-has-leading="true"] .mana-text-input-native {
+  padding-inline-start: 0;
+}
+
+[data-mana-component="text-input"][data-has-trailing="true"] {
+  padding-inline-end: var(--custom-text-input-icon-spacing);
+}
+
+[data-mana-component="text-input"][data-has-trailing="true"] .mana-text-input-native {
+  padding-inline-end: 0;
+}
+
+.mana-text-input-icon {
+  align-items: center;
+  aspect-ratio: 1 / 1;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  box-sizing: border-box;
+  display: flex;
+  flex-shrink: 0;
+  height: calc(var(--custom-text-input-height) - var(--custom-text-input-icon-spacing) * 2 - 2px);
+  justify-content: center;
+  color: var(--input-icon-default, var(--icon-muted));
+}
+
+.mana-text-input-native {
+  flex: 1;
+  min-width: 30%;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: inherit;
+  font-family: var(--font-primary);
+  font-size: 16px;
+  line-height: 20px;
+  padding-inline: var(--space-12);
+  box-sizing: border-box;
+}
+
+.mana-text-area-native {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: inherit;
+  font-family: var(--font-primary);
+  font-size: 16px;
+  line-height: 20px;
+  padding: var(--space-12) 10px;
+  resize: none;
+  box-sizing: border-box;
+}
+
+.mana-text-input-native::placeholder,
+.mana-text-area-native::placeholder {
+  color: var(--input-placeholder-text-default);
+  user-select: none;
+}
+
+.mana-text-input-native:disabled,
+.mana-text-area-native:disabled {
+  cursor: not-allowed;
+  user-select: none;
+}
+
+[data-mana-component="text-area"] {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.mana-char-count {
+  color: var(--text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.mana-char-count[data-over-limit="true"] {
+  color: var(--text-feedback-critical);
+}
+
+/* Slider — 1:1 Canary CSS (436803.css _OnqacX) */
+.mana-slider {
+  --grabber-size: 16px;
+  --bar-size: 4px;
+  --bar-offset: 0px;
+  --custom-track-inset: 8px;
+  position: relative;
+  width: 100%;
+  height: calc(24px + var(--bar-offset));
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.mana-slider[data-has-marks="true"] {
+  --bar-offset: 24px;
+}
+
+.mana-slider[data-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mana-slider-bar {
+  background-color: var(--slider-track-background, var(--background-mod-strong));
+  border-radius: 4px;
+  display: block;
+  height: var(--bar-size);
+  overflow: hidden;
+  position: relative;
+  top: calc((24px - var(--bar-size)) / 2 + var(--bar-offset));
+}
+
+.mana-slider-bar-fill {
+  background-color: var(--slider-indicator-background, var(--control-primary-background-default));
+  border: 1px solid hsla(0, 0%, 100%, 0.1);
+  box-sizing: border-box;
+  height: 100%;
+}
+
+.mana-slider-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline: var(--custom-track-inset);
+}
+
+.mana-slider-grabber {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: var(--grabber-size);
+  height: var(--grabber-size);
+  margin-inline-start: calc(var(--grabber-size) / -2);
+  margin-top: calc(var(--grabber-size) / -2 + var(--bar-offset) / 2);
+  background-color: var(--white);
+  border: 1px solid var(--border-normal);
+  border-radius: 50%;
+  box-shadow: var(--shadow-low);
+  box-sizing: border-box;
+  cursor: ew-resize;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.mana-slider-grabber:hover,
+.mana-slider[data-dragging="true"] .mana-slider-grabber {
+  transform: scale(1.1);
+}
+
+.mana-slider-grabber:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.mana-slider[data-disabled="true"] .mana-slider-grabber {
+  cursor: not-allowed;
+}
+
+.mana-slider-bubble {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background-color: var(--background-surface-highest);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-low);
+  color: var(--text-strong);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.mana-slider-track-marks {
+  position: absolute;
+  inset-inline: var(--custom-track-inset);
+  top: 0;
+  height: 48px;
+  pointer-events: none;
+}
+
+.mana-slider-mark {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  width: 24px;
+  margin-inline-start: -12px;
+}
+
+.mana-slider-mark-value {
+  color: var(--text-subtle);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.mana-slider-mark-dash {
+  background-color: var(--slider-track-background, var(--background-mod-strong));
+  border-radius: 12px;
+  height: 24px;
+  width: 2px;
+}

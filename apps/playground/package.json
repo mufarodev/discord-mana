@@ -1,0 +1,22 @@
+{
+  "name": "@mana/playground",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 4174",
+    "build": "vite build",
+    "preview": "vite preview --port 4174",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@mana/core": "workspace:*",
+    "@mana/elements": "workspace:*",
+    "@mana/react": "workspace:*",
+    "@mana/styles": "workspace:*",
+    "@mana/tokens": "workspace:*",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "@rive-app/canvas-single": "2.55.1"
+  }
+}

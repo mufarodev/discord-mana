@@ -1,0 +1,49 @@
+/*
+ * Mana Design System — Density Scales (compact, default, cozy)
+ * Generated from Discord Canary (build 680942, 18dca36af88f)
+ * Verified against Discord Android RN (355.10 - Stable, vCode 355010)
+ * DO NOT HAND-EDIT — regenerate with: node scripts/build_tokens_css.mjs
+ */
+
+:root,
+.density-default,
+[data-density="default"] {
+  --channels-name-line-height: 24px;
+  --channels-spine-inverted-offset-top: 6px;
+  --channels-spine-offset-left: 24px;
+  --space-lg: var(--space-20);
+  --space-md: var(--space-16);
+  --space-sm: var(--space-12);
+  --space-xl: var(--space-24);
+  --space-xs: var(--space-8);
+  --space-xxl: var(--space-32);
+  --space-xxs: var(--space-4);
+}
+
+.density-compact,
+[data-density="compact"] {
+  --channels-name-line-height: 20px;
+  --channels-spine-inverted-offset-top: 2px;
+  --channels-spine-offset-left: 20px;
+  --space-lg: var(--space-16);
+  --space-md: var(--space-12);
+  --space-sm: var(--space-10);
+  --space-xl: var(--space-20);
+  --space-xs: var(--space-6);
+  --space-xxl: var(--space-26);
+  --space-xxs: var(--space-4);
+}
+
+.density-cozy,
+[data-density="cozy"] {
+  --channels-name-line-height: 28px;
+  --channels-spine-inverted-offset-top: 9px;
+  --channels-spine-offset-left: 28px;
+  --space-lg: var(--space-24);
+  --space-md: var(--space-20);
+  --space-sm: var(--space-16);
+  --space-xl: var(--space-30);
+  --space-xs: var(--space-10);
+  --space-xxl: var(--space-40);
+  --space-xxs: var(--space-4);
+}

@@ -1,0 +1,519 @@
+/* ===== Mana Buttons & Action Toolbars — 1:1 Canary CSS (384209.css, 589302.css, 765531.css) ===== */
+
+@keyframes mana-spinner-opacity-in {
+  0% { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes mana-spinner-transform-in {
+  0% { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes mana-spin {
+  to { transform: rotate(360deg); }
+}
+
+[data-mana-component="button"],
+[data-mana-component="toggle-button"] {
+  align-items: center;
+  background: initial;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  flex-grow: 0;
+  flex-shrink: 0;
+  font-family: var(--font-primary);
+  font-weight: var(--font-weight-medium);
+  justify-content: center;
+  margin: 0;
+  max-width: 100%;
+  padding: 0;
+  position: relative;
+  text-align: start;
+  user-select: none;
+  transition: background-color 50ms ease-in, color 50ms ease-in, border-color 50ms ease-in, opacity 50ms ease-in;
+}
+
+[data-mana-component="button"]:hover:not(:disabled),
+[data-mana-component="toggle-button"]:hover:not(:disabled) {
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out, opacity 150ms ease-out;
+}
+
+[data-mana-component="button"]:focus-visible,
+[data-mana-component="toggle-button"]:focus-visible,
+[data-mana-component="toggle-icon-button"]:focus-visible,
+[data-mana-component="text-button"]:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+[data-mana-component="button"]:disabled,
+[data-mana-component="button"][aria-disabled="true"],
+[data-mana-component="toggle-button"]:disabled,
+[data-mana-component="toggle-icon-button"]:disabled,
+[data-mana-component="text-button"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mana-button-children-wrapper {
+  align-items: center;
+  border-radius: inherit;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.mana-button-children {
+  align-items: center;
+  display: flex;
+  gap: var(--space-4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 200ms ease-out, transform 200ms ease-out;
+}
+
+[data-mana-component="button"][aria-busy="true"] .mana-button-children {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+
+.mana-button-spinner-wrapper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: mana-spinner-transform-in 200ms ease forwards, mana-spinner-opacity-in 200ms ease forwards;
+}
+
+/* Sizes (exact Canary 384209.css) */
+[data-mana-component="button"][data-size="xs"] {
+  border-radius: var(--radius-xs);
+}
+[data-mana-component="button"][data-size="xs"] .mana-button-children-wrapper {
+  min-height: 22px;
+  min-width: 22px;
+  padding: calc(var(--space-4) - 1px) calc(var(--space-8) - 1px);
+}
+[data-mana-component="button"][data-size="xs"][data-has-text="true"] {
+  min-width: var(--__button-min-width, 60px);
+}
+
+[data-mana-component="button"][data-size="sm"] .mana-button-children-wrapper,
+[data-mana-component="toggle-button"][data-size="sm"] .mana-button-children-wrapper {
+  min-height: 30px;
+  min-width: 30px;
+  padding: calc(var(--space-4) - 1px) calc(var(--space-12) - 1px);
+}
+[data-mana-component="button"][data-size="sm"][data-has-text="true"] {
+  min-width: var(--__button-min-width, 60px);
+}
+
+[data-mana-component="button"][data-size="md"] .mana-button-children-wrapper,
+[data-mana-component="toggle-button"][data-size="md"] .mana-button-children-wrapper {
+  min-height: 38px;
+  min-width: 38px;
+  padding: calc(var(--space-8) - 1px) calc(var(--space-16) - 1px);
+}
+[data-mana-component="button"][data-size="md"][data-has-text="true"] {
+  min-width: var(--__button-min-width, 100px);
+}
+
+[data-mana-component="button"][data-variant="icon-only"] .mana-button-children-wrapper,
+[data-mana-component="button"][data-variant="input-accessory"] .mana-button-children-wrapper {
+  padding: var(--space-4);
+}
+
+[data-mana-component="button"][data-full-width="true"] {
+  width: 100%;
+}
+
+[data-mana-component="button"][data-rounded="true"] {
+  border-radius: var(--radius-round);
+}
+
+/* Variants — all default / hover / active states */
+[data-mana-component="button"][data-variant="primary"] {
+  background-color: var(--control-primary-background-default);
+  border-color: var(--control-primary-border-default);
+  color: var(--control-primary-text-default);
+}
+[data-mana-component="button"][data-variant="primary"]:hover:not(:disabled) {
+  background-color: var(--control-primary-background-hover);
+  border-color: var(--control-primary-border-hover);
+}
+[data-mana-component="button"][data-variant="primary"]:active:not(:disabled) {
+  background-color: var(--control-primary-background-active);
+  border-color: var(--control-primary-border-active);
+}
+
+[data-mana-component="button"][data-variant="secondary"],
+[data-mana-component="button"][data-variant="togglebutton"] {
+  background-color: var(--control-secondary-background-default);
+  border-color: var(--control-secondary-border-default);
+  color: var(--control-secondary-text-default);
+}
+[data-mana-component="button"][data-variant="secondary"]:hover:not(:disabled),
+[data-mana-component="button"][data-variant="togglebutton"]:hover:not(:disabled) {
+  background-color: var(--control-secondary-background-hover);
+  border-color: var(--control-secondary-border-hover);
+}
+[data-mana-component="button"][data-variant="secondary"]:active:not(:disabled),
+[data-mana-component="button"][data-variant="togglebutton"]:active:not(:disabled) {
+  background-color: var(--control-secondary-background-active);
+  border-color: var(--control-secondary-border-active);
+}
+
+/* ToggleButton — 1:1 Canary CSS (384209.css _9EByBZ .labeled_9EByBZ) */
+[data-mana-component="toggle-button"] {
+  --__toggle-control-color-default: var(--control-secondary-text-default);
+  --__toggle-control-background-default: var(--control-secondary-background-default);
+  --__toggle-control-border-default: var(--control-secondary-border-default);
+  --__toggle-control-color-hover: var(--control-secondary-text-hover);
+  --__toggle-control-background-hover: var(--control-secondary-background-hover);
+  --__toggle-control-border-hover: var(--control-secondary-border-hover);
+  --__toggle-control-color-selected: var(--control-secondary-text-default);
+  --__toggle-control-background-selected: var(--togglebutton-background-selected);
+  --__toggle-control-border-selected: var(--togglebutton-border-selected);
+  --__toggle-control-color-selected-hover: var(--control-secondary-text-hover);
+  --__toggle-control-background-selected-hover: var(--togglebutton-background-selected-hover);
+  --__toggle-control-border-selected-hover: var(--togglebutton-border-selected);
+  --__toggle-control-color-active: var(--control-secondary-text-active);
+  --__toggle-control-background-active: var(--control-secondary-background-active);
+  --__toggle-control-border-active: var(--togglebutton-border-selected);
+  --__toggle-control-background-selected-active: var(--togglebutton-background-selected-active);
+  background-color: var(--__toggle-control-background-default);
+  border-color: var(--__toggle-control-border-default);
+  color: var(--__toggle-control-color-default);
+}
+[data-mana-component="toggle-button"]:hover:not(:disabled) {
+  background-color: var(--__toggle-control-background-hover);
+  border-color: var(--__toggle-control-border-hover);
+  color: var(--__toggle-control-color-hover);
+}
+[data-mana-component="toggle-button"][aria-pressed="true"] {
+  background-color: var(--__toggle-control-background-selected);
+  border-color: var(--__toggle-control-border-selected);
+  color: var(--__toggle-control-color-selected);
+}
+[data-mana-component="toggle-button"][aria-pressed="true"]:hover:not(:active):not(:disabled) {
+  background-color: var(--__toggle-control-background-selected-hover);
+  border-color: var(--__toggle-control-border-selected-hover);
+  color: var(--__toggle-control-color-selected-hover);
+}
+[data-mana-component="toggle-button"]:active:not(:disabled) {
+  background-color: var(--__toggle-control-background-active);
+  border-color: var(--__toggle-control-border-active);
+  color: var(--__toggle-control-color-active);
+}
+[data-mana-component="toggle-button"][aria-pressed="true"]:active:not(:disabled) {
+  background-color: var(--__toggle-control-background-selected-active);
+}
+
+[data-mana-component="button"][data-variant="critical-primary"] {
+  background-color: var(--control-critical-primary-background-default);
+  border-color: var(--control-critical-primary-border-default);
+  color: var(--control-critical-primary-text-default);
+}
+[data-mana-component="button"][data-variant="critical-primary"]:hover:not(:disabled) {
+  background-color: var(--control-critical-primary-background-hover);
+  border-color: var(--control-critical-primary-border-hover);
+}
+[data-mana-component="button"][data-variant="critical-primary"]:active:not(:disabled) {
+  background-color: var(--control-critical-primary-background-active);
+  border-color: var(--control-critical-primary-border-active);
+}
+
+[data-mana-component="button"][data-variant="critical-secondary"] {
+  background-color: var(--control-critical-secondary-background-default);
+  border-color: var(--control-critical-secondary-border-default);
+  color: var(--control-critical-secondary-text-default);
+}
+[data-mana-component="button"][data-variant="critical-secondary"]:hover:not(:disabled) {
+  background-color: var(--control-critical-secondary-background-hover);
+  border-color: var(--control-critical-secondary-border-hover);
+}
+[data-mana-component="button"][data-variant="critical-secondary"]:active:not(:disabled) {
+  background-color: var(--control-critical-secondary-background-active);
+}
+
+[data-mana-component="button"][data-variant="active"] {
+  background-color: var(--control-connected-background-default);
+  border-color: var(--control-connected-border-default);
+  color: var(--control-connected-text-default);
+}
+[data-mana-component="button"][data-variant="active"]:hover:not(:disabled) {
+  background-color: var(--control-connected-background-hover);
+  border-color: var(--control-connected-border-hover);
+}
+[data-mana-component="button"][data-variant="active"]:active:not(:disabled) {
+  background-color: var(--control-connected-background-active);
+}
+
+[data-mana-component="button"][data-variant="overlay-primary"] {
+  background-color: var(--control-overlay-primary-background-default);
+  border-color: var(--control-overlay-primary-border-default);
+  color: var(--control-overlay-primary-text-default);
+}
+[data-mana-component="button"][data-variant="overlay-primary"]:hover:not(:disabled) {
+  background-color: var(--control-overlay-primary-background-hover);
+}
+[data-mana-component="button"][data-variant="overlay-primary"]:active:not(:disabled) {
+  background-color: var(--control-overlay-primary-background-active);
+}
+
+[data-mana-component="button"][data-variant="overlay-secondary"] {
+  background-color: var(--control-overlay-secondary-background-default);
+  border-color: var(--control-overlay-secondary-border-default);
+  color: var(--control-overlay-secondary-text-default);
+}
+[data-mana-component="button"][data-variant="overlay-secondary"]:hover:not(:disabled) {
+  background-color: var(--control-overlay-secondary-background-hover);
+}
+[data-mana-component="button"][data-variant="overlay-secondary"]:active:not(:disabled) {
+  background-color: var(--control-overlay-secondary-background-active);
+}
+
+[data-mana-component="button"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Expressive — 1:1 Canary CSS (384209.css .expressive_F7qvhY / .expressiveWrapper_F7qvhY) */
+.mana-button-expressive-wrapper {
+  --__glow-amount: 8px;
+  display: flex;
+  max-width: 100%;
+  position: relative;
+  width: min-content;
+}
+.mana-button-expressive-wrapper[data-full-width="true"] {
+  flex: 1;
+  width: 100%;
+}
+
+[data-mana-component="button"][data-variant="expressive"] {
+  color: var(--control-expressive-text-default);
+}
+[data-mana-component="button"][data-variant="expressive"] > * {
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mana-button-rive {
+  height: calc(100% + var(--__glow-amount) * 2 + 2px);
+  left: calc(var(--__glow-amount) * -1 - 1px);
+  position: absolute;
+  top: calc(var(--__glow-amount) * -1 - 1px);
+  width: calc(100% + var(--__glow-amount) * 2 + 2px);
+}
+[data-mana-component="button"][data-variant="expressive"] > .mana-button-rive {
+  z-index: 0;
+}
+.mana-button-expressive-background {
+  filter: blur(10px) saturate(var(--saturation-factor, 1));
+}
+.reduce-motion .mana-button-expressive-background {
+  filter: blur(7px) saturate(var(--saturation-factor, 1));
+}
+.mana-button-expressive-hover {
+  filter: blur(8px);
+  mix-blend-mode: plus-lighter;
+  pointer-events: all !important;
+}
+.mana-button-expressive-fill {
+  --__glow-amount: 0px;
+  background-color: var(--control-expressive-background-default);
+  border-radius: 8px;
+  transition: background-color 0.15s ease, width 0.15s ease, height 0.15s ease, top 0.15s ease, left 0.15s ease;
+}
+[data-mana-component="button"][data-variant="expressive"]:hover {
+  color: var(--control-expressive-text-hover);
+}
+[data-mana-component="button"][data-variant="expressive"]:hover .mana-button-expressive-fill {
+  background-color: var(--control-expressive-background-hover);
+}
+[data-mana-component="button"][data-variant="expressive"]:active {
+  color: var(--control-expressive-text-active);
+}
+[data-mana-component="button"][data-variant="expressive"]:active .mana-button-expressive-fill {
+  --__glow-amount: -1px;
+  background-color: var(--control-expressive-background-active);
+}
+
+[data-mana-component="button"][data-variant="icon-only"],
+[data-mana-component="button"][data-variant="input-accessory"] {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--interactive-icon-default);
+}
+[data-mana-component="button"][data-variant="icon-only"]:hover:not(:disabled),
+[data-mana-component="button"][data-variant="input-accessory"]:hover:not(:disabled) {
+  background-color: var(--background-mod-subtle);
+  color: var(--interactive-icon-hover);
+}
+[data-mana-component="button"][data-variant="icon-only"]:active:not(:disabled),
+[data-mana-component="button"][data-variant="input-accessory"]:active:not(:disabled) {
+  background-color: var(--background-mod-normal);
+  color: var(--interactive-icon-active);
+}
+
+/* ButtonGroup */
+.mana-button-group[data-full-width="true"][data-direction="horizontal"] > [data-mana-component="button"],
+.mana-button-group[data-full-width="true"][data-direction="horizontal"] > .mana-button-expressive-wrapper {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+/* TextButton — 1:1 Canary CSS (589302.css _nJgowo) */
+[data-mana-component="text-button"] {
+  background: initial;
+  border: 0;
+  box-sizing: border-box;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  flex-grow: 0;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  max-width: 100%;
+  padding: 0;
+  text-align: start;
+  text-decoration: none;
+  width: min-content;
+  white-space: nowrap;
+  font-family: var(--font-primary);
+}
+[data-mana-component="text-button"][data-variant="primary"] { color: var(--text-brand); }
+[data-mana-component="text-button"][data-variant="secondary"] { color: var(--text-strong); }
+[data-mana-component="text-button"][data-variant="always-white"] { color: var(--white); }
+[data-mana-component="text-button"][data-variant="critical"] { color: var(--text-feedback-critical); }
+[data-mana-component="text-button"]:hover:not(:disabled) { text-decoration: underline; }
+[data-mana-component="text-button"]:focus:not(:focus-visible) { outline: none; }
+
+/* ToggleIconButton — 1:1 Canary CSS (384209.css _9EByBZ) */
+[data-mana-component="toggle-icon-button"] {
+  --__toggle-control-color-default: var(--togglebutton-icon-default);
+  --__toggle-control-background-default: transparent;
+  --__toggle-control-border-default: transparent;
+  --__toggle-control-color-hover: var(--togglebutton-icon-hover);
+  --__toggle-control-background-hover: var(--control-secondary-background-hover);
+  --__toggle-control-border-hover: var(--control-secondary-border-hover);
+  --__toggle-control-color-selected: var(--togglebutton-icon-selected);
+  --__toggle-control-background-selected: var(--togglebutton-background-selected);
+  --__toggle-control-border-selected: var(--togglebutton-border-selected);
+  --__toggle-control-color-selected-hover: var(--togglebutton-icon-selected-hover);
+  --__toggle-control-background-selected-hover: var(--togglebutton-background-selected-hover);
+  --__toggle-control-border-selected-hover: var(--togglebutton-border-selected);
+  --__toggle-control-color-active: var(--togglebutton-icon-active);
+  --__toggle-control-background-active: var(--control-secondary-background-active);
+  --__toggle-control-border-active: var(--togglebutton-border-active);
+  --__toggle-control-background-selected-active: var(--togglebutton-background-selected-active);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--__toggle-control-border-default);
+  background-color: var(--__toggle-control-background-default);
+  color: var(--__toggle-control-color-default);
+  cursor: pointer;
+  padding: 0;
+  box-sizing: border-box;
+  transition: background-color 50ms ease-in, color 50ms ease-in, border-color 50ms ease-in, opacity 50ms ease-in;
+}
+[data-mana-component="toggle-icon-button"][data-size="sm"] { width: 32px; height: 32px; }
+[data-mana-component="toggle-icon-button"][data-size="md"] { width: 40px; height: 40px; }
+[data-mana-component="toggle-icon-button"][data-variant="critical"] {
+  --__toggle-control-color-default: var(--togglebutton-critical-icon-default);
+  --__toggle-control-background-default: transparent;
+  --__toggle-control-border-default: transparent;
+  --__toggle-control-color-hover: var(--togglebutton-critical-icon-hover);
+  --__toggle-control-background-hover: var(--control-secondary-background-hover);
+  --__toggle-control-border-hover: var(--control-secondary-border-hover);
+  --__toggle-control-color-selected: var(--togglebutton-critical-icon-selected);
+  --__toggle-control-background-selected: var(--togglebutton-critical-background-selected);
+  --__toggle-control-border-selected: transparent;
+  --__toggle-control-color-selected-hover: var(--togglebutton-critical-icon-selected-hover);
+  --__toggle-control-background-selected-hover: var(--togglebutton-critical-background-selected-hover);
+  --__toggle-control-border-selected-hover: transparent;
+  --__toggle-control-color-active: var(--togglebutton-critical-icon-active);
+  --__toggle-control-background-active: var(--control-secondary-background-active);
+  --__toggle-control-border-active: var(--togglebutton-critical-border-active);
+  --__toggle-control-background-selected-active: var(--togglebutton-background-selected-active);
+}
+[data-mana-component="toggle-icon-button"][data-variant="icon-only"] {
+  --__toggle-control-color-default: var(--togglebutton-icon-only-icon-default);
+  --__toggle-control-background-default: transparent;
+  --__toggle-control-border-default: transparent;
+  --__toggle-control-color-hover: var(--togglebutton-icon-only-icon-hover);
+  --__toggle-control-background-hover: var(--control-icon-only-background-hover);
+  --__toggle-control-border-hover: var(--control-icon-only-border-hover);
+  --__toggle-control-color-selected: var(--togglebutton-icon-only-icon-selected);
+  --__toggle-control-background-selected: transparent;
+  --__toggle-control-border-selected: transparent;
+  --__toggle-control-color-selected-hover: var(--togglebutton-icon-only-icon-selected-hover);
+  --__toggle-control-background-selected-hover: var(--control-icon-only-background-hover);
+  --__toggle-control-border-selected-hover: var(--control-icon-only-border-hover);
+  --__toggle-control-color-active: var(--togglebutton-icon-only-icon-active);
+  --__toggle-control-background-active: var(--control-icon-only-background-active);
+  --__toggle-control-border-active: var(--control-icon-only-border-active);
+  --__toggle-control-background-selected-active: var(--control-icon-only-background-active);
+}
+[data-mana-component="toggle-icon-button"]:hover:not(:disabled) {
+  background-color: var(--__toggle-control-background-hover);
+  border-color: var(--__toggle-control-border-hover);
+  color: var(--__toggle-control-color-hover);
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out, opacity 150ms ease-out;
+}
+[data-mana-component="toggle-icon-button"][aria-pressed="true"] {
+  background-color: var(--__toggle-control-background-selected);
+  border-color: var(--__toggle-control-border-selected);
+  color: var(--__toggle-control-color-selected);
+}
+[data-mana-component="toggle-icon-button"][aria-pressed="true"]:hover:not(:active):not(:disabled) {
+  background-color: var(--__toggle-control-background-selected-hover);
+  border-color: var(--__toggle-control-border-selected-hover);
+  color: var(--__toggle-control-color-selected-hover);
+}
+[data-mana-component="toggle-icon-button"]:active:not(:disabled) {
+  background-color: var(--__toggle-control-background-active);
+  border-color: var(--__toggle-control-border-active);
+  color: var(--__toggle-control-color-active);
+}
+[data-mana-component="toggle-icon-button"][aria-pressed="true"]:active:not(:disabled) {
+  background-color: var(--__toggle-control-background-selected-active);
+}
+[data-mana-component="toggle-icon-button"]:focus:not(:focus-visible) { outline: none; }
+
+/* Toolbar — 1:1 Canary CSS (765531.css _ExYoxz) */
+[data-mana-component="toolbar"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: 100%;
+  width: fit-content;
+}
+
+[data-mana-component="toolbar-group"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+[data-mana-component="toolbar-separator"] {
+  align-self: stretch;
+  background-color: var(--border-subtle);
+  flex: none;
+  width: 1px;
+}

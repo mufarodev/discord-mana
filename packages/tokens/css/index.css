@@ -1,0 +1,13 @@
+/*
+ * Mana Design System — Main Entrypoint
+ * Generated from Discord Canary (build 680942, 18dca36af88f)
+ * Verified against Discord Android RN (355.10 - Stable, vCode 355010)
+ * DO NOT HAND-EDIT — regenerate with: node scripts/build_tokens_css.mjs
+ */
+
+@import "./primitives.css";
+@import "./themes.css";
+@import "./density.css";
+@import "./high-contrast.css";
+@import "./typography.css";
+@import "./motion.css";

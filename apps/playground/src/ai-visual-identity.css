@@ -1,0 +1,104 @@
+/* AI Visual Identity styles, from Canary css/c6901a0c93670544.css, 45ab45b5f9a917f4.css, 51089f6dae09ab2e.css */
+@font-face {
+  font-display: swap;
+  font-family: "AI Visual Identity Glyphs";
+  font-style: normal;
+  font-weight: 400;
+  src: url("./ai-visual-identity-glyphs.woff2") format("woff2");
+}
+
+/* AILoader */
+.ai-loader {
+  color: currentcolor;
+  display: flex;
+  font-family: "AI Visual Identity Glyphs", monospace;
+  font-size: var(--custom-ai-loader-size, 16px);
+  gap: 0.375em;
+  line-height: 1;
+  user-select: none;
+}
+.ai-loader-slot { display: block; height: 1em; overflow: clip; width: 1em; }
+.ai-loader-track {
+  display: block;
+  transform: translateY(0);
+  will-change: transform;
+  /* Canary gates this on `.app-focused`; the playground is always the focused app. */
+  animation: ai-loader-cycle 2.4s step-end 0s infinite;
+}
+.ai-loader-slot:nth-child(2) .ai-loader-track { animation-delay: 0.1s; }
+.ai-loader-slot:nth-child(3) .ai-loader-track { animation-delay: 0.2s; }
+.ai-loader-glyph { display: block; height: 1em; text-align: center; }
+@keyframes ai-loader-cycle {
+  0% { transform: translateY(0); }
+  31.25% { transform: translateY(-1em); }
+  37.5% { transform: translateY(-2em); }
+  43.75% { transform: translateY(-3em); }
+  50% { transform: translateY(-4em); }
+  56.25% { transform: translateY(-5em); }
+  62.5% { transform: translateY(-6em); }
+  68.75% { transform: translateY(-5em); }
+  75% { transform: translateY(-4em); }
+  81.25% { transform: translateY(-3em); }
+  87.5% { transform: translateY(-2em); }
+  93.75% { transform: translateY(-1em); }
+  to { transform: translateY(0); }
+}
+.reduce-motion .ai-loader-slot .ai-loader-track { animation-delay: 0s; animation-duration: 4.8s; }
+.stop-animation .ai-loader-track { animation-name: none; }
+
+/* AIShimmer */
+.ai-shimmer-host {
+  display: inline-block;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  height: 1lh;
+  line-height: inherit;
+  position: relative;
+  white-space: pre;
+  --custom-ai-shimmer-glyph-color: var(--text-subtle);
+}
+.ai-shimmer-text-layer { display: block; white-space: pre; }
+.ai-shimmer-text-layer.ai-shimmer-hidden { opacity: 0; }
+.ai-shimmer-char { display: inline-block; text-align: start; transition: opacity 90ms linear; }
+.ai-shimmer-char.ai-shimmer-shifted { opacity: 0.55; }
+.ai-shimmer-char.ai-shimmer-scrambled { opacity: 0; }
+.ai-shimmer-glyph-layer {
+  color: var(--custom-ai-shimmer-glyph-color);
+  display: block;
+  font-family: "AI Visual Identity Glyphs", monospace;
+  font-size: 0.76em;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  line-height: 1;
+  pointer-events: none;
+  position: absolute;
+  transform: translateY(-50%);
+  white-space: pre;
+}
+.ai-shimmer-glyph-cell { display: inline-block; text-align: center; width: 1em; }
+.reduce-motion .ai-shimmer-char { transition: none; }
+.ai-sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Story layouts */
+.ai-matrix { display: flex; flex-direction: column; gap: var(--space-24); }
+.ai-section { display: flex; flex-direction: column; gap: var(--space-8); }
+.ai-row { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-24); }
+.ai-cell {
+  align-items: center; display: flex; flex-direction: column; gap: var(--space-8);
+  background: var(--background-mod-subtle); border-radius: var(--radius-sm); padding: var(--space-12);
+}
+.ai-bounds { outline: 1px dashed var(--border-subtle); }
+.ai-showcase { display: flex; flex-direction: column; gap: var(--space-24); }
+.ai-stage {
+  align-items: center; background: var(--background-mod-subtle); border-radius: var(--radius-sm);
+  display: flex; min-height: 48px; padding: var(--space-12) var(--space-16);
+}
+.ai-demo { padding: var(--space-128); }
+.ai-surface {
+  background: var(--background-surface-higher); border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-md); box-sizing: border-box; height: 180px; position: relative;
+  width: var(--__demo-area);
+}

@@ -1,0 +1,764 @@
+/* ===== Ported from official @discord/mana (Conjure) — Anchor, Divider, Card, NumberBadge, Spinner, ProgressCircle, Scroller, Menu, Table ===== */
+/* ----- Anchor ---------------------------------------------------------------
+ * Inline text link. Underlines on hover by default, always when the viewer's
+ * underline-links accessibility setting is bridged on, and always with the
+ * `.mana-anchor-underline` modifier (<Anchor underlineOnHover={false}>).
+ */
+.mana-anchor {
+  color: var(--text-link);
+  text-decoration: none;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+}
+
+html[data-discord-underline-links='true'] .mana-anchor,
+.mana-anchor-underline {
+  text-decoration: underline;
+}
+
+/* ----- Divider ------------------------------------------------------------ */
+.mana-divider {
+  width: 100%;
+  height: 0;
+  margin: 0;
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ----- Card ---------------------------------------------------------------- */
+.mana-card {
+  position: relative;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--text-default);
+
+  & a:hover {
+    text-decoration: underline;
+  }
+
+  &[data-type='primary'] {
+    background-color: var(--card-background-default);
+    border-color: var(--border-subtle);
+    color: var(--text-default);
+  }
+
+  &[data-type='danger'] {
+    background-color: var(--background-feedback-mod-critical);
+    border-color: var(--border-feedback-critical);
+    color: var(--text-feedback-critical);
+  }
+
+  &[data-type='warning'] {
+    background-color: var(--background-feedback-mod-warning);
+    border-color: var(--background-feedback-mod-warning);
+    color: var(--text-feedback-warning);
+  }
+
+  &[data-type='success'] {
+    background-color: var(--background-feedback-mod-positive);
+    border-color: var(--background-feedback-mod-positive);
+    color: var(--text-feedback-positive);
+  }
+
+  &[data-type='brand'] {
+    background-color: var(--background-brand);
+    border-color: var(--background-brand);
+    color: var(--text-overlay-dark);
+  }
+
+  &[data-type='danger'],
+  &[data-type='warning'],
+  &[data-type='success'],
+  &[data-type='brand'] {
+    & a {
+      font-weight: var(--font-weight-bold);
+      color: var(--white);
+    }
+  }
+
+  &[data-outline] {
+    background-color: transparent;
+  }
+}
+
+.mana-number-badge {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  color: var(--white);
+  text-align: center;
+  text-transform: uppercase;
+  flex: 0 0 auto;
+
+  &[data-shape='round'] {
+    border-radius: var(--radius-round);
+  }
+
+  &[data-shape='round-left'] {
+    border-radius: var(--radius-xs) 0 0 var(--radius-xs);
+  }
+
+  &[data-shape='round-right'] {
+    border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  }
+}
+
+/* ----- Spinner ---------------------------------------------------------------
+ * The pulsing/low-motion opacity animations run regardless of motion preference:
+ * they are Mana's designated reduced-motion replacement (the component swaps the
+ * flashier types to lowMotion for reduced-motion users in JS).
+ */
+.mana-spinner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.mana-spinner-inner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  contain: paint;
+}
+
+/* Wandering Cubes */
+.mana-spinner[data-type='wanderingCubes'] .mana-spinner-item {
+  background-color: var(--brand-500);
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mana-spinner[data-type='wanderingCubes'] .mana-spinner-item {
+    animation: mana-spinner-wandering-cubes 1.8s infinite ease-in-out;
+
+    &:last-child {
+      animation-delay: -0.9s;
+    }
+  }
+}
+
+@keyframes mana-spinner-wandering-cubes {
+  25% {
+    transform: translateX(22px) rotate(-90deg) scale(0.5);
+  }
+
+  50% {
+    transform: translateX(22px) translateY(22px) rotate(-180deg);
+  }
+
+  75% {
+    transform: translateX(0) translateY(22px) rotate(-270deg) scale(0.5);
+  }
+
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+
+/* Chasing Dots */
+.mana-spinner[data-type='chasingDots'] .mana-spinner-item {
+  width: 60%;
+  height: 60%;
+  display: inline-block;
+  position: absolute;
+  top: 0;
+  background-color: var(--brand-500);
+  border-radius: 100%;
+
+  &:last-child {
+    top: auto;
+    bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mana-spinner[data-type='chasingDots'] .mana-spinner-inner {
+    animation: mana-spinner-rotate 2s infinite linear;
+  }
+
+  .mana-spinner[data-type='chasingDots'] .mana-spinner-item {
+    animation: mana-spinner-chasing-dots-bounce 2s infinite ease-in-out;
+
+    &:last-child {
+      animation-delay: -1s;
+    }
+  }
+}
+
+@keyframes mana-spinner-chasing-dots-bounce {
+  0%,
+  100% {
+    transform: scale(0);
+  }
+
+  50% {
+    transform: scale(1);
+  }
+}
+
+/* Pulsing Ellipsis + Low Motion */
+.mana-spinner[data-type='pulsingEllipsis'] .mana-spinner-inner,
+.mana-spinner[data-type='lowMotion'] .mana-spinner-inner {
+  height: auto;
+  width: 28px;
+  display: flex;
+  justify-content: center;
+}
+
+.mana-spinner[data-type='pulsingEllipsis'] .mana-spinner-item,
+.mana-spinner[data-type='lowMotion'] .mana-spinner-item {
+  width: 6px;
+  height: 6px;
+  margin-right: 2px;
+  background-color: currentColor;
+  border-radius: 3px;
+  display: inline-block;
+  opacity: 0.3;
+
+  &:nth-of-type(2) {
+    animation-delay: 0.2s;
+  }
+
+  &:nth-of-type(3) {
+    animation-delay: 0.4s;
+  }
+}
+
+.mana-spinner[data-type='pulsingEllipsis'] .mana-spinner-item {
+  animation: mana-spinner-pulsing-ellipsis 1.4s infinite ease-in-out;
+}
+
+.mana-spinner[data-type='lowMotion'] .mana-spinner-item {
+  background-color: var(--interactive-text-default);
+  animation: mana-spinner-low-motion 1.4s infinite ease-in-out;
+}
+
+@keyframes mana-spinner-pulsing-ellipsis {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(0.8);
+    opacity: 0.3;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes mana-spinner-low-motion {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.6;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Spinning Circle */
+.mana-spinner[data-type='spinningCircle'],
+.mana-spinner[data-type='spinningCircleSimple'] {
+  & .mana-spinner-inner {
+    transform: rotate(280deg);
+  }
+}
+
+.mana-spinner-circular {
+  height: 100%;
+  width: 100%;
+}
+
+.mana-spinner-path {
+  /* Static fallback arc — the dash keyframes take over when motion is allowed. */
+  stroke-dasharray: 80, 200;
+  stroke-dashoffset: 0;
+  fill: none;
+  stroke-width: 6;
+  stroke-miterlimit: 10;
+  stroke-linecap: round;
+  stroke: var(--brand-500);
+}
+
+.mana-spinner-path-2 {
+  stroke: var(--text-brand);
+  opacity: 0.6;
+}
+
+.mana-spinner-path-3 {
+  stroke: var(--text-brand);
+  opacity: 0.3;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mana-spinner-circular {
+    animation: mana-spinner-rotate 2s linear infinite;
+  }
+
+  .mana-spinner-path {
+    stroke-dasharray: 1, 200;
+    animation: mana-spinner-circle-dash 2s ease-in-out infinite;
+  }
+
+  .mana-spinner-path-2 {
+    animation-delay: 0.15s;
+  }
+
+  .mana-spinner-path-3 {
+    animation-delay: 0.23s;
+  }
+}
+
+@keyframes mana-spinner-rotate {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mana-spinner-circle-dash {
+  0% {
+    stroke-dasharray: 1, 200;
+    stroke-dashoffset: 0;
+  }
+
+  50% {
+    stroke-dasharray: 130, 200;
+  }
+
+  100% {
+    stroke-dasharray: 130, 200;
+    stroke-dashoffset: -124; /* Approx -(2*pi*r) */
+  }
+}
+
+.mana-spinner[data-static] {
+  & .mana-spinner-item,
+  & .mana-spinner-inner,
+  & .mana-spinner-circular,
+  & .mana-spinner-path {
+    animation: none;
+  }
+}
+
+/* ----- ProgressCircle ----------------------------------------------------- */
+.mana-progress-circle {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-brand);
+}
+
+.mana-progress-circle-svg {
+  position: absolute;
+  inset: 0;
+}
+
+.mana-progress-circle-background {
+  fill: var(--background-mod-muted);
+}
+
+.mana-progress-circle-progress {
+  fill: none;
+}
+
+.mana-progress-circle-overlay {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ----- Scroller --------------------------------------------------------------- */
+.mana-scroller {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 0;
+  flex: 1 1 auto;
+
+  &[data-orientation='vertical'] {
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
+  &[data-orientation='horizontal'] {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  &[data-variant='thin']::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &[data-variant='thin']::-webkit-scrollbar-track {
+    border: 2px solid var(--scrollbar-thin-track);
+    background-color: var(--scrollbar-thin-track);
+  }
+
+  &[data-variant='thin']::-webkit-scrollbar-thumb {
+    background-clip: padding-box;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    background-color: var(--scrollbar-thin-thumb);
+    min-height: 40px;
+  }
+
+  &[data-variant='auto']::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+  }
+
+  &[data-variant='auto']::-webkit-scrollbar-track {
+    border: 4px solid transparent;
+    background-clip: padding-box;
+    border-radius: 8px;
+    background-color: var(--scrollbar-auto-track);
+  }
+
+  &[data-variant='auto']::-webkit-scrollbar-thumb {
+    background-clip: padding-box;
+    border: 4px solid transparent;
+    border-radius: 8px;
+    background-color: var(--scrollbar-auto-thumb);
+    min-height: 40px;
+  }
+
+  &[data-variant='thin']::-webkit-scrollbar-corner,
+  &[data-variant='auto']::-webkit-scrollbar-corner {
+    background-color: transparent;
+  }
+
+  &[data-variant='none']::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+
+  &[data-fade]::-webkit-scrollbar-thumb,
+  &[data-fade]::-webkit-scrollbar-track {
+    visibility: hidden;
+  }
+
+  &[data-fade]:hover::-webkit-scrollbar-thumb,
+  &[data-fade]:hover::-webkit-scrollbar-track,
+  &[data-fade]:focus-within::-webkit-scrollbar-thumb,
+  &[data-fade]:focus-within::-webkit-scrollbar-track {
+    visibility: visible;
+  }
+}
+
+/* Firefox (no ::-webkit-scrollbar support) */
+@supports not selector(::-webkit-scrollbar) {
+  .mana-scroller[data-variant='thin'] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thin-thumb) var(--scrollbar-thin-track);
+  }
+
+  .mana-scroller[data-variant='auto'] {
+    scrollbar-color: var(--scrollbar-auto-thumb) var(--scrollbar-auto-track);
+  }
+
+  .mana-scroller[data-variant='none'] {
+    scrollbar-width: none;
+  }
+}
+
+/* ============================== Menu ============================== */
+
+.mana-menu {
+  box-sizing: border-box;
+  min-width: 188px;
+  max-width: 320px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: var(--space-8);
+  background-color: var(--background-surface-higher);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  box-shadow: var(--shadow-high);
+  color: var(--interactive-text-default);
+  cursor: default;
+  outline: none;
+  scrollbar-width: thin;
+}
+
+.mana-menu-item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
+  padding: var(--space-8);
+  border-radius: 2px;
+  color: var(--interactive-text-default);
+  cursor: pointer;
+  outline: none;
+
+  &:hover:not([aria-disabled='true']) {
+    background-color: var(--background-mod-subtle);
+  }
+
+  &:focus {
+    background-color: var(--interactive-background-hover);
+    border-radius: var(--radius-xs);
+  }
+
+  &:active:not([aria-disabled='true']) {
+    background-color: var(--background-mod-subtle);
+  }
+
+  &[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.mana-menu-item-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-inline-end: var(--space-8);
+}
+
+.mana-menu-item-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mana-menu-item-label-text {
+  color: var(--text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mana-menu-item-subtext {
+  margin-top: 2px;
+  color: var(--text-muted);
+  white-space: normal;
+}
+
+.mana-menu-item-trailing {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin-inline-start: var(--space-8);
+}
+
+.mana-menu-item[data-variant='danger'] {
+  color: var(--text-feedback-critical);
+
+  .mana-menu-item-label-text {
+    color: var(--text-feedback-critical);
+  }
+
+  &:focus,
+  &:active:not([aria-disabled='true']) {
+    background-color: var(--background-feedback-mod-critical);
+  }
+}
+
+.mana-menu-checkbox {
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-inline-start: var(--space-8);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  color: var(--white);
+
+  &[data-checked] {
+    background-color: var(--checkbox-background-selected-default);
+    border-color: var(--checkbox-border-selected-default);
+  }
+}
+
+.mana-menu-group-label {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: var(--space-8);
+  font-family: var(--font-primary);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.mana-menu-separator {
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--border-subtle);
+  margin: var(--space-8);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mana-menu {
+    animation: mana-menu-in 150ms ease-out both;
+  }
+
+  .mana-menu[data-placement='bottom'] {
+    transform-origin: 50% 0%;
+  }
+
+  .mana-menu[data-placement='top'] {
+    transform-origin: 50% 100%;
+  }
+
+  @keyframes mana-menu-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+}
+
+/* --- Table ---------------------------------------------------------------- */
+
+.mana-table-container {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background-color: var(--background-mod-muted);
+  overflow-x: auto;
+
+  &[data-sticky-header] {
+    overflow-y: auto;
+  }
+}
+
+.mana-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--text-default);
+}
+
+.mana-table-header {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mana-table-container[data-sticky-header] .mana-table-column {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--background-surface-high);
+}
+
+.mana-table-row {
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+  transition: background-color 0.1s ease;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.mana-table-body .mana-table-row {
+  &[data-interactive] {
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--interactive-background-hover);
+    }
+
+    &:active {
+      background-color: var(--interactive-background-active);
+    }
+  }
+
+  &[data-selected] {
+    background-color: var(--interactive-background-selected);
+  }
+}
+
+.mana-table-column {
+  box-sizing: border-box;
+  padding: var(--space-16);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.mana-table-column-label {
+  display: inline-block;
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.24px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.mana-table-sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover .mana-table-column-label {
+    color: var(--interactive-text-hover);
+  }
+}
+
+.mana-table-column[data-sorted] .mana-table-column-label {
+  color: var(--text-strong);
+}
+
+.mana-table-sort-icon {
+  color: var(--text-strong);
+  flex-shrink: 0;
+}
+
+.mana-table-cell {
+  box-sizing: border-box;
+  padding: var(--space-16);
+  vertical-align: middle;
+}
