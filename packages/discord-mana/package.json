@@ -1,0 +1,100 @@
+{
+  "name": "discord-mana-ui",
+  "version": "0.1.0",
+  "description": "Discord Mana design system: tokens, standard CSS, 77 Web Components, React components, icons, and composite UI blocks.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mufarodev/discord-mana.git",
+    "directory": "packages/discord-mana"
+  },
+  "homepage": "https://github.com/mufarodev/discord-mana",
+  "bugs": {
+    "url": "https://github.com/mufarodev/discord-mana/issues"
+  },
+  "keywords": [
+    "discord",
+    "mana",
+    "design-system",
+    "design-tokens",
+    "css",
+    "web-components",
+    "custom-elements",
+    "react",
+    "ui"
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": [
+    "**/*.css",
+    "./dist/cdn/*"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tokens": {
+      "types": "./dist/tokens.d.ts",
+      "import": "./dist/tokens.js"
+    },
+    "./tokens.json": "./dist/tokens.json",
+    "./tokens.css": "./dist/tokens.css",
+    "./styles.css": "./dist/styles.css",
+    "./css": "./dist/mana.css",
+    "./blocks.css": "./dist/mana-blocks.css",
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
+    },
+    "./elements": {
+      "types": "./dist/elements.d.ts",
+      "import": "./dist/elements.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./blocks": {
+      "types": "./dist/blocks.d.ts",
+      "import": "./dist/blocks.js"
+    },
+    "./cdn/*": "./dist/cdn/*"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "node -e \"console.log('discord-mana checked via build')\""
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.7.0"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "@rive-app/canvas-single": "^2.0.0",
+    "highlight.js": "^11.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "@rive-app/canvas-single": {
+      "optional": true
+    },
+    "highlight.js": {
+      "optional": true
+    }
+  }
+}

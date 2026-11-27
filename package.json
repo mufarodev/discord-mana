@@ -3,11 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "pnpm -r --filter './packages/*' build && pnpm --filter @mana/playground build",
+    "build": "pnpm -r --filter './packages/*' --filter '!discord-mana-ui' build && pnpm --filter discord-mana-ui build && pnpm --filter @mana/playground build",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
     "dev": "pnpm --filter @mana/playground dev",
+    "pack:dist": "pnpm build && pnpm --filter discord-mana-ui pack",
     "fetch:markdown": "node scripts/fetch_markdown_wasm.mjs"
   },
   "devDependencies": {
