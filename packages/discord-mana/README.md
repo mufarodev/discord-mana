@@ -41,6 +41,32 @@ export function App() {
 
 > Use `import "discord-mana-ui/css"` if you want all 4 themes + high-contrast bundled together, or combine `discord-mana-ui/css/base` with individual theme stylesheets (`dark`, `darker`, `light`, `midnight`, `high-contrast`) to cut CSS size roughly in half.
 
+### Native Svelte 5 + SvelteKit (SSR-ready)
+
+```svelte
+<script lang="ts">
+  import "discord-mana-ui/css/base";
+  import "discord-mana-ui/css/themes/darker";
+  import "discord-mana-ui/blocks.css";
+  import { ManaProvider, Button, Switch, Modal } from "discord-mana-ui/svelte";
+  import { SparklesIcon } from "discord-mana-ui/svelte/icons";
+  import { AppShell, HeaderBar, MessageItem } from "discord-mana-ui/svelte/blocks";
+
+  let enabled = $state(true);
+  let open = $state(false);
+</script>
+
+<ManaProvider theme="darker">
+  <AppShell>
+    {#snippet header()}<HeaderBar title="general" />{/snippet}
+    <MessageItem author="Mufaro" timestamp="10:14 AM" content="Hello native Svelte 5!" />
+    <Switch bind:checked={enabled} hasIcon label="Compact mode" />
+    <Button variant="primary" icon={SparklesIcon} onclick={() => (open = true)}>Open Modal</Button>
+    <Modal bind:open title="Settings">Configured with runes &amp; SSR.</Modal>
+  </AppShell>
+</ManaProvider>
+```
+
 ### Web Components (Framework-Agnostic)
 
 ```ts
@@ -105,6 +131,10 @@ The CDN script automatically registers all 77 `<mana-*>` custom elements and exp
 | `discord-mana-ui/core` | Positioning, focus lock, calendar math, toast store (RSC-safe) |
 | `discord-mana-ui/elements` | 77 Web Components (`registerManaElements`, SSR-safe) |
 | `discord-mana-ui/elements/jsx` | TypeScript JSX intrinsic element declarations for all 77 `<mana-*>` tags |
+| `discord-mana-ui/elements/svelte` | Svelte `svelte/elements` type augmentation for all 77 `<mana-*>` tags |
+| `discord-mana-ui/svelte` | Native Svelte 5 components (`$props`, `$bindable`, actions, reactive toasts, SSR-ready) |
+| `discord-mana-ui/svelte/icons` | 667 tree-shakeable native Svelte 5 SVG icons |
+| `discord-mana-ui/svelte/blocks` | Native Svelte 5 composite blocks (`AppShell`, `GuildRail`, `ChannelSidebar`, `MessageItem`, `Embed`, `SettingsModal`, etc.) |
 | `discord-mana-ui/icons` | 640+ tree-shakeable SVG React icons (RSC-safe) |
 | `discord-mana-ui/react` | React components (`"use client"`, tree-shakeable icons) |
 | `discord-mana-ui/blocks` | `AppShell`, `SettingsModal`, `MessageItem`, `Embed`, `ComponentsV2`, `Markdown`, etc. |

@@ -110,6 +110,28 @@ function copyDtsTree(srcDir, destDir, allPkgs) {
   }
 }
 
+function copySvelteTree(srcDir, destDir) {
+  if (!fs.existsSync(srcDir)) {
+    throw new Error(`Missing built Svelte package at ${srcDir}. Run @mana/svelte build first.`);
+  }
+  fs.mkdirSync(destDir, { recursive: true });
+  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    const src = path.join(srcDir, entry.name);
+    const dest = path.join(destDir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === "__tests__") continue;
+      copySvelteTree(src, dest);
+    } else if (entry.name.endsWith(".svelte") || entry.name.endsWith(".js") || entry.name.endsWith(".d.ts")) {
+      let content = fs.readFileSync(src, "utf8");
+      const relToDist = path.relative(path.dirname(dest), DIST).split(path.sep).join("/");
+      const prefix = relToDist === "" ? "." : relToDist;
+      content = content.replace(/(["'])@mana\/tokens(["'])/g, `$1${prefix}/tokens.js$2`);
+      content = content.replace(/(["'])@mana\/core(["'])/g, `$1${prefix}/core.js$2`);
+      fs.writeFileSync(dest, content);
+    }
+  }
+}
+
 async function main() {
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(CDN_THEMES_DIR, { recursive: true });
@@ -209,6 +231,7 @@ async function main() {
   for (const p of pkgs) {
     copyDtsTree(path.join(ROOT, `packages/${p}/dist`), path.join(DIST, `types/${p}`), pkgs);
   }
+  copySvelteTree(path.join(ROOT, "packages/svelte/dist"), path.join(DIST, "svelte"));
 
   const cemStats = generateCustomElementsArtifacts({ rootDir: ROOT, distDir: DIST });
 
@@ -245,6 +268,10 @@ async function main() {
     "custom-elements.json",
     "vscode.html-custom-data.json",
     "elements-jsx.d.ts",
+    "elements-svelte.d.ts",
+    "svelte/index.js",
+    "svelte/icons/generated.js",
+    "svelte/blocks/index.js",
   ].map((rel) => {
     const kb = (fs.statSync(path.join(DIST, rel)).size / 1024).toFixed(1);
     return `  ${rel.padEnd(30)} ${kb} kB`;

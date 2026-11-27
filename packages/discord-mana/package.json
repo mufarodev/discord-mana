@@ -1,7 +1,7 @@
 {
   "name": "discord-mana-ui",
   "version": "0.2.0",
-  "description": "Discord Mana design system: tokens, standard CSS, 77 Web Components, React components, icons, and composite UI blocks.",
+  "description": "Discord Mana design system: tokens, standard CSS, 77 Web Components, native Svelte 5 & React components, 660+ icons, and composite UI blocks.",
   "license": "Apache-2.0",
   "type": "module",
   "repository": {
@@ -21,6 +21,8 @@
     "css",
     "web-components",
     "custom-elements",
+    "svelte",
+    "svelte5",
     "react",
     "ui"
   ],
@@ -65,6 +67,24 @@
     "./elements/jsx": {
       "types": "./dist/elements-jsx.d.ts"
     },
+    "./elements/svelte": {
+      "types": "./dist/elements-svelte.d.ts"
+    },
+    "./svelte": {
+      "types": "./dist/svelte/index.d.ts",
+      "svelte": "./dist/svelte/index.js",
+      "default": "./dist/svelte/index.js"
+    },
+    "./svelte/icons": {
+      "types": "./dist/svelte/icons/index.d.ts",
+      "svelte": "./dist/svelte/icons/index.js",
+      "default": "./dist/svelte/icons/index.js"
+    },
+    "./svelte/blocks": {
+      "types": "./dist/svelte/blocks/index.d.ts",
+      "svelte": "./dist/svelte/blocks/index.js",
+      "default": "./dist/svelte/blocks/index.js"
+    },
     "./icons": {
       "types": "./dist/icons.d.ts",
       "import": "./dist/icons.js"
@@ -94,6 +114,7 @@
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",
+    "svelte": "^5.0.0",
     "@rive-app/canvas-single": "^2.0.0",
     "highlight.js": "^11.0.0"
   },
@@ -102,6 +123,9 @@
       "optional": true
     },
     "react-dom": {
+      "optional": true
+    },
+    "svelte": {
       "optional": true
     },
     "@rive-app/canvas-single": {

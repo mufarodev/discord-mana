@@ -6,12 +6,25 @@ export * from "./modalManager";
 export * from "./floating";
 export * from "./calendar";
 
-export function cx(...classes: Array<string | false | null | undefined | Record<string, boolean | undefined>>): string {
+export type ClassInput =
+  | string
+  | number
+  | bigint
+  | boolean
+  | null
+  | undefined
+  | Record<string, unknown>
+  | readonly ClassInput[];
+
+export function cx(...classes: ClassInput[]): string {
   const out: string[] = [];
   for (const c of classes) {
-    if (!c) continue;
-    if (typeof c === "string") {
-      out.push(c);
+    if (!c || c === true) continue;
+    if (typeof c === "string" || typeof c === "number" || typeof c === "bigint") {
+      out.push(String(c));
+    } else if (Array.isArray(c)) {
+      const inner = cx(...c);
+      if (inner) out.push(inner);
     } else {
       for (const [k, v] of Object.entries(c)) {
         if (v) out.push(k);

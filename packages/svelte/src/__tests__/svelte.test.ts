@@ -1,0 +1,238 @@
+import { cleanup, fireEvent, render } from "@testing-library/svelte";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  Badge,
+  Button,
+  Checkbox,
+  clearToasts,
+  ManaProvider,
+  Modal,
+  Select,
+  showToast,
+  Spinner,
+  Switch,
+  Table,
+  Tabs,
+  TextInput,
+  ToastContainer,
+} from "@mana/svelte";
+import { ALL_ICON_NAMES, CheckmarkSmallBoldIcon, SparklesIcon } from "@mana/svelte/icons";
+import {
+  ChannelSidebar,
+  Embed,
+  GuildRail,
+  MessageComposer,
+  MessageItem,
+  SettingsModal,
+  UserDock,
+} from "@mana/svelte/blocks";
+
+afterEach(() => {
+  cleanup();
+  clearToasts();
+});
+
+describe("@mana/svelte — native Svelte 5 components", () => {
+  it("renders ManaProvider with theme & density attributes", () => {
+    const { container } = render(ManaProvider, {
+      props: { theme: "darker", density: "compact", highContrast: true },
+    });
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.getAttribute("data-theme")).toBe("darker");
+    expect(root.getAttribute("data-density")).toBe("compact");
+    expect(root.getAttribute("data-high-contrast")).toBe("true");
+    expect(root.className).toContain("theme-darker");
+    expect(root.className).toContain("high-contrast-mode");
+  });
+
+  it("renders Button with variant, size, icon, and loading spinner", async () => {
+    const onClick = vi.fn();
+    const { container, rerender } = render(Button, {
+      props: { variant: "primary", size: "md", text: "Deploy", icon: SparklesIcon, onclick: onClick },
+    });
+    const btn = container.querySelector("button")!;
+    expect(btn.getAttribute("data-mana-component")).toBe("button");
+    expect(btn.getAttribute("data-variant")).toBe("primary");
+    expect(btn.textContent).toContain("Deploy");
+    expect(btn.querySelector("svg")).toBeTruthy();
+
+    await fireEvent.click(btn);
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    await rerender({ variant: "primary", size: "md", text: "Deploy", loading: true });
+    expect(btn.disabled).toBe(true);
+    expect(btn.getAttribute("aria-busy")).toBe("true");
+    expect(btn.querySelector(".mana-button-spinner-wrapper")).toBeTruthy();
+  });
+
+  it("toggles Switch and Checkbox interactively", async () => {
+    const onSwitch = vi.fn();
+    const { getByRole } = render(Switch, {
+      props: { checked: false, hasIcon: true, label: "Dark Mode", onchange: onSwitch },
+    });
+    const sw = getByRole("switch");
+    expect(sw.getAttribute("aria-checked")).toBe("false");
+    await fireEvent.click(sw);
+    expect(sw.getAttribute("aria-checked")).toBe("true");
+    expect(onSwitch).toHaveBeenCalledWith(true);
+
+    const onCheck = vi.fn();
+    const { getByRole: getCbRole } = render(Checkbox, {
+      props: { checked: false, label: "Accept terms", onchange: onCheck },
+    });
+    const cb = getCbRole("checkbox");
+    await fireEvent.click(cb);
+    expect(cb.getAttribute("aria-checked")).toBe("true");
+    expect(onCheck).toHaveBeenCalledWith(true);
+  });
+
+  it("supports TextInput clearable, Select dropdown, and Tabs switching", async () => {
+    const onClear = vi.fn();
+    const { getByLabelText, container } = render(TextInput, {
+      props: { value: "mana", clearable: true, onclear: onClear },
+    });
+    await fireEvent.click(getByLabelText("Clear"));
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect((container.querySelector("input") as HTMLInputElement).value).toBe("");
+
+    const onSelect = vi.fn();
+    const sel = render(Select, {
+      props: {
+        options: [
+          { value: "dark", label: "Dark" },
+          { value: "midnight", label: "Midnight" },
+        ],
+        value: "dark",
+        onchange: onSelect,
+      },
+    });
+    await fireEvent.click(sel.getByRole("combobox"));
+    await fireEvent.click(sel.getByText("Midnight"));
+    expect(onSelect).toHaveBeenCalledWith("midnight", { value: "midnight", label: "Midnight" });
+
+    const onTab = vi.fn();
+    const tabs = render(Tabs, {
+      props: {
+        items: [
+          { id: "a", label: "Overview", content: "Overview panel" },
+          { id: "b", label: "Tokens", content: "Tokens panel" },
+        ],
+        value: "a",
+        onchange: onTab,
+      },
+    });
+    expect(tabs.container.textContent).toContain("Overview panel");
+    await fireEvent.click(tabs.getByText("Tokens"));
+    expect(tabs.container.textContent).toContain("Tokens panel");
+    expect(onTab).toHaveBeenCalledWith("b", { id: "b", label: "Tokens", content: "Tokens panel" });
+  });
+
+  it("renders Modal, ToastContainer with core toastStore, Badge, Spinner, and sortable Table", async () => {
+    const onClose = vi.fn();
+    const modal = render(Modal, {
+      props: { open: true, title: "Confirm Action", onclose: onClose },
+    });
+    expect(document.body.textContent).toContain("Confirm Action");
+    await fireEvent.keyDown(document, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    modal.unmount();
+
+    const toastView = render(ToastContainer, { props: { surface: "app" } });
+    showToast({ text: "Saved in Svelte!", variant: "success", duration: 0 });
+    await vi.waitFor(() => {
+      expect(toastView.container.textContent).toContain("Saved in Svelte!");
+    });
+    toastView.unmount();
+
+    const badge = render(Badge, { props: { type: "beta", variant: "brand" } });
+    expect(badge.container.textContent?.trim()).toBe("Beta");
+    const sp = render(Spinner, { props: { type: "spinningCircle" } });
+    expect(sp.container.querySelector(".mana-spinner-circular")).toBeTruthy();
+
+    const table = render(Table, {
+      props: {
+        columns: [{ key: "name", label: "Name", sortable: true }],
+        rows: [{ name: "Zeta" }, { name: "Alpha" }],
+      },
+    });
+    await fireEvent.click(table.getByText("Name"));
+    const cells = Array.from(table.container.querySelectorAll("tbody td")).map((td) => td.textContent?.trim());
+    expect(cells).toEqual(["Alpha", "Zeta"]);
+  });
+
+  it("renders all 667 tree-shakeable native Svelte 5 icons with reactive props", async () => {
+    expect(ALL_ICON_NAMES.length).toBeGreaterThanOrEqual(660);
+    const { container, rerender } = render(SparklesIcon, {
+      props: { size: "sm", color: "text-brand" },
+    });
+    const svg = container.querySelector("svg")!;
+    expect(svg.getAttribute("width")).toBe("18");
+    expect(svg.querySelector("path")?.getAttribute("fill")).toBe("var(--text-brand)");
+
+    await rerender({ size: "lg", color: "currentColor" });
+    expect(svg.getAttribute("width")).toBe("32");
+    expect(svg.querySelector("path")?.getAttribute("fill")).toBe("currentColor");
+
+    const check = render(CheckmarkSmallBoldIcon, { props: { size: "xs" } });
+    expect(check.container.querySelector("svg")?.getAttribute("width")).toBe("16");
+  });
+
+  it("renders composite Svelte blocks (GuildRail, ChannelSidebar, UserDock, MessageItem, Embed, Composer, SettingsModal)", async () => {
+    const onGuild = vi.fn();
+    const rail = render(GuildRail, {
+      props: { items: [{ id: "g1", name: "Mana HQ", mentions: 3 }], activeId: "g1", onselect: onGuild },
+    });
+    expect(rail.container.textContent).toContain("MH");
+    expect(rail.container.textContent).toContain("3");
+
+    const onChannel = vi.fn();
+    const ch = render(ChannelSidebar, {
+      props: {
+        title: "Mana HQ",
+        categories: [{ id: "c1", label: "General", channels: [{ id: "ch1", name: "welcome", kind: "text" }] }],
+        activeChannelId: "ch1",
+        onselect: onChannel,
+      },
+    });
+    expect(ch.container.textContent).toContain("welcome");
+
+    const onMute = vi.fn();
+    const dock = render(UserDock, { props: { name: "Mufaro", muted: false, onmutetoggle: onMute } });
+    await fireEvent.click(dock.getByLabelText("Mute"));
+    expect(onMute).toHaveBeenCalledWith(true);
+
+    const msg = render(MessageItem, {
+      props: {
+        author: "Wumpus",
+        timestamp: "Today",
+        content: "Native Svelte 5!",
+        reactions: [{ id: "r1", emoji: "🔥", count: 4, active: true }],
+      },
+    });
+    expect(msg.container.textContent).toContain("Native Svelte 5!");
+    expect(msg.container.textContent).toContain("4");
+
+    const emb = render(Embed, {
+      props: { title: "v0.3.0", description: "Native Svelte 5 support", fields: [{ name: "Icons", value: "667", inline: true }] },
+    });
+    expect(emb.container.textContent).toContain("Native Svelte 5 support");
+
+    const onSubmit = vi.fn();
+    const comp = render(MessageComposer, { props: { value: "Hello!", onsubmit: onSubmit } });
+    await fireEvent.click(comp.getByLabelText("Send message"));
+    expect(onSubmit).toHaveBeenCalledWith("Hello!");
+
+    const onSave = vi.fn();
+    const settings = render(SettingsModal, {
+      props: {
+        inline: true,
+        unsaved: true,
+        sections: [{ id: "s1", label: "App", items: [{ id: "appearance", label: "Appearance", content: "Theme settings" }] }],
+        onsave: onSave,
+      },
+    });
+    expect(settings.container.textContent).toContain("Theme settings");
+    await fireEvent.click(settings.getByText("Save Changes"));
+    expect(onSave).toHaveBeenCalledTimes(1);
+  });
+});

@@ -1,10 +1,12 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import { svelte } from "@sveltejs/vite-plugin-svelte";
 import path from "node:path";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), svelte()],
   resolve: {
+    conditions: ["browser"],
     alias: {
       "@mana/tokens/css": path.resolve(__dirname, "packages/tokens/css/index.css"),
       "@mana/tokens/json": path.resolve(__dirname, "packages/tokens/json/tokens.json"),
@@ -15,6 +17,9 @@ export default defineConfig({
       "@mana/blocks/css": path.resolve(__dirname, "packages/blocks/src/styles/blocks.css"),
       "@mana/blocks": path.resolve(__dirname, "packages/blocks/src/index.ts"),
       "@mana/react": path.resolve(__dirname, "packages/react/src/index.ts"),
+      "@mana/svelte/icons": path.resolve(__dirname, "packages/svelte/src/lib/icons/index.ts"),
+      "@mana/svelte/blocks": path.resolve(__dirname, "packages/svelte/src/lib/blocks/index.ts"),
+      "@mana/svelte": path.resolve(__dirname, "packages/svelte/src/lib/index.ts"),
     },
   },
   test: {

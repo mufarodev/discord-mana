@@ -120,5 +120,30 @@ describe("discord-mana-ui distribution", () => {
     expect(jsxDts).toContain('"mana-button"');
     expect(tagMapDts).toContain("interface HTMLElementTagNameMap");
     expect(tagMapDts).toContain('"mana-settings-modal": ManaSettingsModalElement');
+
+    const svelteDts = fs.readFileSync(path.join(DIST, "elements-svelte.d.ts"), "utf8");
+    expect(svelteDts).toContain('declare module "svelte/elements"');
+    expect(svelteDts).toContain("interface SvelteHTMLElements extends ManaIntrinsicElements");
+  });
+
+  it("packages native Svelte 5 entrypoints and 667 icons with zero @mana/* workspace leaks", () => {
+    const svelteDir = path.join(DIST, "svelte");
+    expect(fs.existsSync(path.join(svelteDir, "index.js"))).toBe(true);
+    expect(fs.existsSync(path.join(svelteDir, "index.d.ts"))).toBe(true);
+    expect(fs.existsSync(path.join(svelteDir, "icons/index.js"))).toBe(true);
+    expect(fs.existsSync(path.join(svelteDir, "blocks/index.js"))).toBe(true);
+
+    const walk = (dir: string): string[] =>
+      fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+        const full = path.join(dir, e.name);
+        return e.isDirectory() ? walk(full) : [full];
+      });
+
+    const files = walk(svelteDir);
+    expect(files.filter((f) => f.endsWith(".svelte")).length).toBeGreaterThanOrEqual(70);
+    for (const file of files) {
+      const content = fs.readFileSync(file, "utf8");
+      expect(content, `${file} must not leak @mana/* workspace specifiers`).not.toMatch(/from\s+["']@mana\//);
+    }
   });
 });

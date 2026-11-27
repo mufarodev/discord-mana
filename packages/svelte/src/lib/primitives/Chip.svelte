@@ -1,0 +1,28 @@
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
+  import { cx, kebabCase } from "@mana/core";
+
+  interface Props extends HTMLAttributes<HTMLSpanElement> {
+    text?: string;
+    variant?: string;
+    children?: Snippet;
+  }
+
+  let {
+    text,
+    variant = "grayLight",
+    class: className = "",
+    children,
+    ...rest
+  }: Props = $props();
+</script>
+
+<span
+  data-variant={variant}
+  data-text-variant="body-xs/semibold"
+  class={cx("mana-text-body-xs-semibold mana-chip", `mana-chip--${kebabCase(variant)}`, className)}
+  {...rest}
+>
+  {#if children}{@render children()}{:else}{text}{/if}
+</span>

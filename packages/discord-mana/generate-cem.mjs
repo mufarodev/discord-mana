@@ -434,6 +434,19 @@ export function generateCustomElementsArtifacts({ rootDir, distDir }) {
 
   fs.writeFileSync(path.join(distDir, "elements-jsx.d.ts"), elementsJsxDts);
 
+  const elementsSvelteDts = [
+    'import type { ManaIntrinsicElements } from "./elements-jsx.js";',
+    "",
+    'declare module "svelte/elements" {',
+    "  interface SvelteHTMLElements extends ManaIntrinsicElements {}",
+    "}",
+    "",
+    "export {};",
+    "",
+  ].join("\n");
+
+  fs.writeFileSync(path.join(distDir, "elements-svelte.d.ts"), elementsSvelteDts);
+
   return {
     elementCount: detailed.length,
     eventCount: detailed.reduce((sum, d) => sum + d.events.length, 0),

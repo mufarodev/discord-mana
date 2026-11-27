@@ -1,0 +1,198 @@
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
+  import { cx } from "@mana/core";
+  import { ReactionPlusIcon } from "../icons/generated.js";
+  import { avatarDataUrl, twemojiUrl } from "./helpers.js";
+
+  export interface MessageReactionDef {
+    id: string;
+    emoji: string;
+    count: number;
+    active?: boolean;
+  }
+
+  interface Props extends HTMLAttributes<HTMLDivElement> {
+    author: string;
+    authorColor?: string;
+    avatarSrc?: string;
+    timestamp?: string;
+    isoTimestamp?: string;
+    compactTimestamp?: string;
+    grouped?: boolean;
+    mentioned?: boolean;
+    selected?: boolean;
+    edited?: boolean;
+    content?: string;
+    replyAuthor?: string;
+    replyPreview?: string;
+    reactions?: readonly MessageReactionDef[];
+    showAddReaction?: boolean;
+    badges?: Snippet;
+    accessory?: Snippet;
+    children?: Snippet;
+    onauthorclick?: (author: string) => void;
+    onreactionclick?: (reaction: MessageReactionDef) => void;
+    onaddreaction?: () => void;
+  }
+
+  let {
+    author,
+    authorColor,
+    avatarSrc,
+    timestamp,
+    isoTimestamp,
+    compactTimestamp,
+    grouped = false,
+    mentioned = false,
+    selected = false,
+    edited = false,
+    content = "",
+    replyAuthor,
+    replyPreview,
+    reactions = [],
+    showAddReaction = false,
+    class: className = "",
+    badges,
+    accessory,
+    children,
+    onauthorclick,
+    onreactionclick,
+    onaddreaction,
+    ...rest
+  }: Props = $props();
+
+  let showHeader = $derived(!grouped || Boolean(replyAuthor));
+  let resolvedAvatar = $derived(avatarSrc ?? avatarDataUrl(author));
+  let resolvedCompactTs = $derived(compactTimestamp ?? timestamp);
+  let failedEmojis = $state<Record<string, boolean>>({});
+</script>
+
+<div
+  role="listitem"
+  class={cx("cv-message", className)}
+  data-group-start={showHeader ? "true" : undefined}
+  data-mentioned={mentioned ? "true" : undefined}
+  data-selected={selected ? "true" : undefined}
+  {...rest}
+>
+  <div
+    class={cx("wrapper_2i8Bfm cozy_2i8Bfm zalgo_2i8Bfm", replyAuthor && "hasReply_2i8Bfm")}
+    role="article"
+    tabindex="-1"
+  >
+    {#if replyAuthor}
+      <div class="repliedMessage_2i8Bfm messageSpine_2i8Bfm">
+        <img src={avatarDataUrl(replyAuthor)} alt=" " aria-hidden="true" class="replyAvatar_2i8Bfm" />
+        <span class="username_2i8Bfm">@{replyAuthor}</span>
+        {#if replyPreview}
+          <span class="repliedTextPreview_2i8Bfm">
+            <span class="repliedTextContent_2i8Bfm">{replyPreview}</span>
+          </span>
+        {/if}
+      </div>
+    {/if}
+
+    <div class="contents_2i8Bfm">
+      {#if showHeader}
+        <img
+          src={resolvedAvatar}
+          alt=" "
+          aria-hidden="true"
+          class="avatar_2i8Bfm clickable_2i8Bfm"
+          onclick={() => onauthorclick?.(author)}
+        />
+        <h3 class="header_2i8Bfm">
+          <span class="headerText_2i8Bfm">
+            <span
+              class="username_2i8Bfm clickable_2i8Bfm"
+              style={authorColor ? `color: ${authorColor};` : undefined}
+              onclick={() => onauthorclick?.(author)}
+            >
+              {author}
+            </span>
+            {@render badges?.()}
+          </span>
+          {#if timestamp}
+            <span class="timestamp_2i8Bfm timestampInline_2i8Bfm">
+              <time datetime={isoTimestamp}>
+                <i class="separator_2i8Bfm" aria-hidden="true"> — </i>{timestamp}
+              </time>
+            </span>
+          {/if}
+        </h3>
+      {:else if resolvedCompactTs}
+        <span class="timestamp_2i8Bfm alt_2i8Bfm timestampVisibleOnHover_2i8Bfm" data-slot="timestamp-alt">
+          <time datetime={isoTimestamp}>
+            <i class="separator_2i8Bfm" aria-hidden="true">[</i>{resolvedCompactTs}<i class="separator_2i8Bfm" aria-hidden="true">]</i>
+          </time>
+        </span>
+      {/if}
+
+      <div class="markup_ku1OHH messageContent_2i8Bfm">
+        {#if children}{@render children()}{:else}{content}{/if}
+        {#if edited}
+          <span class="timestamp_2i8Bfm timestampInline_2i8Bfm">
+            <time><span class="edited_2i8Bfm">(edited)</span></time>
+          </span>
+        {/if}
+      </div>
+    </div>
+
+    {#if accessory || reactions.length > 0 || showAddReaction}
+      <div class="container_YUQhib">
+        {@render accessory?.()}
+        {#if reactions.length > 0 || showAddReaction}
+          <div class="reactions_UNkajC" role="group" aria-label="Reactions">
+            {#each reactions as r (r.id)}
+              {@const minWidth = Math.max(1, Math.ceil(Math.log10(Math.max(1, r.count) + 1))) * 12}
+              <div
+                role="button"
+                tabindex="0"
+                aria-pressed={r.active ? "true" : "false"}
+                class={cx("reaction_UNkajC reactionInner_UNkajC", r.active && "reactionMe_UNkajC")}
+                onclick={() => onreactionclick?.(r)}
+                onkeydown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onreactionclick?.(r);
+                  }
+                }}
+              >
+                {#if failedEmojis[r.id]}
+                  <span class="emoji-text">{r.emoji}</span>
+                {:else}
+                  <img
+                    class="emoji"
+                    src={twemojiUrl(r.emoji)}
+                    alt={r.emoji}
+                    draggable="false"
+                    onerror={() => { failedEmojis = { ...failedEmojis, [r.id]: true }; }}
+                  />
+                {/if}
+                <div class="reactionCount_UNkajC" style="min-width: {minWidth}px;">{r.count}</div>
+              </div>
+            {/each}
+            {#if showAddReaction}
+              <div
+                role="button"
+                tabindex="0"
+                aria-label="Add Reaction"
+                class="reactionBtn_UNkajC"
+                onclick={() => onaddreaction?.()}
+                onkeydown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onaddreaction?.();
+                  }
+                }}
+              >
+                <ReactionPlusIcon size="sm" class="icon_UNkajC" />
+              </div>
+            {/if}
+          </div>
+        {/if}
+      </div>
+    {/if}
+  </div>
+</div>
