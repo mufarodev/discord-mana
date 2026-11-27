@@ -1,5 +1,3 @@
-/* ===== Mana Overlays, Modals, Popovers, Tooltips, Banners, Notices & Toasts ===== */
-
 @keyframes mana-fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -21,8 +19,13 @@
 }
 
 @keyframes mana-toast-in {
-  from { opacity: 0; transform: translateY(-100%); }
+  from { opacity: 0; transform: translateY(var(--custom-toast-offscreen, -100%)); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mana-toast-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(var(--custom-toast-offscreen, -100%)); }
 }
 
 .mana-floating-layer {
@@ -51,7 +54,18 @@
   to { opacity: 0; transform: scale(0.9); }
 }
 
-/* Modal & LayerModal — 1:1 Canary CSS (776412.css _dvN-MP + 150591.js) */
+:root {
+  --mana-modal-spring-enter: linear(
+    0, 0.0882, 0.2746, 0.4796, 0.6613, 0.803, 0.903, 0.967,
+    1.0033, 1.0205, 1.0256, 1.0241, 1.0195, 1.0142, 1.0094,
+    1.0056, 1.0029, 1.0011, 1, 0.9995, 1
+  );
+  --mana-modal-spring-exit: linear(
+    0, 0.1048, 0.2881, 0.461, 0.6013, 0.7085, 0.788, 0.8463,
+    0.8888, 0.9196, 0.9419, 0.958, 0.9696, 0.9781, 0.9841, 0.9885, 1
+  );
+}
+
 .mana-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -60,11 +74,13 @@
   align-items: center;
   justify-content: center;
   z-index: 1100;
-  animation: mana-fade-in 150ms ease-out forwards;
+  animation: mana-fade-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-timing-function: var(--mana-modal-spring-enter);
 }
 
 .mana-modal-backdrop[data-state="exit"] {
-  animation: mana-fade-out 150ms ease-in forwards;
+  animation: mana-fade-out 260ms cubic-bezier(0.25, 1, 0.5, 1) both;
+  animation-timing-function: var(--mana-modal-spring-exit);
   pointer-events: none;
 }
 
@@ -102,18 +118,39 @@
   box-sizing: border-box;
   padding-top: var(--custom-modal-padding-top);
   padding-bottom: var(--custom-modal-padding-bottom);
-  opacity: 0;
-  animation: mana-modal-in 200ms cubic-bezier(0.16, 1, 0.3, 1) 64ms forwards;
+  will-change: opacity, transform;
+  animation: mana-modal-in 300ms cubic-bezier(0.16, 1, 0.3, 1) 64ms both;
+  animation-timing-function: var(--mana-modal-spring-enter);
 }
 
 [data-mana-component="modal"][data-animation-variant="subtle"],
 [data-mana-component="layer-modal"][data-animation-variant="subtle"] {
-  animation: mana-fade-in 160ms ease-out 64ms forwards;
+  animation: mana-fade-in 300ms cubic-bezier(0.16, 1, 0.3, 1) 64ms both;
+  animation-timing-function: var(--mana-modal-spring-enter);
 }
 
 [data-mana-component="modal"][data-state="exit"],
 [data-mana-component="layer-modal"][data-state="exit"] {
-  animation: mana-modal-out 150ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: mana-modal-out 260ms cubic-bezier(0.25, 1, 0.5, 1) both;
+  animation-timing-function: var(--mana-modal-spring-exit);
+  pointer-events: none;
+}
+
+[data-mana-component="modal"][data-animation-variant="subtle"][data-state="exit"],
+[data-mana-component="layer-modal"][data-animation-variant="subtle"][data-state="exit"] {
+  animation: mana-fade-out 260ms cubic-bezier(0.25, 1, 0.5, 1) both;
+  animation-timing-function: var(--mana-modal-spring-exit);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mana-component="modal"],
+  [data-mana-component="layer-modal"] {
+    animation-name: mana-fade-in;
+  }
+  [data-mana-component="modal"][data-state="exit"],
+  [data-mana-component="layer-modal"][data-state="exit"] {
+    animation-name: mana-fade-out;
+  }
 }
 
 [data-mana-component="modal"][data-padding-size="lg"] {
@@ -267,8 +304,6 @@
 
 .mana-modal-body-inner {
   box-sizing: border-box;
-  /* Sub-pixel text overflow at fractional browser zoom (e.g. 110%/140%) would otherwise make the
-     body show a scrollbar. The inner box is content-sized, so real overflow still scrolls the body. */
   overflow-y: clip;
   overflow-wrap: break-word;
   padding-left: var(--custom-modal-padding);
@@ -327,7 +362,6 @@
   flex: 1 1 0;
 }
 
-/* Popover — 1:1 Canary CSS (991625.css _81IzEA + 909091.css _q722L8 caret) */
 [data-mana-component="popover"] {
   --custom-popover-width: 280px;
   position: relative;
@@ -461,7 +495,6 @@
   transform: rotate(-90deg);
 }
 
-/* Tooltip & MiniPremiumTooltip — 1:1 Canary CSS (909091.css _ZDdyhE) */
 [data-mana-component="tooltip"],
 [data-mana-component="mini-premium-tooltip"] {
   position: relative;
@@ -495,7 +528,6 @@
   color: var(--text-subtle);
 }
 
-/* GlobalBanner — 1:1 Canary CSS (c4308403cc97a7b4.css _n-yNGx) */
 [data-mana-component="global-banner"] {
   --custom-global-banner-first-row: max(var(--space-32), 1lh);
   --custom-global-banner-text: var(--text-overlay-light);
@@ -580,7 +612,6 @@
   );
 }
 
-/* InlineNotice — 1:1 Canary CSS (354320.css _0v8Ae1) */
 .mana-inline-notice {
   align-items: flex-start;
   border-radius: var(--radius-sm);
@@ -645,7 +676,6 @@
   color: var(--icon-feedback-critical);
 }
 
-/* ProgressBar */
 .mana-progress-bar {
   width: 100%;
   border-radius: var(--radius-round);
@@ -664,7 +694,6 @@
   transition: width 300ms var(--motion-spring-subtle);
 }
 
-/* Countdown — 1:1 Canary CSS (c4308403cc97a7b4.css _CX9wot) */
 .mana-countdown {
   display: inline-flex;
   align-items: center;
@@ -708,7 +737,6 @@
   content: "";
 }
 
-/* ToastContainer & Toast — 1:1 Canary CSS (765531.css _O41c2- + _W6gbBa) */
 .mana-toast-container {
   display: grid;
   inset-inline: 0;
@@ -719,8 +747,14 @@
   z-index: 4999;
   gap: var(--space-8);
 }
-.mana-toast-container[data-position="top"] { top: var(--space-16); }
-.mana-toast-container[data-position="bottom"] { bottom: var(--space-16); }
+.mana-toast-container[data-position="top"] {
+  --custom-toast-offscreen: -100%;
+  top: var(--space-16);
+}
+.mana-toast-container[data-position="bottom"] {
+  --custom-toast-offscreen: 100%;
+  bottom: var(--space-16);
+}
 
 .mana-toast {
   pointer-events: auto;
@@ -734,7 +768,11 @@
   position: relative;
   width: fit-content;
   color: var(--text-strong);
-  animation: mana-toast-in 240ms var(--motion-spring-subtle);
+  animation: mana-toast-in 240ms var(--motion-spring-subtle) both;
+}
+.mana-toast[data-state="exit"] {
+  animation: mana-toast-out 220ms ease-in both;
+  pointer-events: none;
 }
 .mana-toast[data-variant="success"],
 .mana-toast[data-variant="critical"] {

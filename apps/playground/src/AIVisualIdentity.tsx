@@ -1,6 +1,3 @@
-/**
- * AI Visual Identity (Canary chunks/833320.js): AILoader (336288), AIShimmer (286251 + 146806), AIBloom (586036, Rive).
- */
 import {
   forwardRef,
   memo,
@@ -17,7 +14,6 @@ import { Stack, Text, AccessibilityPreferencesContext, useAccessibilityPreferenc
 import { AI_BLOOM_RIV_BASE64 } from "./aiBloom.riv";
 import "./ai-visual-identity.css";
 
-/* ---------------- AILoader ---------------- */
 const LOADER_GLYPHS = ["1", "2", "3", "4", "5", "6", "7"];
 export const AILoader = memo(function AILoader({
   size = 16,
@@ -53,7 +49,6 @@ export const AILoader = memo(function AILoader({
   );
 });
 
-/* ---------------- AIShimmer easing/phase maths (chunks/146806.js) ---------------- */
 const PHASES = [
   { offset: 0, span: 0.66, ease: 1.6 },
   { offset: 0.08, span: 0.78, ease: 1.6 },
@@ -125,7 +120,6 @@ const charText = (from: string[], to: string[], i: number, s: number) => {
   }
 };
 
-/* ---------------- AIShimmer engine (chunks/286251.js inner closure) ---------------- */
 interface ShimmerEngine {
   play(): void;
   pause(): void;
@@ -194,7 +188,6 @@ function createShimmer(
     host.textContent = "";
     host.appendChild(textLayer);
     host.appendChild(glyphLayer);
-    // measure widths of the "from" and "to" strings so transitions don't jitter the layout
     fromW = Array(count).fill(0);
     toW = Array(count).fill(0);
     const w0 = textLayer.getBoundingClientRect().width;
@@ -316,7 +309,6 @@ function createShimmer(
       if (count === 0) return void init.onComplete?.();
       const reduced = o.reducedMotion ?? mq?.matches === true;
       if (reduced) {
-        // Reduced motion: simple cross-fade instead of the glyph scramble.
         clearGlyphs();
         setFade(true);
         setHidden(true);
@@ -377,7 +369,6 @@ function createShimmer(
   };
 }
 
-/* ---------------- AIShimmer React component ---------------- */
 export interface AIShimmerHandle {
   play: () => void;
   stop: () => void;
@@ -386,7 +377,6 @@ interface AIShimmerProps {
   text: string | string[];
   variant?: string;
   color?: string;
-  /** ms between cycles; null = never cycles on its own (call play()). */
   delay?: number | null;
   initialDelay?: number;
   duration?: number;
@@ -512,7 +502,6 @@ export const AIShimmer = memo(
   }),
 );
 
-/* ---------------- AIBloom (Rive, chunks/586036.js) ---------------- */
 type RiveModule = typeof import("@rive-app/canvas-single");
 let riveModule: Promise<RiveModule> | null = null;
 const loadRive = () => (riveModule ??= import("@rive-app/canvas-single"));
@@ -524,14 +513,12 @@ function decodeRiv(b64: string): ArrayBuffer {
   return bytes.buffer;
 }
 
-/** CSS colour (incl. var(), oklab(), color-mix()) -> 0xAARRGGBB, which is what Rive colour view-model properties take. */
 function cssToArgb(css: string): number {
   const probe = document.createElement("span");
   probe.style.color = css;
   document.body.appendChild(probe);
-  const resolved = getComputedStyle(probe).color; // var() resolved; may be rgb()/oklab()/color(srgb ...)
+  const resolved = getComputedStyle(probe).color;
   probe.remove();
-  // A 1x1 canvas normalises whatever colour syntax the browser computed into plain RGBA bytes.
   const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
   ctx.clearRect(0, 0, 1, 1);
   ctx.fillStyle = resolved;
@@ -621,8 +608,6 @@ export function AIBloom({
         riveRef.current = rive;
         ro = new ResizeObserver(() => rive.resizeDrawingSurfaceToCanvas());
         ro.observe(canvas);
-        // Canary passes `listenOnDocumentBody` (newer Rive runtime): the bloom tracks the pointer anywhere on the page.
-        // The 2.55 runtime only listens on the canvas, so forward body pointer events to it (the canvas has pointer-events: none).
         const forward = (type: string) => (e: MouseEvent) =>
           canvas.dispatchEvent(new MouseEvent(type, { clientX: e.clientX, clientY: e.clientY, bubbles: false }));
         const names = ["mousemove", "mousedown", "mouseup"] as const;
@@ -659,7 +644,6 @@ export function AIBloom({
   );
 }
 
-/* ---------------- Stories ---------------- */
 const PROMPTS = ["Ask about day one survival strategies", "Ask how to build your first mineshaft", "Ask about Minecraft"];
 const BLOOM_COLORS: Record<string, string> = {
   "text-default": "var(--text-default)",

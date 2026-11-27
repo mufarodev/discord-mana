@@ -1,5 +1,8 @@
 node_modules/
 dist/
 *.tsbuildinfo
-# 742MB Canary client dump, re-fetchable from github.com/wumpus-central/discrapper-canary
 sources/
+extracted/
+packages/blocks/assets/*.wasm
+scripts/*
+!scripts/fetch_markdown_wasm.mjs

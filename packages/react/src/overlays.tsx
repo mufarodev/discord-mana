@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   clearToasts,
@@ -6,6 +6,7 @@ import {
   closeModal,
   createToast,
   cx,
+  dismissToast,
   openModal,
   popToast,
   showToast,
@@ -34,9 +35,8 @@ import { Button, ButtonGroup, CloseButton, TextButton, type ButtonProps } from "
 import { Checkbox, type CheckboxProps } from "./inputs";
 import { CircleCheckIcon, CircleErrorIcon, CircleInformationIcon, CircleXIcon } from "./icons";
 
-export { showToast, popToast, createToast, clearToasts, openModal, closeModal, closeAllModals };
+export { showToast, popToast, dismissToast, createToast, clearToasts, openModal, closeModal, closeAllModals };
 
-/* ===== BaseModal (data-mana-component="modal" — 224640.js + 150591.js) ===== */
 export interface BaseModalProps {
   open?: boolean;
   transitionState?: ModalTransitionStateValue;
@@ -76,7 +76,7 @@ export function BaseModal({
       setPhase("enter");
     } else if (mounted) {
       setPhase("exit");
-      const timer = setTimeout(() => setMounted(false), 160);
+      const timer = setTimeout(() => setMounted(false), 300);
       return () => clearTimeout(timer);
     }
   }, [open, mounted]);
@@ -126,7 +126,6 @@ export function BaseModal({
   return portal && typeof document !== "undefined" ? createPortal(content, document.body) : content;
 }
 
-/* ===== Modal Header, Body & ActionBar (20742.js, 430993.js, 364840.js, 696208.js) ===== */
 export interface ModalAction extends Omit<ButtonProps, "children"> {
   text: React.ReactNode;
 }
@@ -261,7 +260,6 @@ function ModalActionBar({
   );
 }
 
-/* ===== Modal (Barrel — 189213.js) ===== */
 export interface ModalProps extends BaseModalProps {
   title?: React.ReactNode;
   subtitle?: React.ReactNode;
@@ -319,7 +317,6 @@ export function Modal({
   );
 }
 
-/* ===== ExpressiveModal (Barrel — 772707.js + 20742.js V6) ===== */
 export interface ExpressiveModalProps extends ModalProps {
   gradientColor?: GradientColor;
   graphic?: GraphicProps;
@@ -377,7 +374,6 @@ export function ExpressiveModal({
   );
 }
 
-/* ===== ConfirmModal (Barrel — 732159.js) ===== */
 export interface ConfirmModalProps extends Omit<ModalProps, "actions" | "role"> {
   confirmText?: React.ReactNode;
   cancelText?: React.ReactNode;
@@ -456,7 +452,6 @@ export function ConfirmModal({
   );
 }
 
-/* ===== VoidConfirmModal (Barrel — 640238.js) ===== */
 export interface VoidConfirmModalProps {
   open?: boolean;
   portal?: boolean;
@@ -503,7 +498,6 @@ export function VoidConfirmModal({
   );
 }
 
-/* ===== MultiStepModal ===== */
 export interface MultiStepModalStep {
   title: React.ReactNode;
   subtitle?: React.ReactNode;
@@ -579,7 +573,6 @@ export function MultiStepModal({ steps, onFinish, onClose, ...rest }: MultiStepM
   );
 }
 
-/* ===== LayerModal (data-mana-component="layer-modal" — 521489.js) ===== */
 export interface LayerModalProps {
   open?: boolean;
   animationVariant?: "default" | "subtle";
@@ -599,6 +592,20 @@ export function LayerModal({
   className,
   children,
 }: LayerModalProps) {
+  const [mounted, setMounted] = useState(open);
+  const [phase, setPhase] = useState<"enter" | "exit">(open ? "enter" : "exit");
+
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      setPhase("enter");
+    } else if (mounted) {
+      setPhase("exit");
+      const timer = setTimeout(() => setMounted(false), 300);
+      return () => clearTimeout(timer);
+    }
+  }, [open, mounted]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -608,13 +615,18 @@ export function LayerModal({
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!mounted) return null;
   const node = (
-    <div className="mana-modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose?.()}>
+    <div
+      className="mana-modal-backdrop"
+      data-state={phase}
+      onClick={(e) => e.target === e.currentTarget && onClose?.()}
+    >
       <Dialog
         aria-label={ariaLabel}
         data-mana-component="layer-modal"
         data-animation-variant={animationVariant}
+        data-state={phase}
         className={className}
       >
         {children}
@@ -624,7 +636,6 @@ export function LayerModal({
   return portal && typeof document !== "undefined" ? createPortal(node, document.body) : node;
 }
 
-/* ===== Popover, VideoPopover, MultiStepPopover (data-mana-component="popover") ===== */
 export interface PopoverProps {
   shouldShow?: boolean;
   onRequestClose?: () => void;
@@ -806,7 +817,6 @@ export function MultiStepPopover({ steps, gradientColor = "purple", badge = "new
   );
 }
 
-/* ===== Tooltip, RichTooltip, MiniPremiumTooltip (data-mana-component="tooltip", "mini-premium-tooltip") ===== */
 export interface TooltipProps {
   text?: React.ReactNode;
   keyboardShortcut?: string;
@@ -952,7 +962,6 @@ export function MiniPremiumTooltip({
   );
 }
 
-/* ===== GlobalBanner (data-mana-component="global-banner" — 520923.js) ===== */
 export interface GlobalBannerProps {
   variant?: "status" | "promotion";
   type?: "info" | "warning" | "critical" | "connected" | "expressive" | "nitro";
@@ -1014,7 +1023,6 @@ export function GlobalBanner({
   );
 }
 
-/* ===== InlineNotice, Countdown, ProgressBar ===== */
 export interface InlineNoticeProps {
   type?: "info" | "success" | "warning" | "critical";
   title?: React.ReactNode;
@@ -1143,10 +1151,22 @@ export function ProgressBar({
   );
 }
 
-/* ===== Toast & ToastContainer (994484.js) ===== */
-export function Toast({ item }: { item: ToastItem }) {
+const activeToastContainers = new Map<ToastSurface, string[]>();
+const toastOwnerListeners = new Set<() => void>();
+
+function notifyToastOwners() {
+  for (const listener of toastOwnerListeners) listener();
+}
+
+export function Toast({ item, state = "enter" }: { item: ToastItem; state?: "enter" | "exit" }) {
   return (
-    <div className="mana-toast" data-variant={item.variant} role="status" aria-live="polite">
+    <div
+      className="mana-toast"
+      data-variant={item.variant}
+      data-state={state}
+      role="status"
+      aria-live={item.variant === "critical" ? "assertive" : "polite"}
+    >
       <div className="mana-toast-baselayer" aria-hidden={true} />
       <div className="mana-toast-content">
         {item.variant === "success" && (
@@ -1167,26 +1187,83 @@ export function Toast({ item }: { item: ToastItem }) {
   );
 }
 
+const TOAST_EXIT_MS = 220;
+
 export function ToastContainer({
   surface = "app",
   position = "top",
+  minDurationMs = 0,
 }: {
   surface?: ToastSurface;
   position?: "top" | "bottom";
+  minDurationMs?: number;
 }) {
+  const containerId = useId();
   const [items, setItems] = useState<ToastItem[]>([]);
+  const [isOwner, setIsOwner] = useState(true);
+  const [exitingId, setExitingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const list = activeToastContainers.get(surface) ?? [];
+    activeToastContainers.set(surface, [...list, containerId]);
+    const syncOwner = () => {
+      const currentList = activeToastContainers.get(surface);
+      setIsOwner(currentList != null && currentList[currentList.length - 1] === containerId);
+    };
+    toastOwnerListeners.add(syncOwner);
+    notifyToastOwners();
+
+    return () => {
+      toastOwnerListeners.delete(syncOwner);
+      const next = (activeToastContainers.get(surface) ?? []).filter((id) => id !== containerId);
+      if (next.length === 0) activeToastContainers.delete(surface);
+      else activeToastContainers.set(surface, next);
+      notifyToastOwners();
+    };
+  }, [surface, containerId]);
+
   useEffect(() => {
     return subscribeToasts((queues) => {
       setItems(queues[surface] ?? []);
     });
   }, [surface]);
 
-  if (items.length === 0) return null;
+  const current = isOwner ? (items[0] ?? null) : null;
+
+  useEffect(() => {
+    if (!current) {
+      setExitingId(null);
+      return;
+    }
+    const rawDuration = current.duration ?? 3000;
+    if (!Number.isFinite(rawDuration) || rawDuration <= 0) return;
+
+    const totalMs = Math.max(rawDuration, minDurationMs);
+    const exitDelay = totalMs > TOAST_EXIT_MS ? totalMs - TOAST_EXIT_MS : null;
+
+    let exitTimer: ReturnType<typeof setTimeout> | undefined;
+    if (exitDelay !== null) {
+      exitTimer = setTimeout(() => {
+        setExitingId(current.id);
+      }, exitDelay);
+    }
+
+    const dismissTimer = setTimeout(() => {
+      setExitingId((prev) => (prev === current.id ? null : prev));
+      dismissToast(current.id, surface);
+    }, totalMs);
+
+    return () => {
+      if (exitTimer !== undefined) clearTimeout(exitTimer);
+      clearTimeout(dismissTimer);
+    };
+  }, [current?.id, current?.duration, minDurationMs, surface]);
+
+  if (!current) return null;
+  const resolvedPosition = current.position ?? position;
   const node = (
-    <div className="mana-toast-container" data-position={position}>
-      {items.map((item) => (
-        <Toast key={item.id} item={item} />
-      ))}
+    <div className="mana-toast-container" data-position={resolvedPosition}>
+      <Toast key={current.id} item={current} state={exitingId === current.id ? "exit" : "enter"} />
     </div>
   );
   return typeof document !== "undefined" ? createPortal(node, document.body) : node;

@@ -38,4 +38,27 @@ describe("Canary collections", () => {
     expect(container.querySelector(".pg-obscured-content")?.hasAttribute("inert")).toBe(true);
     expect(screen.getByRole("status").textContent).toContain("Age-Restricted Content");
   });
+
+  it("Layout System: ports every story with zero missing placeholders and renders cleanly", () => {
+    const ls = PLAYGROUND_COLLECTIONS.find((x) => x.id === "layout-system")!;
+    const stories = ls.groups.flatMap((g) => g.stories);
+    expect(stories.length).toBe(31);
+    expect(stories.filter((s) => s.missing)).toEqual([]);
+
+    for (const s of stories) {
+      const { unmount } = mount("layout-system", s.id);
+      unmount();
+    }
+  });
+
+  it("Layout System: resolves intl strings and renders Layout Builder JSON editor + SubLayout tree", () => {
+    mount("layout-system", "layout-system-string");
+    expect(screen.getByText(/Resolved:\s*Shop the Collection/)).toBeTruthy();
+
+    const { container } = mount("layout-system", "layout-builder");
+    expect(container.querySelector(".layoutEditorContainer_5VXxDu")).toBeTruthy();
+    expect(container.querySelector(".hero_pM2RE8")).toBeTruthy();
+    expect(container.querySelectorAll(".collection_pz5eUz").length).toBe(2);
+    expect(container.querySelectorAll('[data-testid="collectibles-shop-product-card"]').length).toBeGreaterThan(10);
+  });
 });

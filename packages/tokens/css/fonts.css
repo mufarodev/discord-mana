@@ -1,11 +1,3 @@
-/*
- * GENERATED — do not edit. Regenerate with:
- *   node scripts/mana-design-system/embed-fonts.mjs   (from discord_conjure/)
- *
- * gg sans (Discord's UI typeface), upright weights 400-800, embedded as
- * base64 data URIs so generated apps need no font network fetches.
- */
-
 @font-face {
   font-family: 'gg sans';
   font-style: normal;

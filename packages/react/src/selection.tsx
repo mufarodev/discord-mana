@@ -28,7 +28,6 @@ import {
   XSmallIcon,
 } from "./icons";
 
-/* ===== Tag & TagGroup (data-mana-component="tag", "tag-group" — 431527.js) ===== */
 export interface TagItem {
   id: string;
   label: string;
@@ -196,7 +195,6 @@ export function TagGroup({
   );
 }
 
-/* ===== ListBox & ListBoxEmptyState (data-mana-component="listbox" — 941030.js) ===== */
 export interface ListBoxOption {
   id: string;
   value: string;
@@ -371,7 +369,6 @@ export function ListBox({
   );
 }
 
-/* ===== SelectInputField (data-mana-component="select-input-field" — 601973.js + 332923.css) ===== */
 export interface SelectInputFieldProps {
   disabled?: boolean;
   readOnly?: boolean;
@@ -456,7 +453,6 @@ export function SelectInputField({
   );
 }
 
-/* ===== Select (data-mana-component="select" — 691885.js + 641668.js) ===== */
 export interface SelectProps extends Omit<FieldProps, "children"> {
   options: ListBoxOption[];
   selectionMode?: "single" | "multiple";
@@ -572,7 +568,6 @@ export function Select(allProps: SelectProps) {
   return control;
 }
 
-/* ===== ComboBox & SearchableSelect (data-mana-component="combobox" — 873200.js) ===== */
 export interface ComboBoxProps extends Omit<FieldProps, "children"> {
   options: ListBoxOption[];
   selectionMode?: "single" | "multiple";
@@ -719,7 +714,6 @@ export function ComboBox(allProps: ComboBoxProps) {
 
 export const SearchableSelect = ComboBox;
 
-/* ===== Tabs (data-mana-component="tabs" — 148149.js) ===== */
 export interface TabItemSpec {
   id: string;
   label: React.ReactNode;
@@ -830,7 +824,6 @@ export function Tabs({
   );
 }
 
-/* ===== Calendar & RangeCalendar (data-mana-component="calendar", "range-calendar" — 720341.js, 2020.js) ===== */
 export interface CalendarProps {
   value?: CalendarDateValue | null;
   defaultValue?: CalendarDateValue;
@@ -1030,7 +1023,6 @@ export function RangeCalendar({
   );
 }
 
-/* ===== DatePicker & DateRangePicker (data-mana-component="date-picker", "date-range-picker") ===== */
 export interface DatePickerProps extends Omit<FieldProps, "children"> {
   value?: CalendarDateValue | null;
   defaultValue?: CalendarDateValue;

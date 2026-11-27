@@ -1,5 +1,3 @@
-/* ===== Mana Base, Typography, Focus, Layout, Field & Visual Atoms ===== */
-
 .mana-hidden-visually {
   position: absolute;
   width: 1px;
@@ -26,7 +24,6 @@
   border: 0;
 }
 
-/* FocusRing */
 .focus-rings-ring {
   position: absolute;
   pointer-events: none;
@@ -35,7 +32,6 @@
   z-index: 1;
 }
 
-/* Clickable */
 .mana-clickable {
   cursor: pointer;
 }
@@ -51,7 +47,6 @@
   cursor: pointer;
 }
 
-/* Text & Heading */
 [data-text-variant] {
   margin: 0;
 }
@@ -85,7 +80,6 @@
   overflow: hidden;
 }
 
-/* rem scaling overrides for scaleFontToUserSetting (Canary 773047.css) */
 .mana-font-scaling[data-text-variant^="footnote/"] { font-size: 0.625rem; }
 .mana-font-scaling[data-text-variant^="body-xs/"],
 .mana-font-scaling[data-text-variant^="mono-md/"] { font-size: 0.75rem; }
@@ -107,14 +101,15 @@
 .mana-font-scaling[data-text-variant="display-lg"],
 .mana-font-scaling[data-text-variant="nitro-lg"] { font-size: 2.75rem; }
 
-/* Stack */
 .mana-stack {
   display: flex;
   box-sizing: border-box;
 }
 .mana-stack[data-direction="vertical"] { flex-direction: column; }
 .mana-stack[data-direction="horizontal"] { flex-direction: row; }
+.mana-stack[data-direction="horizontal-reverse"],
 .mana-stack[data-direction="horizontal-reversed"] { flex-direction: row-reverse; }
+.mana-stack[data-direction="vertical-reverse"],
 .mana-stack[data-direction="vertical-reversed"] { flex-direction: column-reverse; }
 .mana-stack[data-align="start"] { align-items: flex-start; }
 .mana-stack[data-align="center"] { align-items: center; }
@@ -129,7 +124,6 @@
 .mana-stack[data-wrap="true"] { flex-wrap: wrap; }
 .mana-stack[data-full-width="true"] { width: 100%; }
 
-/* Field & FieldSet */
 .mana-field-container {
   display: flex;
   flex-direction: column;
@@ -220,7 +214,6 @@
   margin-bottom: var(--space-16);
 }
 
-/* InputField — 1:1 Canary CSS (448400.css _UcGqzv) */
 .mana-input-field-container {
   display: inline-flex;
   max-width: 100%;
@@ -280,7 +273,6 @@
   cursor: not-allowed;
 }
 
-/* Badge — 1:1 Canary CSS (384209.css _4guu7-) */
 .mana-badge {
   align-items: center;
   align-self: center;
@@ -394,7 +386,6 @@
   color: var(--badge-mythic-text);
 }
 
-/* Chip (11 variants) */
 .mana-chip {
   display: inline-flex;
   align-items: center;
@@ -416,7 +407,6 @@
 .mana-chip.mana-chip--gray-medium { background-color: var(--chip-gray-medium-background); color: var(--chip-gray-medium-text); }
 .mana-chip.mana-chip--gray-dark { background-color: var(--chip-gray-dark-background); color: var(--chip-gray-dark-text); }
 
-/* IndicatorDot */
 .mana-indicator-dot {
   display: inline-block;
   border-radius: var(--radius-round);
@@ -432,7 +422,6 @@
 .mana-indicator-dot--active { background-color: var(--icon-status-online); }
 .mana-indicator-dot--cutout-base-lower { box-shadow: 0 0 0 2px var(--background-base-lower); }
 
-/* Gradient */
 .mana-gradient {
   position: relative;
   background: linear-gradient(
@@ -449,7 +438,6 @@
 .mana-gradient--nitro-pink { --custom-gradient-color-start: var(--expressive-gradient-nitro-pink-start); --custom-gradient-color-end: var(--expressive-gradient-nitro-pink-end); }
 .mana-gradient--nitro-green { --custom-gradient-color-start: var(--expressive-gradient-nitro-green-start); --custom-gradient-color-end: var(--expressive-gradient-nitro-green-end); }
 
-/* Graphic */
 .mana-graphic {
   overflow: hidden;
   display: flex;

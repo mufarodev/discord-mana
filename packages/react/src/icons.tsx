@@ -1,4 +1,3 @@
-/* Auto-generated from Discord Canary SVG icon chunks — do not hand-edit */
 import React from "react";
 import { resolveColorCss } from "@mana/tokens";
 
@@ -327,7 +326,6 @@ export function CopyIcon({ size = "md", width, height, color = "currentColor", .
   );
 }
 
-/* ===== Ported from official @discord/mana icons (24px, fill-based) ===== */
 function makeIcon(paths: string[], evenOdd = false) {
   return function Icon({ size = "md", width, height, color = "currentColor", ...rest }: ManaIconProps) {
     const fill = color === "currentColor" ? "currentColor" : resolveColorCss(color);

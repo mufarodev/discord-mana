@@ -12,6 +12,8 @@ export default defineConfig({
       "@mana/styles": path.resolve(__dirname, "packages/styles/src/index.css"),
       "@mana/core": path.resolve(__dirname, "packages/core/src/index.ts"),
       "@mana/elements": path.resolve(__dirname, "packages/elements/src/index.ts"),
+      "@mana/blocks/css": path.resolve(__dirname, "packages/blocks/src/styles/blocks.css"),
+      "@mana/blocks": path.resolve(__dirname, "packages/blocks/src/index.ts"),
       "@mana/react": path.resolve(__dirname, "packages/react/src/index.ts"),
     },
   },

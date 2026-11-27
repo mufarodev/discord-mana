@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { buildCanaryCollections } from "./canary-collections";
+import { BLOCKS_COLLECTION } from "./BlocksStories";
 import { MissingComponentCard } from "./MissingComponentCard";
 import { IconGallery } from "./IconGallery";
 import { TYPOGRAPHY_VARIANTS, type TextVariant } from "@mana/tokens";
@@ -144,16 +145,11 @@ const ICONS_COLLECTION: PlaygroundCollection = {
   ],
 };
 
-/**
- * Exact 1:1 collection, group, and story hierarchy from Discord Canary
- * chunks/2020.js (Mana + Void) and chunks/944771.js (all other Canary collections).
- */
 export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
   {
     id: "mana",
     name: "Mana",
     groups: [
-      /* 1. Text */
       {
         title: "Text",
         stories: [
@@ -216,7 +212,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 2. Badges */
       {
         title: "Badges",
         stories: [
@@ -289,7 +284,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 3. Indicator Dot */
       {
         title: "Indicator Dot",
         stories: [
@@ -340,7 +334,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 4. Buttons */
       {
         title: "Buttons",
         stories: [
@@ -507,7 +500,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 5. Toolbar */
       {
         title: "Toolbar",
         stories: [
@@ -539,9 +531,7 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 6. Calendar */
       { title: "Calendar", stories: [{ id: "calendar", name: "Calendar", component: () => <Calendar /> }] },
-      /* 7. Checkbox */
       {
         title: "Checkbox",
         stories: [
@@ -568,7 +558,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 8. CheckboxGroup */
       {
         title: "CheckboxGroup",
         stories: [
@@ -593,11 +582,8 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 9. DatePicker */
       { title: "DatePicker", stories: [{ id: "date-picker", name: "DatePicker", component: () => <DatePicker label="Date" /> }] },
-      /* 10. DateRangePicker */
       { title: "DateRangePicker", stories: [{ id: "date-range-picker", name: "DateRangePicker", component: () => <DateRangePicker label="Date Range" /> }] },
-      /* 11. RadioGroup */
       {
         title: "RadioGroup",
         stories: [
@@ -623,7 +609,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 12. RangeCalendar */
       {
         title: "RangeCalendar",
         stories: [
@@ -645,7 +630,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 13. Switch */
       {
         title: "Switch",
         stories: [
@@ -674,7 +658,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 14. Modal */
       {
         title: "Modal",
         stories: [
@@ -875,7 +858,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 15. InlineNotice */
       {
         title: "InlineNotice",
         stories: [
@@ -896,7 +878,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 16. GlobalBanner */
       {
         title: "GlobalBanner",
         stories: [
@@ -934,7 +915,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 17. Countdown */
       {
         title: "Countdown",
         stories: [
@@ -962,7 +942,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 18. Input Components */
       {
         title: "Input Components",
         stories: [
@@ -1004,7 +983,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           { id: "number-input", name: "NumberInput", component: () => <NumberInput label="Count" defaultValue={5} min={0} max={50} /> },
         ],
       },
-      /* 19. Select */
       {
         title: "Select",
         stories: [
@@ -1029,7 +1007,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           { id: "listbox", name: "ListBox", component: () => <ListBox items={SAMPLE_OPTIONS} defaultSelectedItems={["react"]} aria-label="ListBox" /> },
         ],
       },
-      /* 20. Slider */
       {
         title: "Slider",
         stories: [
@@ -1037,7 +1014,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           { id: "slider-marks", name: "With marks", component: () => <Slider label="Snap Marks" defaultValue={50} marks={[0, 25, 50, 75, 100]} snapToMarks /> },
         ],
       },
-      /* 21. Popover */
       {
         title: "Popover",
         stories: [
@@ -1064,7 +1040,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 22. ProgressBar */
       {
         title: "ProgressBar",
         stories: [
@@ -1084,7 +1059,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 23. Toast */
       {
         title: "Toast",
         stories: [
@@ -1103,7 +1077,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           missingStory("toast-entities", "Toasts with entities", "chunks/994484.js", "Avatar/Guild/Emoji entity toast renderers not yet ported."),
         ],
       },
-      /* 24. Tooltip */
       {
         title: "Tooltip",
         stories: [
@@ -1132,7 +1105,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 25. Tabs */
       {
         title: "Tabs",
         stories: [
@@ -1151,7 +1123,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 26. TagGroup */
       {
         title: "TagGroup",
         stories: [
@@ -1189,7 +1160,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 27. Forms */
       {
         title: "Forms",
         stories: [
@@ -1215,14 +1185,12 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
           },
         ],
       },
-      /* 28. FloatingLayer */
       {
         title: "FloatingLayer",
         stories: [
           missingStory("popover-layer", "FloatingLayer", "chunks/508382.js", "FloatingLayer primitive is implemented in @mana/react; interactive positioning demo not yet added."),
         ],
       },
-      /* 29. Rive Animations */
       {
         title: "Rive Animations",
         stories: [
@@ -1232,7 +1200,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
     ],
   },
 
-  /* Collection 2: Void (Deprecated Legacy — exact 12 groups from chunks/2020.js) */
   {
     id: "void",
     name: "Void",
@@ -1286,5 +1253,4 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
 
 ];
 
-/* Remaining Canary collections (chunks/944771.js order), then our own Icons viewer. */
-PLAYGROUND_COLLECTIONS.push(...buildCanaryCollections(), ICONS_COLLECTION);
+PLAYGROUND_COLLECTIONS.push(...buildCanaryCollections(), BLOCKS_COLLECTION, ICONS_COLLECTION);

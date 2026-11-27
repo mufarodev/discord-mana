@@ -66,6 +66,9 @@ export function ManaProvider({
   const effectiveHC = value?.highContrast ?? highContrast;
   const effectiveSat = value?.saturation ?? saturation;
 
+  const a11y = useAccessibilityPreferences();
+  const effectiveReducedMotion = a11y.reducedMotion.enabled;
+
   useEffect(() => {
     if (applyToDocument && typeof document !== "undefined") {
       applyThemeAttributes(document.documentElement, {
@@ -73,9 +76,10 @@ export function ManaProvider({
         density: effectiveDensity,
         highContrast: effectiveHC,
         saturation: effectiveSat,
+        reducedMotion: effectiveReducedMotion,
       });
     }
-  }, [applyToDocument, effectiveTheme, effectiveDensity, effectiveHC, effectiveSat]);
+  }, [applyToDocument, effectiveTheme, effectiveDensity, effectiveHC, effectiveSat, effectiveReducedMotion]);
 
   const ctxValue = useMemo<ManaContextValue>(
     () => ({
@@ -98,9 +102,11 @@ export function ManaProvider({
         data-density={effectiveDensity}
         data-high-contrast={effectiveHC ? "true" : undefined}
         className={cx(
+          (effectiveTheme === "darker" || effectiveTheme === "midnight") && "theme-dark",
           `theme-${effectiveTheme}`,
           `density-${effectiveDensity}`,
           effectiveHC && "high-contrast-mode",
+          effectiveReducedMotion ? "reduce-motion" : "full-motion",
           className,
         )}
         style={{ ["--saturation-factor" as string]: effectiveSat }}
@@ -111,7 +117,6 @@ export function ManaProvider({
   );
 }
 
-/* ===== ThemeContext / ThemeProvider ===== */
 export interface ThemeContextValue {
   theme: ManaTheme;
   density: ManaDensity;
@@ -185,7 +190,6 @@ export function ThemeProvider({
   );
 }
 
-/* ===== AccessibilityPreferencesContext ===== */
 export interface AccessibilityPreferences {
   reducedMotion: { enabled: boolean; rawValue: "no-preference" | "reduce" };
   prefersCrossfades: boolean;
@@ -216,7 +220,6 @@ export function useAccessibilityPreferences(): AccessibilityPreferences {
   return useContext(AccessibilityPreferencesContext);
 }
 
-/* ===== HeadingLevelContext / HeadingLevelProvider ===== */
 interface HeadingLevelState {
   level: number;
   consumed: React.MutableRefObject<boolean>;
@@ -287,7 +290,6 @@ export function HeadingLevelProvider({ component, forceLevel, children }: Headin
   return <HeadingLevelContext.Provider value={childValue}>{children}</HeadingLevelContext.Provider>;
 }
 
-/* ===== HiddenVisually ===== */
 export interface HiddenVisuallyProps extends React.HTMLAttributes<HTMLElement> {
   tag?: React.ElementType;
   showOnFocus?: boolean;

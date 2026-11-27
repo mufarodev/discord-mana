@@ -63,12 +63,38 @@ import {
 } from "@mana/react";
 import { registerManaElements } from "@mana/elements";
 
-const CANARY_CATALOG = JSON.parse(
-  fs.readFileSync(
-    path.resolve(__dirname, "../../../../extracted/components/canary-mana-components.json"),
-    "utf8",
-  ),
-);
+const EXPECTED_DATA_MANA_COMPONENTS = [
+  "BaseRadioGroup",
+  "button",
+  "calendar",
+  "checkbox",
+  "checkbox-group",
+  "combobox",
+  "date-picker",
+  "date-range-picker",
+  "global-banner",
+  "layer-modal",
+  "listbox",
+  "mini-premium-tooltip",
+  "modal",
+  "popover",
+  "range-calendar",
+  "select",
+  "select-input-field",
+  "switch",
+  "tabs",
+  "tag",
+  "tag-group",
+  "text-area",
+  "text-button",
+  "text-input",
+  "toggle-button",
+  "toggle-icon-button",
+  "toolbar",
+  "toolbar-group",
+  "toolbar-separator",
+  "tooltip",
+] as const;
 
 describe("Mana Design System — 1:1 Component & Token Verification", () => {
   it("renders all 30 unique data-mana-component attributes from Canary catalog", () => {
@@ -123,7 +149,7 @@ describe("Mana Design System — 1:1 Component & Token Verification", () => {
       ),
     );
 
-    for (const expected of CANARY_CATALOG.uniqueDataManaComponents as string[]) {
+    for (const expected of EXPECTED_DATA_MANA_COMPONENTS) {
       expect(renderedAttrs.has(expected), `Missing data-mana-component="${expected}"`).toBe(true);
     }
     expect(container.querySelector('[data-theme="dark"][data-high-contrast="true"]')).toBeTruthy();
@@ -174,6 +200,45 @@ describe("Mana Design System — 1:1 Component & Token Verification", () => {
       popToast();
     });
     expect(screen.queryByText("Hello Toast")).not.toBeInTheDocument();
+  });
+
+  it("auto-dismisses toasts after their duration and advances queued toasts", () => {
+    vi.useFakeTimers();
+    try {
+      clearToasts();
+      render(
+        <ManaProvider theme="darker">
+          <ToastContainer />
+        </ManaProvider>,
+      );
+
+      act(() => {
+        showToast({ text: "First Toast", duration: 1500 });
+        showToast({ text: "Second Toast", duration: 1000 });
+      });
+
+      expect(screen.getByText("First Toast")).toBeInTheDocument();
+      expect(screen.queryByText("Second Toast")).not.toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(1499);
+      });
+      expect(screen.getByText("First Toast")).toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(screen.queryByText("First Toast")).not.toBeInTheDocument();
+      expect(screen.getByText("Second Toast")).toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(screen.queryByText("Second Toast")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+      clearToasts();
+    }
   });
 
   it("registers and renders framework-agnostic Light-DOM Web Components (@mana/elements)", () => {

@@ -13,7 +13,6 @@ import {
   PlusSmallIcon,
 } from "./icons";
 
-/* ===== CharacterCount & useInputValidation ===== */
 export interface CharacterCountProps {
   valueLength: number;
   maxLength?: number;
@@ -57,7 +56,6 @@ export function useInputValidation(options: {
   return { hasError: Boolean(message), errorMessage: message };
 }
 
-/* ===== Checkbox (Barrel + data-mana-component="checkbox" — 568385.js) ===== */
 export interface CheckboxProps {
   checked?: boolean;
   defaultChecked?: boolean;
@@ -163,7 +161,6 @@ export function Checkbox({
   );
 }
 
-/* ===== CheckboxGroup (data-mana-component="checkbox-group" — 167417.js) ===== */
 export interface CheckboxGroupOption {
   value: string;
   label: React.ReactNode;
@@ -225,7 +222,6 @@ export function CheckboxGroup(allProps: CheckboxGroupProps) {
   );
 }
 
-/* ===== BaseRadioGroup & RadioIndicator (data-mana-component="BaseRadioGroup" — 771871.js) ===== */
 export function RadioIndicator({ checked, disabled }: { checked?: boolean; disabled?: boolean }) {
   return (
     <span
@@ -316,7 +312,6 @@ export function BaseRadioGroup<T extends string = string>(allProps: BaseRadioGro
   );
 }
 
-/* ===== Switch (data-mana-component="switch" — 489718.js, 143129.js) ===== */
 export interface SwitchProps extends Omit<FieldProps, "children"> {
   checked?: boolean;
   defaultChecked?: boolean;
@@ -406,7 +401,6 @@ export function Switch(allProps: SwitchProps) {
   return control();
 }
 
-/* ===== TextInput (data-mana-component="text-input" — 95477.js) ===== */
 export interface TextInputProps
   extends Omit<FieldProps, "children" | "role">,
     Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "onChange" | "id" | "required" | "disabled"> {
@@ -507,18 +501,24 @@ export function TextInput(allProps: TextInputProps) {
           {...inputRest}
         />
         {clearable && current.length > 0 && !fieldProps.disabled && !readOnly && (
-          <IconButton
+          <button
+            type="button"
+            className="mana-text-input-icon mana-text-input-clear"
             aria-label={i18n.TEXT_INPUT_CLEAR}
-            icon={<CircleXIcon size="xs" />}
             onClick={handleClear}
-          />
+          >
+            <CircleXIcon size="xs" color="currentColor" aria-hidden={true} />
+          </button>
         )}
         {revealable && type === "password" && (
-          <IconButton
+          <button
+            type="button"
+            className="mana-text-input-icon mana-text-input-accessory"
             aria-label={revealed ? i18n.TEXT_INPUT_HIDE_PASSWORD : i18n.TEXT_INPUT_VIEW_PASSWORD}
-            icon={revealed ? <EyeSlashIcon size="xs" /> : <EyeIcon size="xs" />}
             onClick={() => setRevealed((r) => !r)}
-          />
+          >
+            {revealed ? <EyeSlashIcon size="xs" color="currentColor" /> : <EyeIcon size="xs" color="currentColor" />}
+          </button>
         )}
         {trailing && <span className="mana-text-input-icon">{trailing}</span>}
       </div>
@@ -543,7 +543,6 @@ export function TextInput(allProps: TextInputProps) {
   return renderInput();
 }
 
-/* ===== TextArea (data-mana-component="text-area" — 103557.js) ===== */
 export interface TextAreaProps
   extends Omit<FieldProps, "children" | "role">,
     Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange" | "id" | "required" | "disabled"> {
@@ -642,7 +641,6 @@ export function TextArea(allProps: TextAreaProps) {
   return renderArea();
 }
 
-/* ===== SearchBar, EditableText, NumberInput, Slider ===== */
 export interface SearchBarProps extends Omit<TextInputProps, "type" | "leading"> {
   onQueryChange?: (query: string) => void;
 }

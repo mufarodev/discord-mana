@@ -1,9 +1,3 @@
-/* ===== Ported from official @discord/mana (Conjure) — Anchor, Divider, Card, NumberBadge, Spinner, ProgressCircle, Scroller, Menu, Table ===== */
-/* ----- Anchor ---------------------------------------------------------------
- * Inline text link. Underlines on hover by default, always when the viewer's
- * underline-links accessibility setting is bridged on, and always with the
- * `.mana-anchor-underline` modifier (<Anchor underlineOnHover={false}>).
- */
 .mana-anchor {
   color: var(--text-link);
   text-decoration: none;
@@ -25,7 +19,6 @@ html[data-discord-underline-links='true'] .mana-anchor,
   text-decoration: underline;
 }
 
-/* ----- Divider ------------------------------------------------------------ */
 .mana-divider {
   width: 100%;
   height: 0;
@@ -34,7 +27,6 @@ html[data-discord-underline-links='true'] .mana-anchor,
   border-top: 1px solid var(--border-subtle);
 }
 
-/* ----- Card ---------------------------------------------------------------- */
 .mana-card {
   position: relative;
   box-sizing: border-box;
@@ -118,11 +110,6 @@ html[data-discord-underline-links='true'] .mana-anchor,
   }
 }
 
-/* ----- Spinner ---------------------------------------------------------------
- * The pulsing/low-motion opacity animations run regardless of motion preference:
- * they are Mana's designated reduced-motion replacement (the component swaps the
- * flashier types to lowMotion for reduced-motion users in JS).
- */
 .mana-spinner {
   display: flex;
   justify-content: center;
@@ -139,7 +126,6 @@ html[data-discord-underline-links='true'] .mana-anchor,
   contain: paint;
 }
 
-/* Wandering Cubes */
 .mana-spinner[data-type='wanderingCubes'] .mana-spinner-item {
   background-color: var(--brand-500);
   width: 10px;
@@ -177,7 +163,6 @@ html[data-discord-underline-links='true'] .mana-anchor,
   }
 }
 
-/* Chasing Dots */
 .mana-spinner[data-type='chasingDots'] .mana-spinner-item {
   width: 60%;
   height: 60%;
@@ -218,7 +203,6 @@ html[data-discord-underline-links='true'] .mana-anchor,
   }
 }
 
-/* Pulsing Ellipsis + Low Motion */
 .mana-spinner[data-type='pulsingEllipsis'] .mana-spinner-inner,
 .mana-spinner[data-type='lowMotion'] .mana-spinner-inner {
   height: auto;
@@ -286,7 +270,6 @@ html[data-discord-underline-links='true'] .mana-anchor,
   }
 }
 
-/* Spinning Circle */
 .mana-spinner[data-type='spinningCircle'],
 .mana-spinner[data-type='spinningCircleSimple'] {
   & .mana-spinner-inner {
@@ -300,7 +283,6 @@ html[data-discord-underline-links='true'] .mana-anchor,
 }
 
 .mana-spinner-path {
-  /* Static fallback arc — the dash keyframes take over when motion is allowed. */
   stroke-dasharray: 80, 200;
   stroke-dashoffset: 0;
   fill: none;
@@ -357,7 +339,7 @@ html[data-discord-underline-links='true'] .mana-anchor,
 
   100% {
     stroke-dasharray: 130, 200;
-    stroke-dashoffset: -124; /* Approx -(2*pi*r) */
+    stroke-dashoffset: -124;
   }
 }
 
@@ -370,7 +352,6 @@ html[data-discord-underline-links='true'] .mana-anchor,
   }
 }
 
-/* ----- ProgressCircle ----------------------------------------------------- */
 .mana-progress-circle {
   position: relative;
   width: 100%;
@@ -401,7 +382,6 @@ html[data-discord-underline-links='true'] .mana-anchor,
   align-items: center;
 }
 
-/* ----- Scroller --------------------------------------------------------------- */
 .mana-scroller {
   position: relative;
   box-sizing: border-box;
@@ -480,7 +460,6 @@ html[data-discord-underline-links='true'] .mana-anchor,
   }
 }
 
-/* Firefox (no ::-webkit-scrollbar support) */
 @supports not selector(::-webkit-scrollbar) {
   .mana-scroller[data-variant='thin'] {
     scrollbar-width: thin;
@@ -495,8 +474,6 @@ html[data-discord-underline-links='true'] .mana-anchor,
     scrollbar-width: none;
   }
 }
-
-/* ============================== Menu ============================== */
 
 .mana-menu {
   box-sizing: border-box;
@@ -653,8 +630,6 @@ html[data-discord-underline-links='true'] .mana-anchor,
     }
   }
 }
-
-/* --- Table ---------------------------------------------------------------- */
 
 .mana-table-container {
   box-sizing: border-box;

@@ -1,15 +1,6 @@
-/*
- * Mana Design System — Primitives (:root)
- * Generated from Discord Canary (build 680942, 18dca36af88f)
- * Verified against Discord Android RN (355.10 - Stable, vCode 355010)
- * DO NOT HAND-EDIT — regenerate with: node scripts/build_tokens_css.mjs
- */
-
 :root {
-  /* Saturation factor (accessibility / reduced saturation hook) */
   --saturation-factor: 1;
 
-  /* ===== Font Families & Weights ===== */
   --font-clan-body: Fraunces, "gg sans", serif, "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-clan-signature: Corinthia, "gg sans", cursive, "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-code: "gg mono", "Source Code Pro", Consolas, "Andale Mono WT", "Andale Mono", "Lucida Console", "Lucida Sans Typewriter", "DejaVu Sans Mono", "Bitstream Vera Sans Mono", "Liberation Mono", "Nimbus Mono L", Monaco, "Courier New", Courier, monospace;
@@ -26,7 +17,6 @@
   --font-weight-normal: 400;
   --font-weight-semibold: 600;
 
-  /* ===== Radii ===== */
   --radius-lg: 16px;
   --radius-md: 12px;
   --radius-none: 0px;
@@ -36,7 +26,6 @@
   --radius-xs: 4px;
   --radius-xxl: 32px;
 
-  /* ===== Spacing Scale ===== */
   --space-0: 0px;
   --space-10: 10px;
   --space-12: 12px;
@@ -65,7 +54,6 @@
   --space-xxl: var(--space-32);
   --space-xxs: var(--space-4);
 
-  /* ===== Size Scale ===== */
   --size-0: 0px;
   --size-12: 12px;
   --size-128: 128px;
@@ -89,7 +77,6 @@
   --size-xxl: var(--size-32);
   --size-xxs: var(--size-4);
 
-  /* ===== Breakpoints ===== */
   --breakpoint-1024: 1024px;
   --breakpoint-1280: 1280px;
   --breakpoint-1536: 1536px;
@@ -107,7 +94,6 @@
   --breakpoint-xxl: 1800px;
   --breakpoint-xxs: 480px;
 
-  /* ===== Module & Miscellaneous Primitives ===== */
   --badge-border-width: 0px;
   --button-border-radius: 2147483647px;
   --button-border-radius-lg: 2147483647px;
@@ -312,7 +298,6 @@
   --toast-queue-enter-delay-ms: 400px;
   --toast-text-line-count: 2px;
 
-  /* ===== Raw Color Palette (1,720 colors + HSL channels) ===== */
   --application-subscription-end: hsl(var(--application-subscription-end-hsl)/1);
   --application-subscription-end-hsl: 196.564 calc(var(--saturation-factor, 1)*98.788%) 32.353%;
   --application-subscription-start: hsl(var(--application-subscription-start-hsl)/1);
@@ -3755,7 +3740,6 @@
   --yellow-new-99-hsl: 0 calc(var(--saturation-factor, 1)*100%) 7.059%;
 }
 
-/* ===== Localized Font Stacks ===== */
 :root:lang(bg),
 :root:lang(el),
 :root:lang(ru),

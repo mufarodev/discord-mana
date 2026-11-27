@@ -1,11 +1,3 @@
-/*
- * Mana Design System — High Contrast Mode Overrides
- * Generated from Discord Canary (build 680942, 18dca36af88f)
- * Verified against Discord Android RN (355.10 - Stable, vCode 355010)
- * DO NOT HAND-EDIT — regenerate with: node scripts/build_tokens_css.mjs
- */
-
-/* ===== High Contrast: dark ===== */
 .high-contrast-mode.theme-dark,
 .high-contrast-mode .theme-dark,
 [data-high-contrast="true"][data-theme="dark"],
@@ -367,7 +359,6 @@
   }
 }
 
-/* ===== High Contrast: light ===== */
 .high-contrast-mode.theme-light,
 .high-contrast-mode .theme-light,
 [data-high-contrast="true"][data-theme="light"],
@@ -729,7 +720,6 @@
   }
 }
 
-/* ===== High Contrast: darker ===== */
 .high-contrast-mode.theme-darker,
 .high-contrast-mode .theme-darker,
 [data-high-contrast="true"][data-theme="darker"],
@@ -1091,7 +1081,6 @@
   }
 }
 
-/* ===== High Contrast: midnight ===== */
 .high-contrast-mode.theme-midnight,
 .high-contrast-mode .theme-midnight,
 [data-high-contrast="true"][data-theme="midnight"],

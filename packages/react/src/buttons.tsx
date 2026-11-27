@@ -7,7 +7,6 @@ import { Stack, Text } from "./primitives";
 import { XSmallIcon } from "./icons";
 import { Spinner } from "./extras";
 
-/* ===== ButtonGroupContext ===== */
 export interface ButtonGroupContextValue {
   size?: "xs" | "sm" | "md";
   fullWidth?: boolean;
@@ -15,7 +14,6 @@ export interface ButtonGroupContextValue {
 
 export const ButtonGroupContext = createContext<ButtonGroupContextValue>({});
 
-/* ===== Button (Barrel + data-mana-component="button" — 657718.js) ===== */
 export type ButtonVariant =
   | "primary"
   | "secondary"
@@ -46,8 +44,6 @@ export interface ButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonE
   buttonRef?: React.Ref<HTMLButtonElement>;
 }
 
-/* ----- Expressive glow: Canary renders this with a Rive file (artboards BaseGlowRemapped / Hover{Dark,Light}mode),
-   see sources/discrapper-canary/chunks/657718.js + 470170.js ----- */
 type RiveModule = typeof import("@rive-app/canvas-single");
 let riveModule: Promise<RiveModule> | null = null;
 const loadRive = () => (riveModule ??= import("@rive-app/canvas-single"));
@@ -91,14 +87,14 @@ const RiveLayer = React.forwardRef<
     loadRive()
       .then(({ Rive, Layout, Fit }) => {
         if (cancelled) return;
-        Rive.suppressDeprecationWarnings = ["state-machines-param"]; // Canary's runtime still uses `stateMachines`
+        Rive.suppressDeprecationWarnings = ["state-machines-param"];
         const rive = new Rive({
           canvas,
           buffer: decodeRiv(EXPRESSIVE_BUTTON_RIV_BASE64),
           artboard,
           stateMachines: stateMachine,
           autoplay: true,
-          autoBind: artboard.startsWith("Hover"), // only the hover artboards have a view model (posx/posy)
+          autoBind: artboard.startsWith("Hover"),
           layout: new Layout({ fit: Fit.Layout }),
           onLoad: () => {
             rive.resizeDrawingSurfaceToCanvas();
@@ -110,7 +106,6 @@ const RiveLayer = React.forwardRef<
         ro.observe(canvas);
       })
       .catch(() => {
-        /* Rive/WASM unavailable (e.g. jsdom): the plain fill still renders. */
       });
     return () => {
       cancelled = true;
@@ -135,7 +130,6 @@ function ExpressiveGlow({
   const bg = useRef<RiveLayerHandle>(null);
   const light = theme === "light";
 
-  // Reduced motion: the glow only animates while the pointer is over the button.
   useEffect(() => {
     const el = buttonRef.current;
     if (disabled || !reduced || !el) return;
@@ -283,7 +277,6 @@ export function Button({
   );
 }
 
-/* ===== ButtonGroup (Barrel — 825484.js) ===== */
 export interface ButtonGroupProps {
   size?: "xs" | "sm" | "md";
   direction?: "horizontal" | "vertical";
@@ -349,7 +342,6 @@ export function ButtonGroup({
   );
 }
 
-/* ===== TextButton (data-mana-component="text-button" — 123292.js) ===== */
 export interface TextButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   text: React.ReactNode;
   variant?: "primary" | "secondary" | "always-white" | "critical";
@@ -384,7 +376,6 @@ export function TextButton({
   );
 }
 
-/* ===== ToggleButton (data-mana-component="toggle-button" — 2020.js) ===== */
 export interface ToggleButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   pressed: boolean;
   text: React.ReactNode;
@@ -427,7 +418,6 @@ export function ToggleButton({
   );
 }
 
-/* ===== ToggleIconButton (data-mana-component="toggle-icon-button" — 876798.js) ===== */
 export interface ToggleIconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "default" | "critical" | "icon-only";
   size?: "sm" | "md";
@@ -465,7 +455,6 @@ export function ToggleIconButton({
   );
 }
 
-/* ===== IconButton & CloseButton ===== */
 export interface IconButtonProps extends Omit<ButtonProps, "text" | "children"> {
   "aria-label": string;
   icon: React.ReactNode;
@@ -492,7 +481,6 @@ export function CloseButton({ "aria-label": ariaLabel, ...rest }: CloseButtonPro
   );
 }
 
-/* ===== Toolbar, ToolbarGroup, ToolbarSeparator (2020.js) ===== */
 export interface ToolbarProps extends React.HTMLAttributes<HTMLDivElement> {
   "aria-label"?: string;
   "aria-labelledby"?: string;

@@ -135,6 +135,22 @@ export function popToast(surface: ToastSurface | string = "app"): ToastItem | un
   return popped;
 }
 
+export function dismissToast(id: string, surface?: ToastSurface | string): boolean {
+  const surfaces: ToastSurface[] = surface
+    ? [normalizeSurface(surface)]
+    : ["app", "overlay", "popout", "call-tile-popout"];
+  let removed = false;
+  for (const s of surfaces) {
+    const idx = queues[s].findIndex((t) => t.id === id);
+    if (idx !== -1) {
+      queues[s].splice(idx, 1);
+      removed = true;
+    }
+  }
+  if (removed) emit();
+  return removed;
+}
+
 export function clearToasts(surface?: ToastSurface | string): void {
   if (surface) {
     queues[normalizeSurface(surface)] = [];

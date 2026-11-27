@@ -5,7 +5,6 @@ import { SearchBar, showToast, Text } from "@mana/react";
 const NAMES = (Mana as unknown as { ALL_ICON_NAMES: readonly string[] }).ALL_ICON_NAMES;
 const ICONS = Mana as unknown as Record<string, React.ComponentType<{ size?: string; color?: string }>>;
 
-/** Searchable grid of every Mana icon extracted from Canary. Click = copy name, shift-click = copy SVG. */
 export function IconGallery({ size = "md", color = "text-default" }: { size?: string; color?: string }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);

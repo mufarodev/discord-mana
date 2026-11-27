@@ -50,6 +50,9 @@ importers:
 
   apps/playground:
     dependencies:
+      '@mana/blocks':
+        specifier: workspace:*
+        version: link:../../packages/blocks
       '@mana/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -73,6 +76,30 @@ importers:
         version: 19.3.1
       react-dom:
         specifier: ^19.1.0
+        version: 19.3.1(react@19.3.1)
+
+  packages/blocks:
+    dependencies:
+      '@mana/core':
+        specifier: workspace:*
+        version: link:../core
+      '@mana/react':
+        specifier: workspace:*
+        version: link:../react
+      '@mana/styles':
+        specifier: workspace:*
+        version: link:../styles
+      '@mana/tokens':
+        specifier: workspace:*
+        version: link:../tokens
+      highlight.js:
+        specifier: ^11.12.0
+        version: 11.12.0
+      react:
+        specifier: ^18.0.0 || ^19.0.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^18.0.0 || ^19.0.0
         version: 19.3.1(react@19.3.1)
 
   packages/core:
@@ -811,6 +838,10 @@ packages:
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
+
+  highlight.js@11.12.0:
+    resolution: {integrity: sha512-nbfWpyRMcMrPMmDwJB+dhX/eiaPKtc2RB+0QZskqJ3WjRA/FDS0e9hZrx8EC/lbEv8gXy98FcDbNa/dspAaJMg==}
+    engines: {node: '>=12.0.0'}
 
   html-encoding-sniffer@4.0.0:
     resolution: {integrity: sha512-Y22oTqIU4uuPgEemfz7NDJz6OeKf12Lsu+QC+s3BVpda64lTiMYCyGwg5ki4vFxkMwQdeZDl2adZoqUgdFuTgQ==}
@@ -1742,6 +1773,8 @@ snapshots:
     optional: true
 
   gensync@1.0.0-beta.2: {}
+
+  highlight.js@11.12.0: {}
 
   html-encoding-sniffer@4.0.0:
     dependencies:

@@ -1,11 +1,8 @@
-/* ===== Ported from official @discord/mana (Conjure): Spinner, Divider, Card, Anchor,
-   NumberBadge, ProgressCircle, Scroller, Table, Menu. Styles: @mana/styles extras.css ===== */
 import React, { cloneElement, createContext, useContext, useEffect, useRef, useState } from "react";
 import { cx, type Placement } from "@mana/core";
 import { FloatingLayer, Text } from "./primitives";
 import { CheckmarkSmallBoldIcon, ChevronSmallDownIcon, ChevronSmallUpIcon } from "./icons";
 
-/* ----- Spinner ----- */
 export const SpinnerTypes = {
   WANDERING_CUBES: "wanderingCubes",
   CHASING_DOTS: "chasingDots",
@@ -84,12 +81,10 @@ export function Spinner({
   );
 }
 
-/* ----- Divider ----- */
 export function Divider({ className, gap }: { className?: string; gap?: number | string }) {
   return <hr className={cx("mana-divider", className)} style={{ marginTop: gap, marginBottom: gap }} />;
 }
 
-/* ----- Card ----- */
 export const CardTypes = {
   PRIMARY: "primary",
   DANGER: "danger",
@@ -107,7 +102,6 @@ type CardPadding =
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   type?: CardType;
   outline?: boolean;
-  /** Space-token key(s), e.g. `16` → `var(--space-16)`. */
   padding?: CardPadding;
 }
 
@@ -136,9 +130,6 @@ export function Card({ type = "primary", outline = false, padding, className, st
   );
 }
 
-/* ----- Anchor ----- */
-/** True only when the href certainly stays in-app. Mirrors the browser URL parser (strips tabs/newlines,
- *  leading control chars; `\` ≡ `/`), so `//x`, `/\x`, `\\x` are external. */
 export function isInternalHref(href: string): boolean {
   // eslint-disable-next-line no-control-regex
   const url = href.replace(/[\t\n\r]/g, "").replace(/^[\u0000- ]+/, "");
@@ -168,7 +159,6 @@ export function Anchor({ underlineOnHover = true, href, rel, target, className, 
   );
 }
 
-/* ----- NumberBadge ----- */
 export const BadgeShapes = {
   ROUND: "round",
   ROUND_LEFT: "round-left",
@@ -213,7 +203,6 @@ export function NumberBadge({
   );
 }
 
-/* ----- ProgressCircle ----- */
 export const ProgressCircleStrokeSizes = { XSMALL: 0.8, SMALL: 1, MEDIUM: 2, LARGE: 4 } as const;
 
 export interface ProgressCircleProps {
@@ -268,7 +257,6 @@ export function ProgressCircle({
   );
 }
 
-/* ----- Scroller ----- */
 export interface ScrollerProps extends React.HTMLAttributes<HTMLDivElement> {
   orientation?: "vertical" | "horizontal" | "auto";
   variant?: "thin" | "auto" | "none";
@@ -288,7 +276,6 @@ export function Scroller({ orientation = "vertical", variant = "thin", fade = fa
   );
 }
 
-/* ----- Table ----- */
 export interface SortDescriptor {
   column: string;
   direction: "ascending" | "descending";
@@ -381,7 +368,6 @@ export function TableCell({ className, ...rest }: React.TdHTMLAttributes<HTMLTab
   return <td {...rest} className={cx("mana-table-cell", className)} />;
 }
 
-/* ----- Menu ----- */
 const MenuContext = createContext<{ close: (restoreFocus: boolean) => void } | null>(null);
 const ITEM_SELECTOR = '[role^="menuitem"]:not([aria-disabled="true"])';
 
@@ -396,7 +382,6 @@ export interface MenuProps {
   className?: string;
 }
 
-/** Action menu: portalled role=menu with roving focus (arrows/Home/End, Enter/Space, Esc, outside click). */
 export function Menu({
   trigger,
   children,
@@ -421,7 +406,6 @@ export function Menu({
   };
   const items = () => Array.from(panel.current?.querySelectorAll<HTMLElement>(ITEM_SELECTOR) ?? []);
 
-  // Focus first item once the panel has mounted (visibility:hidden elements can't take focus, so wait a frame).
   useEffect(() => {
     if (!open) return;
     const raf = requestAnimationFrame(() => requestAnimationFrame(() => items()[0]?.focus()));
@@ -505,7 +489,7 @@ function MenuRowBody({ label, icon, subtext }: MenuRowProps) {
       {icon != null && <span className="mana-menu-item-icon">{icon}</span>}
       <span className="mana-menu-item-label">
         <span className="mana-menu-item-label-text">{label}</span>
-        {subtext != null && <span className="mana-text-xs-normal mana-menu-item-subtext">{subtext}</span>}
+        {subtext != null && <span className="mana-text-body-xs-normal mana-menu-item-subtext">{subtext}</span>}
       </span>
     </>
   );
@@ -525,7 +509,7 @@ export function MenuItem({ trailing, onAction, danger = false, disabled = false,
       tabIndex={-1}
       aria-disabled={disabled || undefined}
       data-variant={danger ? "danger" : undefined}
-      className={cx("mana-menu-item", "mana-text-sm-medium", className)}
+      className={cx("mana-menu-item", "mana-text-body-sm-medium", className)}
       onClick={disabled ? undefined : () => { ctx?.close(true); onAction?.(); }}
       onMouseEnter={disabled ? undefined : (e) => e.currentTarget.focus()}
     >
@@ -540,7 +524,6 @@ export interface MenuCheckboxItemProps extends MenuRowProps {
   onCheckedChange?: (checked: boolean) => void;
 }
 
-/** Toggle row (role=menuitemcheckbox); does not close the menu. */
 export function MenuCheckboxItem({ checked, onCheckedChange, disabled = false, className, ...row }: MenuCheckboxItemProps) {
   return (
     <div
@@ -548,7 +531,7 @@ export function MenuCheckboxItem({ checked, onCheckedChange, disabled = false, c
       tabIndex={-1}
       aria-checked={checked}
       aria-disabled={disabled || undefined}
-      className={cx("mana-menu-item", "mana-text-sm-medium", className)}
+      className={cx("mana-menu-item", "mana-text-body-sm-medium", className)}
       onClick={disabled ? undefined : () => onCheckedChange?.(!checked)}
       onMouseEnter={disabled ? undefined : (e) => e.currentTarget.focus()}
     >

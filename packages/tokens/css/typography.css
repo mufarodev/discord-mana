@@ -1,10 +1,3 @@
-/*
- * Mana Design System — Mana Typography Scale (37 variants)
- * Generated from Discord Canary (build 680942, 18dca36af88f)
- * Verified against Discord Android RN (355.10 - Stable, vCode 355010)
- * DO NOT HAND-EDIT — regenerate with: node scripts/build_tokens_css.mjs
- */
-
 :root {
   --text-heading-xs-medium-size: 14px;
   --text-heading-xs-medium-line-height: 18px;

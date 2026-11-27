@@ -1,6 +1,3 @@
-/* ===== Mana Tags, ListBox, Select, ComboBox, Tabs & Calendar/DatePickers ===== */
-
-/* Tag & TagGroup — 1:1 Canary CSS (448400.css _6v0VwV) */
 [data-mana-component="tag-group"] {
   display: flex;
   flex-wrap: wrap;
@@ -94,7 +91,6 @@
   transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
 }
 
-/* Select Dropdown Wrapper — 1:1 Canary CSS (332923.css .selectDropdown_vWC4bk) */
 .mana-select-dropdown {
   background-color: var(--background-surface-higher);
   border: 1px solid var(--border-subtle);
@@ -106,7 +102,6 @@
   z-index: 10;
 }
 
-/* ListBox — 1:1 Canary CSS (448400.css _b5PEJH) */
 [data-mana-component="listbox"] {
   box-sizing: border-box;
   display: flex;
@@ -194,7 +189,6 @@
   color: var(--text-subtle);
 }
 
-/* Select & SelectInputField & ComboBox — 1:1 Canary CSS (332923.css _vWC4bk) */
 [data-mana-component="select"],
 [data-mana-component="combobox"] {
   position: relative;
@@ -315,7 +309,6 @@
   color: var(--icon-strong);
 }
 
-/* Tabs — 1:1 Canary CSS (76ae0e0072aa3783.css _ydey4M) */
 [data-mana-component="tabs"] {
   display: flex;
   flex-direction: column;
@@ -416,7 +409,6 @@
   outline: none;
 }
 
-/* Calendar & RangeCalendar — 1:1 Canary CSS (adb01a2603cc3892.css _02T8vR) */
 [data-mana-component="calendar"],
 [data-mana-component="range-calendar"] {
   box-sizing: border-box;
@@ -525,7 +517,6 @@
   cursor: not-allowed;
 }
 
-/* DatePicker & DateRangePicker — 1:1 Canary CSS (099515718a5b047e.css _vxox-C) */
 [data-mana-component="date-picker"],
 [data-mana-component="date-range-picker"] {
   position: relative;

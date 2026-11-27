@@ -1,11 +1,3 @@
-/*
- * Mana Design System — All Themes (dark default + light, darker, midnight)
- * Generated from Discord Canary (build 680942, 18dca36af88f)
- * Verified against Discord Android RN (355.10 - Stable, vCode 355010)
- * DO NOT HAND-EDIT — regenerate with: node scripts/build_tokens_css.mjs
- */
-
-/* ===== Theme: dark (ash) ===== */
 :root,
 .theme-dark,
 [data-theme="dark"],
@@ -1033,7 +1025,6 @@
   }
 }
 
-/* ===== Theme: light (light) ===== */
 .theme-light,
 [data-theme="light"] {
   color-scheme: light;
@@ -2057,7 +2048,6 @@
   }
 }
 
-/* ===== Theme: darker (darker) ===== */
 .theme-darker,
 [data-theme="darker"] {
   color-scheme: dark;
@@ -3076,7 +3066,6 @@
   }
 }
 
-/* ===== Theme: midnight (onyx) ===== */
 .theme-midnight,
 [data-theme="midnight"],
 [data-theme="onyx"] {

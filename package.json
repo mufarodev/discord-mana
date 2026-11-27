@@ -8,7 +8,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "dev": "pnpm --filter @mana/playground dev",
-    "tokens:build": "node scripts/build_tokens_css.mjs"
+    "fetch:markdown": "node scripts/fetch_markdown_wasm.mjs"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.0",

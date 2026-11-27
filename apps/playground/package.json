@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@mana/blocks": "workspace:*",
     "@mana/core": "workspace:*",
     "@mana/elements": "workspace:*",
     "@mana/react": "workspace:*",

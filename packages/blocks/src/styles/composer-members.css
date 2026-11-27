@@ -1,0 +1,191 @@
+.mana-composer-wrap {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  padding: 0 var(--space-16) var(--space-16);
+  width: 100%;
+}
+
+.mana-composer {
+  background-color: var(--chat-background-default, var(--background-surface-high));
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: border-color 150ms ease;
+  width: 100%;
+}
+
+.mana-composer:focus-within {
+  border-color: var(--app-frame-border);
+}
+
+.mana-composer-reply-bar {
+  align-items: center;
+  background-color: var(--background-base-lower);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  padding: 6px var(--space-12);
+}
+
+.mana-composer-row {
+  align-items: center;
+  display: flex;
+  gap: var(--space-4);
+  min-height: 44px;
+  padding: 4px var(--space-8);
+}
+
+.mana-composer-btn {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-xs);
+  color: var(--interactive-icon-default, var(--icon-subtle));
+  cursor: pointer;
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 32px;
+  justify-content: center;
+  padding: 0;
+  width: 32px;
+  transition: background-color 100ms ease, color 100ms ease;
+}
+
+.mana-composer-btn:hover:not(:disabled) {
+  background-color: var(--background-mod-subtle);
+  color: var(--icon-strong);
+}
+
+.mana-composer-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.mana-composer-input {
+  background: transparent;
+  border: 0;
+  color: var(--text-default);
+  flex: 1 1 auto;
+  font-family: var(--font-primary);
+  font-size: 15px;
+  line-height: 22px;
+  max-height: 160px;
+  min-height: 22px;
+  min-width: 0;
+  outline: none;
+  padding: 6px var(--space-4);
+  resize: none;
+}
+
+.mana-composer-input::placeholder {
+  color: var(--input-placeholder-text-default, var(--text-muted));
+}
+
+.mana-composer-trailing {
+  align-items: center;
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.mana-member-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--space-16) var(--space-8);
+  scrollbar-width: none;
+  user-select: none;
+}
+
+.mana-member-list::-webkit-scrollbar {
+  display: none;
+}
+
+.mana-member-group + .mana-member-group {
+  margin-top: var(--space-16);
+}
+
+.mana-member-group-header {
+  color: var(--channels-default, var(--text-muted));
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 0 var(--space-8) var(--space-6);
+  text-transform: uppercase;
+}
+
+.mana-member-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mana-member-row {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  gap: var(--space-10, 10px);
+  min-height: 42px;
+  padding: 4px var(--space-8);
+  text-align: start;
+  width: 100%;
+  transition: background-color 100ms ease;
+}
+
+.mana-member-row:hover {
+  background-color: var(--background-mod-subtle);
+}
+
+.mana-member-row[data-offline="true"] {
+  opacity: 0.45;
+}
+
+.mana-member-row[data-offline="true"]:hover {
+  opacity: 0.9;
+}
+
+.mana-member-row:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.mana-member-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mana-member-name-row {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mana-member-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mana-member-subtext {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

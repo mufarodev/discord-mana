@@ -9,7 +9,6 @@ import {
   FloatingLayer,
   IconButton,
   ManaProvider,
-  NumberInput,
   SearchBar,
   Select,
   SettingsIcon,
@@ -76,12 +75,17 @@ function ControlsPanel({
                 <TextInput label={def.label} value={String(val ?? "")} onChange={(v) => setProp(key, v)} />
               )}
               {def.type === "number" && (
-                <NumberInput
+                <TextInput
+                  type="number"
                   label={def.label}
-                  value={Number(val)}
+                  value={String(val ?? "")}
                   min={def.minValue}
                   max={def.maxValue}
-                  onChange={(v) => setProp(key, v)}
+                  onChange={(v) => {
+                    const parsed = Number(v);
+                    if (v === "") setProp(key, 0);
+                    else if (!Number.isNaN(parsed)) setProp(key, parsed);
+                  }}
                 />
               )}
               {def.type === "slider" && (
@@ -103,7 +107,7 @@ function ControlsPanel({
                     <input
                       type="color"
                       className="pg-color-swatch"
-                      value={String(val || "#5865f2")}
+                      value={/^#[0-9a-f]{6}$/i.test(String(val ?? "")) ? String(val) : "#000000"}
                       onChange={(e) => setProp(key, e.target.value)}
                     />
                     <TextInput value={String(val ?? "")} onChange={(v) => setProp(key, v)} />
@@ -198,7 +202,6 @@ export function App() {
     >
       <ToastContainer />
       <div className="pg-root" data-testid="component-playground">
-        {/* Far-left Collection Rail (group_wpwRpZ) */}
         <nav className="pg-rail" aria-label="Design System Collections">
           {PLAYGROUND_COLLECTIONS.map((col) => {
             const isSelected = col.id === collection.id;
@@ -224,7 +227,6 @@ export function App() {
           })}
         </nav>
 
-        {/* Main Shell: Header + Sidebar/Canvas/Controls */}
         <div className="pg-shell">
           <header className="pg-header">
             <Text tag="span" variant="heading-sm/semibold" color="text-strong">
@@ -323,7 +325,6 @@ export function App() {
           )}
 
           <div className="pg-page">
-            {/* Sidebar (sidebar_wpwRpZ) */}
             <aside className="pg-sidebar" aria-label="Stories">
               <div style={{ marginBottom: "var(--space-12)" }}>
                 <SearchBar
@@ -367,7 +368,6 @@ export function App() {
               )}
             </aside>
 
-            {/* Main Canvas + Live Controls Panel */}
             <main className={`pg-main ${controlsLayout === "bottom" ? "pg-main--bottom" : "pg-main--right"}`}>
               <div className="pg-canvas">
                 <div className="pg-story-content">

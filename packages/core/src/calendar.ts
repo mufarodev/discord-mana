@@ -1,9 +1,9 @@
 export interface CalendarDateValue {
   year: number;
-  month: number; // 1-12
-  day: number; // 1-31
-  hour?: number; // 0-23
-  minute?: number; // 0-59
+  month: number;
+  day: number;
+  hour?: number;
+  minute?: number;
 }
 
 export interface CalendarDateRange {
@@ -21,7 +21,7 @@ export function daysInMonth(year: number, month: number): number {
 }
 
 export function firstWeekdayOfMonth(year: number, month: number): number {
-  return new Date(year, month - 1, 1).getDay(); // 0=Sun..6=Sat
+  return new Date(year, month - 1, 1).getDay();
 }
 
 export function compareDates(a: CalendarDateValue, b: CalendarDateValue): number {

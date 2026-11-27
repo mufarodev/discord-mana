@@ -33,7 +33,6 @@ import {
   useManaContext,
 } from "./context";
 
-/* ===== Text (Barrel Export — 834730.js) ===== */
 export interface TextProps extends React.HTMLAttributes<HTMLElement> {
   variant: TextVariant;
   tag?: React.ElementType;
@@ -101,7 +100,6 @@ export function Text({
   );
 }
 
-/* ===== Heading (Barrel Export — 534514.js) ===== */
 export interface HeadingProps extends Omit<TextProps, "tag"> {
   variant: TextVariant;
 }
@@ -121,7 +119,6 @@ export function Heading({ variant, className, color, ...rest }: HeadingProps) {
   );
 }
 
-/* ===== FocusRing & FocusRingScope (559106.js) ===== */
 export const FocusRingControls = {
   ringsEnabled: true,
   setRingsEnabled(enabled: boolean) {
@@ -160,7 +157,6 @@ export function FocusRingScope({ children }: FocusRingScopeProps) {
   return <>{children}</>;
 }
 
-/* ===== FocusLock / useFocusLock (557361.js, 315710.js) ===== */
 export interface UseFocusLockOptions {
   returnRef?: React.RefObject<HTMLElement | null>;
   disable?: boolean;
@@ -229,7 +225,6 @@ export function FocusLock({
   return <>{children}</>;
 }
 
-/* ===== Clickable & ClickableContainer (939249.js, 890856.js) ===== */
 export interface ClickableProps extends React.HTMLAttributes<HTMLElement> {
   tag?: React.ElementType;
   role?: string;
@@ -293,7 +288,6 @@ export function ClickableContainer({
   );
 }
 
-/* ===== Dialog Root (113325.js) ===== */
 export interface DialogProps extends React.HTMLAttributes<HTMLDivElement> {
   modal?: boolean;
   role?: "dialog" | "alertdialog";
@@ -339,7 +333,6 @@ export function Dialog({
   );
 }
 
-/* ===== FloatingLayer (508382.js + 561392.js + 641668.js) ===== */
 export interface FloatingLayerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -556,7 +549,6 @@ export function FloatingLayer({
   );
 }
 
-/* ===== Popout (453903.js) ===== */
 export interface PopoutProps {
   shouldShow?: boolean;
   onRequestOpen?: () => void;
@@ -611,7 +603,6 @@ export function Popout({
   );
 }
 
-/* ===== Stack (331322.js) ===== */
 export type StackPadding =
   | SpaceToken
   | { top?: SpaceToken; right?: SpaceToken; bottom?: SpaceToken; left?: SpaceToken };
@@ -619,7 +610,7 @@ export type StackPadding =
 export interface StackProps extends React.HTMLAttributes<HTMLElement> {
   as?: React.ElementType;
   gap?: SpaceToken;
-  direction?: "vertical" | "horizontal" | "horizontal-reversed" | "vertical-reversed";
+  direction?: "vertical" | "horizontal" | "vertical-reverse" | "horizontal-reverse" | "horizontal-reversed" | "vertical-reversed";
   align?: "start" | "center" | "end" | "stretch" | "baseline";
   justify?: "start" | "center" | "end" | "space-between" | "space-around";
   wrap?: boolean;
@@ -672,7 +663,6 @@ export function Stack({
   );
 }
 
-/* ===== Badge (805251.js) ===== */
 export type BadgeType = "new" | "beta" | "early_access" | "free_trial" | { text: string };
 export type BadgeVariant =
   | "secondary"
@@ -733,7 +723,6 @@ export function Badge({ type, variant = "secondary", icon: Icon, className }: Ba
   );
 }
 
-/* ===== Chip (237528.js) ===== */
 export type ChipVariant =
   | "blurpleLight"
   | "blurpleDark"
@@ -775,7 +764,6 @@ export function Chip({
   );
 }
 
-/* ===== IndicatorDot (329921.js) ===== */
 export interface IndicatorDotProps {
   variant?: "primary" | "notification" | "neutral" | "active";
   size?: "xs" | "sm" | "md" | "lg";
@@ -807,7 +795,6 @@ export function IndicatorDot({
   );
 }
 
-/* ===== Gradient (315629.js) ===== */
 export type GradientPreset = "purple" | "blue" | "green" | "pink" | "nitro-pink" | "nitro-green";
 export type GradientColor = GradientPreset | { start: { css: string }; end: { css: string } };
 
@@ -845,7 +832,6 @@ export function Gradient({
   );
 }
 
-/* ===== Graphic (566345.js) ===== */
 export type GraphicAspectRatio = "21/9" | "16/9" | "6/4" | "2/1" | "1/1";
 export type GraphicProps = { aspectRatio?: GraphicAspectRatio; className?: string } & (
   | { type: "image"; src: string }
@@ -889,7 +875,6 @@ export function Graphic(props: GraphicProps) {
   );
 }
 
-/* ===== Field & FieldContext & FieldSet & InputField (452027.js, 270003.js, 862301.js) ===== */
 export interface FieldContextValue {
   labelId?: string;
   controlId: string;

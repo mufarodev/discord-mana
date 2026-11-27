@@ -1,0 +1,1414 @@
+.mana-app-shell {
+  --mana-guild-avatar-size: 40px;
+  --mana-guild-folder-size: 44px;
+  --mana-guild-list-padding: 16px;
+  --mana-guild-list-width: calc(var(--mana-guild-avatar-size) + var(--mana-guild-list-padding) * 2);
+  --mana-sidebar-width: 220px;
+  --mana-header-height: 44px;
+  --mana-titlebar-height: 32px;
+  --mana-aside-width: 320px;
+  --mana-panels-spacing: var(--space-8);
+  --mana-inset-gap: var(--space-8);
+
+  background-color: var(--background-base-lowest);
+  color: var(--text-default);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-primary);
+}
+
+.mana-app-shell[data-framed="true"] {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-high);
+}
+
+.mana-app-shell[data-dragging="true"] {
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.mana-shell-titlebar {
+  align-items: center;
+  background-color: var(--background-base-lowest);
+  box-sizing: border-box;
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: 1fr auto 1fr;
+  height: var(--mana-titlebar-height);
+  padding-inline: var(--space-12);
+  user-select: none;
+}
+
+.mana-shell-titlebar-leading {
+  align-items: center;
+  display: flex;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.mana-shell-titlebar-center {
+  align-items: center;
+  color: var(--text-default);
+  display: flex;
+  gap: var(--space-6);
+  justify-content: center;
+  min-width: 0;
+}
+
+.mana-shell-titlebar-trailing {
+  align-items: center;
+  display: flex;
+  gap: var(--space-4);
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.mana-app-topbar {
+  align-items: center;
+  background-color: var(--background-base-lowest);
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-16);
+  height: 46px;
+  justify-content: space-between;
+  padding-inline: var(--space-12);
+  user-select: none;
+}
+
+.mana-app-topbar-leading {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.mana-app-topbar-center {
+  align-items: center;
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-8);
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.mana-app-topbar[data-center-align="center"] .mana-app-topbar-center {
+  justify-content: center;
+}
+
+.mana-app-topbar-trailing {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.mana-shell-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.mana-shell-nav {
+  background-color: var(--background-base-lowest);
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  min-height: 0;
+  position: relative;
+}
+
+.mana-shell-nav-rail {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-height: 0;
+  width: var(--mana-guild-list-width);
+}
+
+.mana-shell-nav-sidebar {
+  background-color: transparent;
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  width: var(--mana-sidebar-width);
+}
+
+.mana-shell-nav[data-sidebar-style="surface"] .mana-shell-nav-sidebar {
+  background-color: var(--background-base-lowest);
+  border-inline-start: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--border-subtle);
+  border-start-start-radius: var(--radius-md);
+}
+
+.mana-shell-nav[data-sidebar-style="surface"][data-has-rail="false"] .mana-shell-nav-sidebar {
+  border-inline-start: none;
+  border-start-start-radius: 0;
+}
+
+.mana-shell-dock-slot {
+  bottom: var(--mana-panels-spacing);
+  inset-inline: var(--mana-panels-spacing);
+  position: absolute;
+  z-index: 10;
+}
+
+.mana-shell-resize-handle {
+  background-color: transparent;
+  bottom: 0;
+  cursor: ew-resize;
+  position: absolute;
+  top: 0;
+  transition: background-color 150ms ease;
+  width: 5px;
+  z-index: 20;
+}
+
+.mana-shell-resize-handle--right {
+  inset-inline-end: -2px;
+}
+
+.mana-shell-resize-handle--left {
+  inset-inline-start: -2px;
+}
+
+.mana-shell-resize-handle:hover,
+.mana-shell-resize-handle[data-dragging="true"] {
+  background-color: var(--background-mod-strong);
+}
+
+.mana-shell-surface-wrap {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  padding: 0 var(--mana-inset-gap) var(--mana-inset-gap) 0;
+}
+
+.mana-app-shell[data-has-statusbar="true"] .mana-shell-surface-wrap {
+  padding-bottom: 0;
+}
+
+.mana-app-shell[data-surface-style="docked"] .mana-shell-surface-wrap {
+  padding: 0;
+}
+
+.mana-shell-surface {
+  background-color: var(--background-base-lower);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.mana-app-shell[data-surface-style="docked"] .mana-shell-surface {
+  border-bottom: none;
+  border-inline-end: none;
+  border-radius: var(--radius-md) 0 0 0;
+}
+
+.mana-shell-nav[data-sidebar-style="surface"] ~ .mana-shell-surface-wrap .mana-shell-surface {
+  border-start-start-radius: 0;
+}
+
+.mana-shell-primary {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.mana-shell-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  position: relative;
+}
+
+.mana-shell-aside {
+  background-color: var(--background-base-lowest);
+  border-inline-start: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  width: var(--mana-aside-width);
+}
+
+.mana-app-statusbar {
+  align-items: center;
+  background-color: var(--background-base-lowest);
+  box-sizing: border-box;
+  color: var(--text-muted);
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-16);
+  height: 28px;
+  justify-content: space-between;
+  padding-inline: var(--space-12);
+  user-select: none;
+}
+
+.mana-app-statusbar-leading,
+.mana-app-statusbar-trailing {
+  align-items: center;
+  display: flex;
+  gap: var(--space-12);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.mana-app-status-hint {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-4);
+  white-space: nowrap;
+}
+
+.mana-app-status-kbd {
+  background-color: var(--background-mod-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  color: var(--text-default);
+  font-family: var(--font-code, var(--font-primary));
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  padding: 1px 5px;
+}
+
+.mana-app-sidebar {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  user-select: none;
+  width: 100%;
+}
+
+.mana-app-sidebar-header {
+  flex: 0 0 auto;
+  padding: var(--space-8) var(--space-8) var(--space-4);
+}
+
+.mana-app-sidebar-search {
+  flex: 0 0 auto;
+  padding: var(--space-4) var(--space-8) var(--space-8);
+}
+
+.mana-app-sidebar-scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--space-4) var(--space-8) var(--space-12);
+}
+
+.mana-app-sidebar-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.mana-app-sidebar-group + .mana-app-sidebar-group {
+  margin-top: var(--space-16);
+}
+
+.mana-app-sidebar-group-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+  padding-inline: var(--space-8);
+}
+
+.mana-app-sidebar-group-label {
+  letter-spacing: 0.01em;
+}
+
+.mana-app-sidebar-group-toggle {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  gap: var(--space-4);
+  padding: 2px 0;
+}
+
+.mana-app-sidebar-group-toggle:hover {
+  color: var(--text-default);
+}
+
+.mana-app-sidebar-group-toggle:focus-visible {
+  outline: 2px solid var(--border-focus);
+  border-radius: var(--radius-xs);
+}
+
+.mana-app-sidebar-group-caret {
+  align-items: center;
+  display: inline-flex;
+  transition: transform 150ms ease;
+}
+
+.mana-app-sidebar-group[data-collapsed="true"] .mana-app-sidebar-group-caret {
+  transform: rotate(-90deg);
+}
+
+.mana-app-sidebar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mana-app-sidebar-item {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  color: var(--text-subtle);
+  cursor: pointer;
+  display: flex;
+  gap: var(--space-8);
+  height: 30px;
+  padding: 0 var(--space-8);
+  text-align: start;
+  width: 100%;
+  transition: background-color 100ms ease, color 100ms ease;
+}
+
+.mana-app-sidebar-item:hover:not(:disabled) {
+  background-color: var(--background-mod-subtle);
+  color: var(--text-default);
+}
+
+.mana-app-sidebar-item[data-active="true"] {
+  background-color: var(--background-mod-normal);
+  color: var(--text-strong);
+}
+
+.mana-app-sidebar-item[data-variant="destructive"] {
+  color: var(--text-feedback-critical);
+}
+
+.mana-app-sidebar-item[data-variant="destructive"]:hover:not(:disabled) {
+  background-color: var(--background-feedback-mod-critical);
+  color: var(--text-feedback-critical);
+}
+
+.mana-app-sidebar-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.mana-app-sidebar-item:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.mana-app-sidebar-item-icon {
+  align-items: center;
+  color: var(--icon-muted);
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  width: 16px;
+}
+
+.mana-app-sidebar-item:hover:not(:disabled) .mana-app-sidebar-item-icon,
+.mana-app-sidebar-item[data-active="true"] .mana-app-sidebar-item-icon {
+  color: var(--icon-strong);
+}
+
+.mana-app-sidebar-item-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mana-app-sidebar-item-badge {
+  align-items: center;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.mana-app-sidebar-footer {
+  border-top: 1px solid var(--border-subtle);
+  flex: 0 0 auto;
+  padding: var(--space-8);
+}
+
+.mana-guild-rail {
+  background-color: var(--background-base-lowest);
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  user-select: none;
+  width: var(--mana-guild-list-width, 72px);
+}
+
+.mana-guild-rail[data-has-dock="true"] {
+  -webkit-mask:
+    linear-gradient(180deg, #000, transparent) bottom / 100% 18px no-repeat,
+    linear-gradient(#000, #000) top / 100% calc(100% - 17px) no-repeat;
+  mask:
+    linear-gradient(180deg, #000, transparent) bottom / 100% 18px no-repeat,
+    linear-gradient(#000, #000) top / 100% calc(100% - 17px) no-repeat;
+}
+
+.mana-guild-rail-scroller {
+  align-items: center;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-8);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-16);
+  scrollbar-width: none;
+}
+
+.mana-guild-rail-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.mana-guild-rail-separator {
+  background-color: var(--border-subtle);
+  border-radius: 1px;
+  flex-shrink: 0;
+  height: 1px;
+  width: 32px;
+}
+
+.mana-guild-item {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+}
+
+.mana-guild-pill {
+  align-items: center;
+  display: flex;
+  height: var(--mana-guild-avatar-size, 40px);
+  inset-inline-start: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 8px;
+}
+
+.mana-guild-pill-bar {
+  background-color: var(--header-primary, var(--text-strong));
+  border-radius: 0 4px 4px 0;
+  display: block;
+  height: 8px;
+  margin-inline-start: -4px;
+  opacity: 0;
+  transform: scale(0);
+  transform-origin: left center;
+  transition:
+    height 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 150ms ease,
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  width: 8px;
+}
+
+.mana-guild-item[data-unread="true"] .mana-guild-pill-bar {
+  height: 8px;
+  opacity: 1;
+  transform: scale(1);
+}
+
+.mana-guild-item:hover .mana-guild-pill-bar {
+  height: 20px;
+  opacity: 1;
+  transform: scale(1);
+}
+
+.mana-guild-item[data-active="true"] .mana-guild-pill-bar {
+  height: 40px;
+  opacity: 1;
+  transform: scale(1);
+}
+
+.mana-guild-btn {
+  align-items: center;
+  background-color: var(--background-surface-high);
+  border: 0;
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+  color: var(--text-default);
+  cursor: pointer;
+  display: flex;
+  font-family: var(--font-primary);
+  font-size: 14px;
+  font-weight: 600;
+  height: var(--mana-guild-avatar-size, 40px);
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    border-radius 150ms ease-out,
+    transform 80ms ease-out;
+  width: var(--mana-guild-avatar-size, 40px);
+}
+
+.mana-guild-btn:hover,
+.mana-guild-btn[data-active="true"] {
+  background-color: var(--background-brand);
+  color: var(--white);
+}
+
+.mana-guild-btn:active {
+  transform: translateY(1px);
+}
+
+.mana-guild-btn[data-action="true"] {
+  background-color: var(--background-mod-subtle);
+  color: var(--icon-strong);
+}
+
+.mana-guild-btn[data-action="true"]:hover,
+.mana-guild-btn[data-action="true"][data-active="true"] {
+  background-color: var(--background-brand);
+  color: var(--white);
+}
+
+.mana-guild-btn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.mana-guild-btn img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.mana-guild-badge {
+  bottom: -2px;
+  inset-inline-end: 12px;
+  pointer-events: none;
+  position: absolute;
+  border-radius: var(--radius-round);
+  box-shadow: 0 0 0 3px var(--background-base-lowest);
+}
+
+.mana-guild-folder {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: relative;
+  width: 100%;
+}
+
+.mana-guild-folder-bg {
+  background-color: var(--background-mod-subtle);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-lg);
+  bottom: 0;
+  box-sizing: border-box;
+  inset-inline-start: calc(50% - var(--mana-guild-folder-size, 44px) / 2);
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  transition: opacity 180ms ease-out, background-color 180ms ease-out;
+  width: var(--mana-guild-folder-size, 44px);
+}
+
+.mana-guild-folder[data-expanded="true"] .mana-guild-folder-bg {
+  background-color: color-mix(in srgb, var(--mana-folder-color, var(--background-brand)), transparent 84%);
+  opacity: 1;
+}
+
+.mana-guild-folder-btn {
+  align-items: center;
+  background-color: var(--background-mod-subtle);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+  color: var(--mana-folder-color, var(--text-default));
+  cursor: pointer;
+  display: flex;
+  height: var(--mana-guild-folder-size, 44px);
+  justify-content: center;
+  padding: 4px;
+  position: relative;
+  transition: background-color 150ms ease;
+  width: var(--mana-guild-folder-size, 44px);
+  z-index: 1;
+}
+
+.mana-guild-folder[data-expanded="true"] .mana-guild-folder-btn {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.mana-guild-folder-btn:hover {
+  background-color: var(--background-mod-normal);
+}
+
+.mana-guild-folder-btn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.mana-guild-folder-preview {
+  display: grid;
+  gap: 2px;
+  grid-template-columns: repeat(2, 1fr);
+  height: 100%;
+  width: 100%;
+}
+
+.mana-guild-folder-mini {
+  align-items: center;
+  background-color: var(--background-surface-high);
+  border-radius: 4px;
+  color: var(--text-strong);
+  display: flex;
+  font-size: 8px;
+  font-weight: 700;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.mana-guild-folder-mini img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.mana-guild-folder-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-bottom: var(--space-6);
+  padding-top: var(--space-4);
+  position: relative;
+  width: 100%;
+  z-index: 1;
+}
+
+.mana-channel-sidebar {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+  user-select: none;
+  width: 100%;
+}
+
+.mana-channel-sidebar-header {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+  color: var(--text-strong);
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-8);
+  height: var(--mana-header-height, 44px);
+  justify-content: space-between;
+  padding: 0 var(--space-12) 0 var(--space-16);
+  text-align: start;
+  width: 100%;
+  transition: background-color 120ms ease;
+}
+
+.mana-channel-sidebar-header[data-clickable="true"] {
+  cursor: pointer;
+}
+
+.mana-channel-sidebar-header[data-clickable="true"]:hover {
+  background-color: var(--background-mod-subtle);
+}
+
+.mana-channel-sidebar-header:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.mana-channel-sidebar-title-wrap {
+  align-items: center;
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.mana-channel-sidebar-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mana-channel-sidebar-scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-top: var(--space-8);
+  padding-inline: var(--space-8);
+  scrollbar-width: none;
+}
+
+.mana-channel-sidebar-scroller::-webkit-scrollbar,
+.mana-app-sidebar-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.mana-channel-sidebar-top {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: var(--space-8);
+}
+
+.mana-channel-sidebar-divider {
+  background-color: var(--border-subtle);
+  height: 1px;
+  margin: var(--space-4) var(--space-8) var(--space-8);
+}
+
+.mana-sidebar-category {
+  padding-top: var(--space-16);
+}
+
+.mana-sidebar-category:first-child {
+  padding-top: var(--space-4);
+}
+
+.mana-sidebar-category-header {
+  align-items: center;
+  box-sizing: border-box;
+  color: var(--channels-default);
+  display: flex;
+  height: 24px;
+  justify-content: space-between;
+  padding-inline: var(--space-4);
+}
+
+.mana-sidebar-category-toggle {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-4);
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  text-align: start;
+}
+
+.mana-sidebar-category-toggle:hover {
+  color: var(--interactive-text-hover);
+}
+
+.mana-sidebar-category-toggle:focus-visible {
+  outline: 2px solid var(--border-focus);
+  border-radius: var(--radius-xs);
+}
+
+.mana-sidebar-category-caret {
+  align-items: center;
+  display: inline-flex;
+  flex-shrink: 0;
+  transition: transform 160ms ease;
+}
+
+.mana-sidebar-category[data-collapsed="true"] .mana-sidebar-category-caret {
+  transform: rotate(-90deg);
+}
+
+.mana-sidebar-category-name {
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mana-sidebar-category-add {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-xs);
+  color: var(--channels-default);
+  cursor: pointer;
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 20px;
+  justify-content: center;
+  padding: 0;
+  width: 20px;
+}
+
+.mana-sidebar-category-add:hover {
+  color: var(--interactive-text-hover);
+}
+
+.mana-sidebar-category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+}
+
+.mana-sidebar-channel-wrap {
+  position: relative;
+}
+
+.mana-sidebar-channel-unread-pip {
+  background-color: var(--header-primary, var(--text-strong));
+  border-radius: 0 4px 4px 0;
+  height: 8px;
+  inset-inline-start: -8px;
+  position: absolute;
+  top: 12px;
+  width: 4px;
+}
+
+.mana-sidebar-channel {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  color: var(--channels-default);
+  cursor: pointer;
+  display: flex;
+  gap: var(--space-8);
+  height: 32px;
+  padding: 0 var(--space-8);
+  position: relative;
+  text-align: start;
+  width: 100%;
+  transition: background-color 100ms ease, color 100ms ease;
+}
+
+.mana-sidebar-channel:hover {
+  background-color: var(--background-mod-subtle);
+  color: var(--interactive-text-hover);
+}
+
+.mana-sidebar-channel[data-unread="true"] {
+  color: var(--text-strong);
+}
+
+.mana-sidebar-channel[data-active="true"] {
+  background-color: var(--background-mod-normal);
+  color: var(--text-strong);
+}
+
+.mana-sidebar-channel[data-muted="true"] {
+  opacity: 0.45;
+}
+
+.mana-sidebar-channel[data-muted="true"]:hover {
+  opacity: 0.85;
+}
+
+.mana-sidebar-channel:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.mana-sidebar-channel-icon {
+  align-items: center;
+  color: var(--channel-icon);
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  width: 20px;
+}
+
+.mana-sidebar-channel[data-active="true"] .mana-sidebar-channel-icon,
+.mana-sidebar-channel:hover .mana-sidebar-channel-icon {
+  color: var(--icon-strong);
+}
+
+.mana-sidebar-channel-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mana-sidebar-channel-trailing {
+  align-items: center;
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: var(--space-4);
+}
+
+.mana-sidebar-channel-actions {
+  align-items: center;
+  display: none;
+  gap: 2px;
+}
+
+.mana-sidebar-channel-wrap:hover .mana-sidebar-channel-actions,
+.mana-sidebar-channel-wrap:focus-within .mana-sidebar-channel-actions,
+.mana-sidebar-channel[data-active="true"] .mana-sidebar-channel-actions {
+  display: inline-flex;
+}
+
+.mana-sidebar-channel-action-btn {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-xs);
+  color: var(--icon-muted);
+  cursor: pointer;
+  display: inline-flex;
+  height: 20px;
+  justify-content: center;
+  padding: 0;
+  width: 20px;
+}
+
+.mana-sidebar-channel-action-btn:hover {
+  color: var(--icon-strong);
+}
+
+.mana-sidebar-voice-users {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+  margin: 2px 0 var(--space-4) 24px;
+  padding: 0;
+}
+
+.mana-sidebar-voice-user {
+  align-items: center;
+  border-radius: var(--radius-xs);
+  color: var(--channels-default);
+  display: flex;
+  gap: var(--space-8);
+  height: 28px;
+  padding: 0 var(--space-8);
+}
+
+.mana-sidebar-voice-user:hover {
+  background-color: var(--background-mod-subtle);
+  color: var(--text-default);
+}
+
+.mana-sidebar-voice-avatar {
+  align-items: center;
+  background-color: var(--background-brand);
+  border-radius: var(--radius-round);
+  color: var(--white);
+  display: flex;
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 700;
+  height: 22px;
+  justify-content: center;
+  overflow: hidden;
+  width: 22px;
+}
+
+.mana-sidebar-voice-avatar[data-speaking="true"] {
+  box-shadow: 0 0 0 2px var(--status-positive);
+}
+
+.mana-sidebar-voice-avatar img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.mana-user-dock {
+  background-color: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-low);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: 100%;
+}
+
+.mana-user-dock-voice {
+  align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  gap: var(--space-8);
+  justify-content: space-between;
+  padding: var(--space-8) 10px;
+}
+
+.mana-user-dock-voice-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mana-user-dock-voice-status {
+  align-items: center;
+  color: var(--text-feedback-positive);
+  display: flex;
+  gap: var(--space-4);
+}
+
+.mana-user-dock-voice-dot {
+  background-color: var(--status-positive);
+  border-radius: var(--radius-round);
+  display: inline-block;
+  flex-shrink: 0;
+  height: 8px;
+  width: 8px;
+}
+
+.mana-user-dock-main {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--space-4);
+  height: 54px;
+  justify-content: space-between;
+  padding: 0 var(--space-8);
+}
+
+.mana-user-dock-profile {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-xs);
+  box-sizing: border-box;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-8);
+  min-width: 0;
+  padding: 4px 6px;
+  text-align: start;
+  transition: background-color 150ms ease;
+}
+
+.mana-user-dock-profile:hover {
+  background-color: var(--background-mod-normal);
+}
+
+.mana-user-dock-profile:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.mana-user-dock-avatar-wrap {
+  flex-shrink: 0;
+  height: 32px;
+  position: relative;
+  width: 32px;
+}
+
+.mana-user-dock-avatar {
+  align-items: center;
+  background-color: var(--background-brand);
+  border-radius: var(--radius-round);
+  color: var(--white);
+  display: flex;
+  font-size: 13px;
+  font-weight: 600;
+  height: 32px;
+  justify-content: center;
+  overflow: hidden;
+  width: 32px;
+}
+
+.mana-user-dock-avatar img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.mana-user-dock-status-dot {
+  border-radius: var(--radius-round);
+  bottom: -1px;
+  box-shadow: 0 0 0 2.5px var(--background-surface-high);
+  height: 10px;
+  inset-inline-end: -1px;
+  position: absolute;
+  width: 10px;
+}
+
+.mana-user-dock-status-dot[data-status="online"] {
+  background-color: var(--status-positive);
+}
+.mana-user-dock-status-dot[data-status="idle"] {
+  background-color: var(--status-warning);
+}
+.mana-user-dock-status-dot[data-status="dnd"] {
+  background-color: var(--status-danger);
+}
+.mana-user-dock-status-dot[data-status="offline"] {
+  background-color: var(--icon-muted);
+}
+
+.mana-user-dock-identity {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mana-user-dock-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mana-user-dock-subtext-roll {
+  height: 16px;
+  overflow: hidden;
+  position: relative;
+}
+
+.mana-user-dock-subtext-track {
+  display: flex;
+  flex-direction: column;
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.mana-user-dock-profile[data-has-roll="true"]:hover .mana-user-dock-subtext-track {
+  transform: translateY(-16px);
+}
+
+.mana-user-dock-subtext-line {
+  height: 16px;
+  line-height: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mana-user-dock-controls {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.mana-user-dock-ctrl-btn {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-xs);
+  color: var(--interactive-icon-default, var(--icon-subtle));
+  cursor: pointer;
+  display: inline-flex;
+  height: 32px;
+  justify-content: center;
+  padding: 0;
+  width: 32px;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.mana-user-dock-ctrl-btn:hover {
+  background-color: var(--background-mod-normal);
+  color: var(--interactive-icon-hover, var(--icon-strong));
+}
+
+.mana-user-dock-ctrl-btn[data-danger="true"] {
+  background-color: var(--background-feedback-mod-critical);
+  color: var(--icon-feedback-critical);
+}
+
+.mana-user-dock-ctrl-btn[data-spin-hover="true"] svg {
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.mana-user-dock-ctrl-btn[data-spin-hover="true"]:hover svg {
+  transform: rotate(60deg);
+}
+
+.mana-user-dock-ctrl-btn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.mana-header-bar {
+  align-items: center;
+  background-color: transparent;
+  border-bottom: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-8);
+  height: var(--mana-header-height, 44px);
+  justify-content: space-between;
+  padding: 0 var(--space-12) 0 var(--space-16);
+  width: 100%;
+}
+
+.mana-header-bar-leading {
+  align-items: center;
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.mana-header-bar-icon {
+  align-items: center;
+  color: var(--channel-icon);
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+}
+
+.mana-header-bar-title {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.mana-header-bar-divider {
+  background-color: var(--border-subtle);
+  flex-shrink: 0;
+  height: 18px;
+  margin-inline: var(--space-4);
+  width: 1px;
+}
+
+.mana-header-bar-topic {
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  flex: 1 1 auto;
+  font: inherit;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mana-header-bar-topic[data-clickable="true"] {
+  cursor: pointer;
+}
+
+.mana-header-bar-topic[data-clickable="true"]:hover {
+  color: var(--text-default);
+}
+
+.mana-header-bar-trailing {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-4);
+}
+
+.mana-header-bar-action {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-xs);
+  color: var(--interactive-icon-default, var(--icon-subtle));
+  cursor: pointer;
+  display: inline-flex;
+  height: 30px;
+  justify-content: center;
+  padding: 0;
+  position: relative;
+  width: 30px;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.mana-header-bar-action:hover {
+  background-color: var(--background-mod-subtle);
+  color: var(--interactive-icon-hover, var(--icon-strong));
+}
+
+.mana-header-bar-action[data-active="true"] {
+  color: var(--icon-strong);
+}
+
+.mana-header-bar-action:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.mana-header-bar-action-dot {
+  background-color: var(--status-danger);
+  border-radius: var(--radius-round);
+  height: 7px;
+  inset-inline-end: 5px;
+  position: absolute;
+  top: 5px;
+  width: 7px;
+}
+
+.mana-header-bar-search {
+  margin-inline-start: var(--space-4);
+  width: 164px;
+  transition: width 180ms ease;
+}
+
+.mana-header-bar-search:focus-within {
+  width: 216px;
+}

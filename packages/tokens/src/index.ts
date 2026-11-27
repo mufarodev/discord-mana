@@ -71,7 +71,6 @@ export type SpaceToken =
   | 0 | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | 26 | 30 | 32 | 40 | 48 | 64 | 80 | 96 | 128 | 160 | 192
   | "xxs" | "xs" | "sm" | "md" | "lg" | "xl" | "xxl";
 
-/** Convert UPPER_SNAKE_CASE or kebab-case token key to `var(--kebab-case)` */
 export function resolveColorCss(colorKey: string): string {
   if (colorKey === "currentColor") return "currentColor";
   if (colorKey.startsWith("var(")) return colorKey;
@@ -94,13 +93,9 @@ export interface ThemeAttributeOptions {
   density?: ManaDensity;
   highContrast?: boolean;
   saturation?: number;
+  reducedMotion?: boolean;
 }
 
-/**
- * Applies explicit data-theme, data-density, data-high-contrast attributes AND
- * Discord's .theme-*, .density-*, .high-contrast-mode classes on target element.
- * Always sets explicit data-theme so high-contrast.css paired selectors match.
- */
 export function applyThemeAttributes(
   el: HTMLElement | null | undefined,
   options: ThemeAttributeOptions = {},
@@ -109,6 +104,7 @@ export function applyThemeAttributes(
   const theme: ManaTheme = options.theme ?? "dark";
   const density: ManaDensity = options.density ?? "default";
   const highContrast = Boolean(options.highContrast);
+  const reducedMotion = Boolean(options.reducedMotion);
 
   el.setAttribute("data-theme", theme);
   el.setAttribute("data-density", density);
@@ -119,12 +115,18 @@ export function applyThemeAttributes(
   }
 
   el.classList.remove("theme-dark", "theme-light", "theme-darker", "theme-midnight");
-  el.classList.add(`theme-${theme}`);
+  if (theme === "darker" || theme === "midnight") {
+    el.classList.add("theme-dark", `theme-${theme}`);
+  } else {
+    el.classList.add(`theme-${theme}`);
+  }
 
   el.classList.remove("density-default", "density-compact", "density-cozy");
   el.classList.add(`density-${density}`);
 
   el.classList.toggle("high-contrast-mode", highContrast);
+  el.classList.toggle("reduce-motion", reducedMotion);
+  el.classList.toggle("full-motion", !reducedMotion);
 
   if (typeof options.saturation === "number") {
     el.style.setProperty("--saturation-factor", String(options.saturation));
