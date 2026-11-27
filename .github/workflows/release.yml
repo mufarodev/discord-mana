@@ -32,9 +32,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
-          registry-url: https://registry.npmjs.org
 
       - name: Resolve release version
         id: ver
@@ -80,17 +79,10 @@ jobs:
           cp packages/discord-mana/dist/cdn/mana-elements.min.js.map release-assets/
           cp packages/discord-mana/dist/tokens.json release-assets/mana-tokens.json
 
-      - name: Publish to npm
+      - name: Publish to npm via Trusted Publishing (OIDC)
         if: ${{ github.event_name == 'push' || inputs.publish_npm }}
         working-directory: packages/discord-mana
-        run: |
-          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
-            echo "NPM_TOKEN secret is not configured; skipping npm publish."
-            exit 0
-          fi
-          npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --provenance --access public
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

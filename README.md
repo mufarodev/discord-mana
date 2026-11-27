@@ -56,9 +56,9 @@ pnpm fetch:markdown  # Download the markdown WASM parser asset
 
 ## Releasing
 
-Push a semver tag to publish `discord-mana-ui` to npm (requires `NPM_TOKEN` repository secret) and attach the prebuilt CDN bundles (`mana.min.css`, `mana-blocks.min.css`, `mana-elements.min.js`, `mana-tokens.json`, and `.tgz`) to a GitHub Release:
+Push a semver tag to publish `discord-mana-ui` to npm via GitHub Actions Trusted Publishing (OIDC, no stored `NPM_TOKEN`) and attach the prebuilt CDN bundles (`mana.min.css`, `mana-blocks.min.css`, `mana-elements.min.js`, `mana-tokens.json`, and `.tgz`) to a GitHub Release:
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.1.1
+git push origin v0.1.1
 ```
