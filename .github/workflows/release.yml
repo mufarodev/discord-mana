@@ -64,8 +64,8 @@ jobs:
         env:
           RELEASE_VERSION: ${{ steps.ver.outputs.version }}
 
-      - run: pnpm typecheck
       - run: pnpm build
+      - run: pnpm typecheck
       - run: pnpm test
 
       - name: Pack npm tarball
