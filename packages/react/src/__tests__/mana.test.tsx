@@ -284,6 +284,11 @@ describe("Mana Design System — 1:1 Component & Token Verification", () => {
       "--custom-gradient-color-start",
       "--custom-gradient-color-end",
       "--custom-gradient-offset-bottom",
+      "--mana-sheet-offset",
+      "--mana-sheet-scrim",
+      "--mana-sheet-release-ease",
+      "--mana-pile-overflow-pad",
+      "--mana-pile-overflow-font",
     ]);
 
     const unresolved = [...refs].filter((r) => !defined.has(r) && !runtimeHooks.has(r));

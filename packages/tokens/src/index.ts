@@ -94,7 +94,11 @@ export interface ThemeAttributeOptions {
   highContrast?: boolean;
   saturation?: number;
   reducedMotion?: boolean;
+  /** "auto" (default) detects touch devices in CSS; "mobile"/"desktop" force the metric set. */
+  platform?: ManaPlatform;
 }
+
+export type ManaPlatform = "auto" | "mobile" | "desktop";
 
 export function applyThemeAttributes(
   el: HTMLElement | null | undefined,
@@ -107,6 +111,11 @@ export function applyThemeAttributes(
   const reducedMotion = Boolean(options.reducedMotion);
 
   el.setAttribute("data-theme", theme);
+  if (options.platform === "mobile" || options.platform === "desktop") {
+    el.setAttribute("data-mana-platform", options.platform);
+  } else {
+    el.removeAttribute("data-mana-platform");
+  }
   el.setAttribute("data-density", density);
   if (highContrast) {
     el.setAttribute("data-high-contrast", "true");

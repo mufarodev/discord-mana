@@ -1,6 +1,6 @@
 # discord-mana-ui
 
-Discord's Mana design system packaged as a single umbrella library: design tokens, modular standard CSS, 77 framework-agnostic Web Components, React components & 640+ tree-shakeable icons, composite UI blocks, and IDE autocomplete manifests.
+Discord's Mana design system packaged as a single umbrella library: design tokens, modular standard CSS, 96 framework-agnostic Web Components, native Svelte 5 & React components (including Discord Mobile web components & NavigationStack), 660+ tree-shakeable icons, composite UI blocks, and IDE autocomplete manifests.
 
 - **Live Playground**: https://mufarodev.github.io/discord-mana/
 - **Repository**: https://github.com/mufarodev/discord-mana
@@ -101,7 +101,7 @@ registerManaElements();
 </mana-provider>
 ```
 
-The CDN script automatically registers all 77 `<mana-*>` custom elements and exposes `window.Mana` (including `Mana.showToast`, `Mana.applyThemeAttributes`, and `Mana.MANA_ELEMENTS`).
+The CDN script automatically registers all 96 `<mana-*>` custom elements and exposes `window.Mana` (including `Mana.showToast`, `Mana.applyThemeAttributes`, and `Mana.MANA_ELEMENTS`).
 
 ### IDE Autocomplete & JSX Types for `<mana-*>`
 
@@ -129,12 +129,13 @@ The CDN script automatically registers all 77 `<mana-*>` custom elements and exp
 | `discord-mana-ui/tokens` | Token constants and `applyThemeAttributes` (RSC-safe) |
 | `discord-mana-ui/tokens.json` | Machine-readable JSON token bundle |
 | `discord-mana-ui/core` | Positioning, focus lock, calendar math, toast store (RSC-safe) |
-| `discord-mana-ui/elements` | 77 Web Components (`registerManaElements`, SSR-safe) |
-| `discord-mana-ui/elements/jsx` | TypeScript JSX intrinsic element declarations for all 77 `<mana-*>` tags |
-| `discord-mana-ui/elements/svelte` | Svelte `svelte/elements` type augmentation for all 77 `<mana-*>` tags |
-| `discord-mana-ui/svelte` | Native Svelte 5 components (`$props`, `$bindable`, actions, reactive toasts, SSR-ready) |
+| `discord-mana-ui/elements` | 96 Web Components (`registerManaElements`, SSR-safe) including Discord Mobile web elements |
+| `discord-mana-ui/elements/jsx` | TypeScript JSX intrinsic element declarations for all 96 `<mana-*>` tags |
+| `discord-mana-ui/elements/svelte` | Svelte `svelte/elements` type augmentation for all 96 `<mana-*>` tags |
+| `discord-mana-ui/svelte` | Native Svelte 5 components (`$props`, `$bindable`, actions, reactive toasts, mobile web components, SSR-ready) |
 | `discord-mana-ui/svelte/icons` | 667 tree-shakeable native Svelte 5 SVG icons |
 | `discord-mana-ui/svelte/blocks` | Native Svelte 5 composite blocks (`AppShell`, `GuildRail`, `ChannelSidebar`, `MessageItem`, `Embed`, `SettingsModal`, etc.) |
+| `discord-mana-ui/svelte/mobile` | Native Svelte 5 Discord Mobile web components (`BottomSheet`, `ActionSheet`, `MobileDrawer`, `NavigationStack`, `FloatingTabBar`, `TableRowGroup`, `SegmentedControl`, `NavigatorHeader`, `MobileChatInput`, etc.) |
 | `discord-mana-ui/icons` | 640+ tree-shakeable SVG React icons (RSC-safe) |
 | `discord-mana-ui/react` | React components (`"use client"`, tree-shakeable icons) |
 | `discord-mana-ui/blocks` | `AppShell`, `SettingsModal`, `MessageItem`, `Embed`, `ComponentsV2`, `Markdown`, etc. |

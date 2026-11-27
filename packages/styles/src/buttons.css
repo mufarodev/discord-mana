@@ -15,7 +15,7 @@
   align-items: center;
   background: initial;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--mana-button-radius, var(--radius-sm));
   box-sizing: border-box;
   color: inherit;
   cursor: pointer;
@@ -23,7 +23,7 @@
   flex-grow: 0;
   flex-shrink: 0;
   font-family: var(--font-primary);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--mana-button-font-weight, var(--font-weight-medium));
   justify-content: center;
   margin: 0;
   max-width: 100%;
@@ -112,7 +112,7 @@
 [data-mana-component="toggle-button"][data-size="sm"] .mana-button-children-wrapper {
   min-height: 30px;
   min-width: 30px;
-  padding: calc(var(--space-4) - 1px) calc(var(--space-12) - 1px);
+  padding: calc(var(--space-4) - 1px) var(--mana-button-sm-pad-x, calc(var(--space-12) - 1px));
 }
 [data-mana-component="button"][data-size="sm"][data-has-text="true"] {
   min-width: var(--__button-min-width, 60px);
@@ -122,7 +122,7 @@
 [data-mana-component="toggle-button"][data-size="md"] .mana-button-children-wrapper {
   min-height: 38px;
   min-width: 38px;
-  padding: calc(var(--space-8) - 1px) calc(var(--space-16) - 1px);
+  padding: calc(var(--space-8) - 1px) var(--mana-button-md-pad-x, calc(var(--space-16) - 1px));
 }
 [data-mana-component="button"][data-size="md"][data-has-text="true"] {
   min-width: var(--__button-min-width, 100px);

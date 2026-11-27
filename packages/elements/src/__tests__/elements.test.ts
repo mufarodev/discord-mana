@@ -28,9 +28,9 @@ afterEach(() => {
 });
 
 describe("@mana/elements — Full Web Components & Standard CSS Parity", () => {
-  it("registers all 77 custom elements covering primitives, controls, overlays, extras, and blocks", () => {
+  it("registers all 96 custom elements covering primitives, controls, overlays, extras, blocks, and mobile", () => {
     const names = Object.keys(MANA_ELEMENTS);
-    expect(names.length).toBe(77);
+    expect(names.length).toBe(96);
     for (const tag of names) {
       expect(customElements.get(tag), `Expected ${tag} to be defined`).toBeDefined();
     }

@@ -35,7 +35,7 @@ describe("discord-mana-ui distribution", () => {
       import(path.join(DIST, "blocks.js")),
     ]);
 
-    expect(Object.keys(elements.MANA_ELEMENTS)).toHaveLength(77);
+    expect(Object.keys(elements.MANA_ELEMENTS)).toHaveLength(96);
     expect(typeof root.registerManaElements).toBe("function");
     expect(typeof tokens.applyThemeAttributes).toBe("function");
     expect(typeof core.showToast).toBe("function");
@@ -105,7 +105,7 @@ describe("discord-mana-ui distribution", () => {
     expect(fs.existsSync(path.join(DIST, "cdn/themes/dark.min.css"))).toBe(true);
   });
 
-  it("emits IDE autocomplete manifests and JSX/DOM declarations for all 77 elements", () => {
+  it("emits IDE autocomplete manifests and JSX/DOM declarations for all 96 elements", () => {
     const cem = JSON.parse(fs.readFileSync(path.join(DIST, "custom-elements.json"), "utf8"));
     const vscode = JSON.parse(fs.readFileSync(path.join(DIST, "vscode.html-custom-data.json"), "utf8"));
     const jsxDts = fs.readFileSync(path.join(DIST, "elements-jsx.d.ts"), "utf8");
@@ -113,13 +113,15 @@ describe("discord-mana-ui distribution", () => {
 
     expect(cem.schemaVersion).toBe("2.1.0");
     const totalDecls = cem.modules.reduce((sum: number, m: { declarations: unknown[] }) => sum + m.declarations.length, 0);
-    expect(totalDecls).toBe(77);
+    expect(totalDecls).toBe(96);
     expect(vscode.version).toBe(1.1);
-    expect(vscode.tags).toHaveLength(77);
+    expect(vscode.tags).toHaveLength(96);
     expect(jsxDts).toContain("interface ManaIntrinsicElements");
     expect(jsxDts).toContain('"mana-button"');
+    expect(jsxDts).toContain('"mana-bottom-sheet"');
     expect(tagMapDts).toContain("interface HTMLElementTagNameMap");
     expect(tagMapDts).toContain('"mana-settings-modal": ManaSettingsModalElement');
+    expect(tagMapDts).toContain('"mana-bottom-sheet": ManaBottomSheetElement');
 
     const svelteDts = fs.readFileSync(path.join(DIST, "elements-svelte.d.ts"), "utf8");
     expect(svelteDts).toContain('declare module "svelte/elements"');
@@ -132,6 +134,7 @@ describe("discord-mana-ui distribution", () => {
     expect(fs.existsSync(path.join(svelteDir, "index.d.ts"))).toBe(true);
     expect(fs.existsSync(path.join(svelteDir, "icons/index.js"))).toBe(true);
     expect(fs.existsSync(path.join(svelteDir, "blocks/index.js"))).toBe(true);
+    expect(fs.existsSync(path.join(svelteDir, "mobile/index.js"))).toBe(true);
 
     const walk = (dir: string): string[] =>
       fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {

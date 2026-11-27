@@ -1,0 +1,55 @@
+/*
+ * Platform-adaptive metrics. Desktop values are the default; Discord mobile's `mobile-visual-refresh`
+ * values (read from the Android bundle) apply automatically on touch devices, and can be forced:
+ *   - mobile:  <html data-mana-platform="mobile">  or any ancestor with class "mana-mobile"
+ *   - desktop: <html data-mana-platform="desktop"> (or any ancestor) to opt out of auto-detection
+ * Auto-detection is `(pointer: coarse) and (hover: none)`. ManaProvider exposes this as `platform`.
+ */
+:root,
+[data-mana-platform="desktop"] {
+  --mana-button-radius: var(--radius-sm);
+  --mana-button-font-weight: var(--font-weight-medium);
+  --mana-button-sm-pad-x: calc(var(--space-12) - 1px);
+  --mana-button-md-pad-x: calc(var(--space-16) - 1px);
+  --mana-input-radius: var(--radius-sm);
+  --mana-input-radius-lg: var(--radius-sm);
+  --mana-input-pad-x: 10px;
+  --mana-switch-width: 48px;
+  --mana-switch-height: 24px;
+  --mana-switch-knob: 24px;
+  --mana-checkbox-radius: var(--radius-xs);
+  --mana-checkbox-border-width: 1px;
+}
+
+@media (pointer: coarse) and (hover: none) {
+  :root:not([data-mana-platform="desktop"]) {
+    --mana-button-radius: var(--mobile-button-radius, 8px);
+    --mana-button-font-weight: 600;
+    --mana-button-sm-pad-x: calc(12px - 1px);
+    --mana-button-md-pad-x: calc(20px - 1px);
+    --mana-input-radius: 8px;
+    --mana-input-radius-lg: 12px;
+    --mana-input-pad-x: 12px;
+    --mana-switch-width: 56px;
+    --mana-switch-height: 28px;
+    --mana-switch-knob: 28px;
+    --mana-checkbox-radius: 4px;
+    --mana-checkbox-border-width: 1.2px;
+  }
+}
+
+.mana-mobile,
+[data-mana-platform="mobile"] {
+  --mana-button-radius: var(--mobile-button-radius, 8px);
+  --mana-button-font-weight: 600;
+  --mana-button-sm-pad-x: calc(12px - 1px);
+  --mana-button-md-pad-x: calc(20px - 1px);
+  --mana-input-radius: 8px;
+  --mana-input-radius-lg: 12px;
+  --mana-input-pad-x: 12px;
+  --mana-switch-width: 56px;
+  --mana-switch-height: 28px;
+  --mana-switch-knob: 28px;
+  --mana-checkbox-radius: 4px;
+  --mana-checkbox-border-width: 1.2px;
+}

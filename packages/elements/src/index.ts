@@ -8,6 +8,7 @@ export * from "./selection";
 export * from "./overlays";
 export * from "./extras";
 export * from "./blocks";
+export * from "./mobile";
 
 import {
   ManaBadgeElement,
@@ -100,6 +101,27 @@ import {
   ManaSettingsModalElement,
   ManaUserDockElement,
 } from "./blocks";
+import {
+  ManaActionSheetElement,
+  ManaAlertModalElement,
+  ManaAvatarPileElement,
+  ManaBottomSheetElement,
+  ManaBottomTabBarElement,
+  ManaCoachmarkElement,
+  ManaDragHandleElement,
+  ManaFabElement,
+  ManaMobileChatInputElement,
+  ManaMobileDrawerElement,
+  ManaNavigationStackElement,
+  ManaNavigatorHeaderElement,
+  ManaNavigatorScreenElement,
+  ManaSegmentedControlElement,
+  ManaSplitTextInputElement,
+  ManaStepModalElement,
+  ManaTableRowElement,
+  ManaTableRowGroupElement,
+  ManaTwinButtonsElement,
+} from "./mobile";
 
 export const MANA_ELEMENTS = {
   "mana-provider": ManaProviderElement,
@@ -185,6 +207,26 @@ export const MANA_ELEMENTS = {
   "mana-message-composer": ManaMessageComposerElement,
   "mana-embed": ManaEmbedElement,
   "mana-settings-modal": ManaSettingsModalElement,
+
+  "mana-drag-handle": ManaDragHandleElement,
+  "mana-bottom-sheet": ManaBottomSheetElement,
+  "mana-action-sheet": ManaActionSheetElement,
+  "mana-table-row-group": ManaTableRowGroupElement,
+  "mana-table-row": ManaTableRowElement,
+  "mana-segmented-control": ManaSegmentedControlElement,
+  "mana-fab": ManaFabElement,
+  "mana-twin-buttons": ManaTwinButtonsElement,
+  "mana-navigator-header": ManaNavigatorHeaderElement,
+  "mana-bottom-tab-bar": ManaBottomTabBarElement,
+  "mana-alert-modal": ManaAlertModalElement,
+  "mana-step-modal": ManaStepModalElement,
+  "mana-coachmark": ManaCoachmarkElement,
+  "mana-split-text-input": ManaSplitTextInputElement,
+  "mana-avatar-pile": ManaAvatarPileElement,
+  "mana-mobile-chat-input": ManaMobileChatInputElement,
+  "mana-mobile-drawer": ManaMobileDrawerElement,
+  "mana-navigation-stack": ManaNavigationStackElement,
+  "mana-navigator-screen": ManaNavigatorScreenElement,
 } as const;
 
 export function registerManaElements(): void {

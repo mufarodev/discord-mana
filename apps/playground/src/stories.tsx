@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { buildCanaryCollections } from "./canary-collections";
 import { BLOCKS_COLLECTION } from "./BlocksStories";
+import { MOBILE_COLLECTION } from "./MobileStories";
 import { MissingComponentCard } from "./MissingComponentCard";
 import { IconGallery } from "./IconGallery";
 import { TYPOGRAPHY_VARIANTS, type TextVariant } from "@mana/tokens";
@@ -1253,4 +1254,4 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
 
 ];
 
-PLAYGROUND_COLLECTIONS.push(...buildCanaryCollections(), BLOCKS_COLLECTION, ICONS_COLLECTION);
+PLAYGROUND_COLLECTIONS.push(...buildCanaryCollections(), MOBILE_COLLECTION, BLOCKS_COLLECTION, ICONS_COLLECTION);

@@ -197,6 +197,7 @@ async function main() {
     path.join(tokensCssDir, "density.css"),
     path.join(tokensCssDir, "typography.css"),
     path.join(tokensCssDir, "motion.css"),
+    path.join(tokensCssDir, "mobile.css"),
   ];
   const stylesEntry = path.join(ROOT, "packages/styles/src/index.css");
   const blocksEntry = path.join(ROOT, "packages/blocks/src/styles/blocks.css");

@@ -20,6 +20,11 @@
       "types": "./dist/blocks/index.d.ts",
       "svelte": "./dist/blocks/index.js",
       "default": "./dist/blocks/index.js"
+    },
+    "./mobile": {
+      "types": "./dist/mobile/index.d.ts",
+      "svelte": "./dist/mobile/index.js",
+      "default": "./dist/mobile/index.js"
     }
   },
   "scripts": {

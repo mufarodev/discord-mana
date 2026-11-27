@@ -6,4 +6,5 @@ export * from "./inputs";
 export * from "./selection";
 export * from "./overlays";
 export * from "./extras";
+export * from "./mobile";
 export * from "./icons.all";

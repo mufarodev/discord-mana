@@ -230,7 +230,7 @@
   --custom-input-background-color: var(--input-background-default);
   --custom-input-border-color: var(--input-border-default);
   --custom-input-text-color: var(--input-text-default);
-  --custom-input-border-radius: var(--radius-sm);
+  --custom-input-border-radius: var(--mana-input-radius, var(--radius-sm));
   --custom-input-hover-border-color: var(--input-border-hover);
   --custom-input-focus-border-color: var(--input-border-active);
   align-items: center;

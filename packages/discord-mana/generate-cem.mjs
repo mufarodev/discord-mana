@@ -49,6 +49,16 @@ const BOOLEAN_ATTRS = new Set([
   "has-icon",
   "show-value",
   "range",
+  "show-handle",
+  "show-close-button",
+  "contained",
+  "arrow",
+  "show-back",
+  "scrolled",
+  "bordered",
+  "translucent",
+  "drawer-open",
+  "gesture-enabled",
 ]);
 
 const KNOWN_ENUMS = {

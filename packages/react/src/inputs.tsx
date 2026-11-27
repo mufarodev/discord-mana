@@ -407,7 +407,7 @@ export interface TextInputProps
   value?: string;
   defaultValue?: string;
   onChange?: (value: string, e: React.ChangeEvent<HTMLInputElement>) => void;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   fullWidth?: boolean;
   leading?: React.ReactNode;
   trailing?: React.ReactNode;

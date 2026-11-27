@@ -106,3 +106,5 @@ export { default as ProgressCircle } from "./extras/ProgressCircle.svelte";
 export { default as Scroller } from "./extras/Scroller.svelte";
 export { default as Table } from "./extras/Table.svelte";
 export { default as Menu } from "./extras/Menu.svelte";
+
+export * from "./mobile/index.js";

@@ -1,0 +1,1941 @@
+@keyframes mana-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes mana-sheet-down {
+  from {
+    transform: translateY(var(--mana-sheet-offset, 0px));
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes mana-sheet-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mana-sheet-scrim-out {
+  from {
+    opacity: var(--mana-sheet-scrim, 1);
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  [data-mana-component="modal"][data-full-screen-on-mobile="true"] {
+    max-width: 100vw;
+    max-height: 100dvh;
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+    padding-top: calc(var(--mobile-safe-area-top) + var(--space-8));
+    padding-bottom: calc(var(--mobile-safe-area-bottom) + var(--space-16));
+  }
+
+  .mana-modal-outer:has([data-mana-component="modal"][data-full-screen-on-mobile="true"]) {
+    padding: 0;
+  }
+}
+
+[data-mana-component="drag-handle"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding-top: var(--mobile-sheet-handle-margin-top, 8px);
+  padding-bottom: var(--mobile-sheet-handle-margin-bottom, 24px);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+}
+
+[data-mana-component="drag-handle"]:active {
+  cursor: grabbing;
+}
+
+.mana-drag-handle-pill {
+  width: var(--mobile-sheet-handle-width, 36px);
+  height: var(--mobile-sheet-handle-height, 4px);
+  border-radius: var(--radius-round);
+  background: var(--text-muted);
+  opacity: 0.45;
+  transition: opacity 140ms ease;
+}
+
+[data-mana-component="drag-handle"]:hover .mana-drag-handle-pill,
+[data-mana-component="drag-handle"]:active .mana-drag-handle-pill {
+  opacity: 0.72;
+}
+
+.mana-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1120;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: mana-sheet-scrim-in 200ms ease both;
+}
+
+.mana-sheet-backdrop[data-contained="true"] {
+  position: absolute;
+  z-index: 30;
+}
+
+.mana-sheet-backdrop[data-state="exit"] {
+  animation: mana-sheet-scrim-out 210ms ease both;
+  pointer-events: none;
+}
+
+[data-mana-component="bottom-sheet"],
+[data-mana-component="action-sheet"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: 92%;
+  background: var(--mobile-actionsheet-background, var(--background-surface-high));
+  color: var(--text-default);
+  border-top-left-radius: var(--mobile-sheet-radius, 24px);
+  border-top-right-radius: var(--mobile-sheet-radius, 24px);
+  border-top: 1px solid var(--card-border-default, var(--border-subtle));
+  overflow: hidden;
+  outline: none;
+  box-sizing: border-box;
+  padding-bottom: var(--mobile-safe-area-bottom, 0px);
+  /* "backwards" (not "both"): once finished the animation stops overriding transform, so drag offsets and release transitions work and nothing replays. */
+  animation: mana-sheet-up 500ms var(--mobile-sheet-spring, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
+  /* Filler below the sheet so the bottom edge never shows a gap when dragged up. Listed first so it paints above the drop shadow. */
+  box-shadow: 0 64px 0 0 var(--mobile-actionsheet-background, var(--background-surface-high)), var(--shadow-high);
+  transition: height 500ms var(--mobile-sheet-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 500ms var(--mana-sheet-release-ease, var(--mobile-sheet-spring, cubic-bezier(0.22, 1, 0.36, 1)));
+}
+
+[data-mana-component="bottom-sheet"][data-state="exit"],
+[data-mana-component="action-sheet"][data-state="exit"] {
+  animation: mana-sheet-down 210ms cubic-bezier(0.4, 0, 1, 1) both;
+  pointer-events: none;
+}
+
+[data-mana-component="bottom-sheet"][data-dragging="true"],
+[data-mana-component="action-sheet"][data-dragging="true"] {
+  /* Promote to a layer only while moving; a permanent layer makes text render with grayscale AA and look heavy/soft. */
+  will-change: transform;
+  transition: none;
+}
+
+.mana-sheet-drag-zone {
+  padding-inline: 16px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  flex-shrink: 0;
+}
+
+.mana-sheet-drag-zone:active {
+  cursor: grabbing;
+}
+
+.mana-sheet-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: 0 var(--mobile-sheet-header-padding-x, 0px) var(--space-12);
+  flex-shrink: 0;
+}
+
+.mana-sheet-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  color: var(--icon-strong);
+  flex-shrink: 0;
+}
+
+.mana-sheet-header-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+
+.mana-sheet-header[data-centered="true"] .mana-sheet-header-text {
+  text-align: center;
+  align-items: center;
+}
+
+.mana-sheet-title {
+  font-family: var(--font-primary);
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--mobile-text-heading-primary, var(--text-strong));
+  margin: 0;
+}
+
+.mana-sheet-subtitle {
+  font-family: var(--font-primary);
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.mana-sheet-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--space-16) var(--space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.mana-sheet-footer {
+  flex-shrink: 0;
+  padding: var(--space-12) var(--space-16) var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.mana-action-sheet-reactions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.mana-action-sheet-reaction-btn {
+  appearance: none;
+  border: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--card-secondary-background-default, var(--background-mod-subtle));
+  color: var(--icon-strong);
+  font-size: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.mana-action-sheet-reaction-btn:hover {
+  background: var(--card-secondary-background-active, var(--interactive-background-hover));
+}
+
+.mana-action-sheet-reaction-btn:active {
+  transform: scale(0.92);
+}
+
+.mana-action-sheet-section {
+  display: flex;
+  flex-direction: column;
+  background: var(--card-secondary-background-default, var(--background-mod-subtle));
+  border-radius: var(--mobile-table-row-radius, 16px);
+  overflow: hidden;
+}
+
+.mana-action-sheet-row {
+  appearance: none;
+  border: none;
+  background: transparent;
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  color: var(--text-strong);
+  font-family: var(--font-primary);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease;
+}
+
+.mana-action-sheet-row + .mana-action-sheet-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 56px;
+  right: 0;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+.mana-action-sheet-row:hover:not(:disabled) {
+  background: var(--interactive-background-hover);
+}
+
+.mana-action-sheet-row:active:not(:disabled) {
+  background: var(--interactive-background-active);
+}
+
+.mana-action-sheet-row:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mana-action-sheet-row[data-variant="danger"] {
+  color: var(--text-feedback-critical);
+}
+
+.mana-action-sheet-row-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--icon-strong);
+}
+
+.mana-action-sheet-row[data-variant="danger"] .mana-action-sheet-row-icon {
+  color: var(--text-feedback-critical);
+}
+
+.mana-action-sheet-row-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.mana-action-sheet-row-sublabel {
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.mana-action-sheet-row-trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+[data-mana-component="table-row-group"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+}
+
+/* Discord mobile TableRowGroupTitle: body-md/medium, text-subtle, marginBottom 8, no inset. */
+.mana-table-row-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  font-family: var(--font-primary);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--text-subtle);
+}
+
+.mana-table-row-group-card {
+  display: flex;
+  flex-direction: column;
+  /* InternalCard variant "muted": CARD_MUTED_BG (8% neutral), no border, no shadow. */
+  background: var(--mobile-table-row-background);
+  border: none;
+  border-radius: var(--mobile-table-row-radius, 16px);
+  overflow: hidden;
+}
+
+.mana-table-row-group-helper {
+  padding: 0;
+  font-family: var(--font-primary);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 400; /* TABLE_ROW_GROUP_HELPER_TEXT_STYLE: body-sm/normal */
+  color: var(--text-subtle);
+}
+
+[data-mana-component="table-row"],
+[data-mana-component="row-button"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  /* visual-refresh: TABLE_ROW_HEIGHT 56 = 32 content + 12 vertical padding. */
+  min-height: var(--mobile-table-row-height, 56px);
+  padding: 12px var(--mobile-table-row-padding, 12px);
+  background: transparent;
+  border: none;
+  color: var(--text-strong);
+  font-family: var(--font-primary);
+  text-align: left;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease;
+}
+
+[data-mana-component="table-row"][data-interactive="true"],
+[data-mana-component="row-button"] {
+  cursor: pointer;
+}
+
+[data-mana-component="table-row"][data-interactive="true"]:hover:not([data-disabled="true"]),
+[data-mana-component="row-button"]:hover:not(:disabled) {
+  background: var(--interactive-background-hover);
+}
+
+[data-mana-component="table-row"][data-interactive="true"]:active:not([data-disabled="true"]),
+[data-mana-component="row-button"]:active:not(:disabled) {
+  background: var(--interactive-background-active);
+}
+
+[data-mana-component="table-row"][data-disabled="true"],
+[data-mana-component="row-button"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+[data-mana-component="table-row"][data-variant="danger"],
+[data-mana-component="row-button"][data-variant="danger"] {
+  color: var(--text-feedback-critical);
+}
+
+[data-mana-component="row-button"] {
+  background: var(--mobile-table-row-background);
+  border: none;
+  border-radius: var(--mobile-table-row-radius, 16px);
+}
+
+/* Divider belongs to the row above (TableRowDivider): inset 12px, or 56px when that row has an icon. */
+.mana-table-row-group-card > [data-mana-component="table-row"] + [data-mana-component="table-row"]::before,
+.mana-table-row-group-card > mana-table-row + mana-table-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12px;
+  right: 0;
+  height: 1px;
+  background: var(--border-subtle);
+  pointer-events: none;
+}
+
+.mana-table-row-group-card > [data-mana-component="table-row"][data-has-icon="true"] + [data-mana-component="table-row"]::before {
+  left: var(--mobile-table-row-divider-inset, 56px);
+}
+
+.mana-table-row-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--mobile-table-row-icon-size, 32px);
+  height: var(--mobile-table-row-icon-size, 32px);
+  color: var(--icon-strong);
+  flex-shrink: 0;
+}
+
+.mana-table-row-icon[data-tinted="true"] {
+  border-radius: var(--radius-lg, 12px);
+  background: var(--card-secondary-background-default, var(--background-mod-subtle));
+}
+
+[data-mana-component="table-row"][data-variant="danger"] .mana-table-row-icon,
+[data-mana-component="row-button"][data-variant="danger"] .mana-table-row-icon {
+  color: var(--text-feedback-critical);
+}
+
+.mana-table-row-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--mobile-table-row-content-height, 32px);
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+
+.mana-table-row-label {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500; /* TABLE_ROW_LABEL_TEXT_STYLE: body-md/medium (classic: semibold) */
+  color: inherit;
+}
+
+.mana-table-row-sublabel {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--text-subtle);
+}
+
+.mana-table-row-trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+/* TableRowArrow (refresh): 12px wide, 24px tall, marginStart 8 (the trailing gap) / marginEnd 8. */
+.mana-table-row-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--mobile-table-row-arrow-width, 12px);
+  height: 24px;
+  margin-inline-end: var(--mobile-table-row-arrow-margin, 8px);
+  color: var(--interactive-text-default, var(--icon-muted));
+  flex-shrink: 0;
+}
+
+.mana-table-row-arrow svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.mana-mobile-radio-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-round);
+  border: 1.2px solid var(--checkbox-border-default);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.mana-mobile-radio-circle[data-checked="true"] {
+  border-color: var(--control-primary-background-default);
+  background: var(--control-primary-background-default);
+}
+
+.mana-mobile-radio-inner {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--white);
+  transform: scale(0);
+  transition: transform 140ms var(--mobile-subtle-spring, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.mana-mobile-radio-circle[data-checked="true"] .mana-mobile-radio-inner {
+  transform: scale(1);
+}
+
+.mana-table-row-slider-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: var(--space-8);
+}
+
+.mana-table-row-slider-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+/* SegmentedControl (Discord mobile): bg 12% neutral, radius = inner + 4; the indicator is a translucent
+   20% neutral overlay (no shadow); labels body-sm/semibold. `segmentSpacing` = 4 insets the indicator at both ends
+   (worklet: translateX += segmentSpacing at the first item, -= at the last), i.e. 4px padding all round. */
+[data-mana-component="segmented-control"] {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: center;
+  padding: 4px;
+  border-radius: calc(var(--mobile-segmented-control-radius, 8px) + 4px);
+  background: var(--mobile-segmented-control-background, hsl(var(--opacity-12-hsl) / 0.12156862745098039));
+  box-sizing: border-box;
+  width: 100%;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-mana-component="segmented-control"][data-variant="pill"] {
+  border-radius: var(--radius-round);
+}
+
+.mana-segmented-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  border-radius: var(--mobile-segmented-control-radius, 8px);
+  background: var(--mobile-segmented-control-indicator-background, hsl(var(--opacity-20-hsl) / 0.2));
+  pointer-events: none;
+  transition: transform 700ms var(--mobile-segmented-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+    width 700ms var(--mobile-segmented-spring, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+[data-mana-component="segmented-control"][data-variant="pill"] .mana-segmented-indicator {
+  border-radius: var(--radius-round);
+}
+
+.mana-segmented-item {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  border-radius: var(--mobile-segmented-control-radius, 8px);
+  font-family: var(--font-primary);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+
+.mana-segmented-item[aria-selected="true"] {
+  color: var(--interactive-text-active, var(--text-strong));
+}
+
+.mana-segmented-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mana-segmented-item:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+[data-mana-component="floating-action-button"] {
+  appearance: none;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-width: 56px;
+  height: 56px;
+  padding: 0 20px;
+  border-radius: var(--mobile-button-radius-lg, 12px);
+  background: var(--control-primary-background-default);
+  color: var(--control-primary-text-default);
+  font-family: var(--font-primary);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+  box-shadow: var(--shadow-high);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms var(--mobile-subtle-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 140ms ease,
+    padding 200ms var(--mobile-subtle-spring, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+/* Refresh: the FAB uses the large button radius (12); the plain icon FAB is a 56px square with radii.lg (16). */
+[data-mana-component="floating-action-button"][data-collapsed="true"] {
+  padding: 0;
+  width: 56px;
+  gap: 0;
+}
+
+[data-mana-component="floating-action-button"][data-icon-only="true"] {
+  border-radius: var(--radius-lg, 16px);
+}
+
+[data-mana-component="floating-action-button"][data-size="sm"] {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+}
+
+[data-mana-component="floating-action-button"][data-size="sm"][data-collapsed="true"] {
+  width: 44px;
+  padding: 0;
+}
+
+[data-mana-component="floating-action-button"][data-variant="secondary"] {
+  background: var(--mobile-floatingbar-background-higher, var(--background-surface-higher));
+  color: var(--text-strong);
+  border: 1px solid var(--border-subtle);
+}
+
+[data-mana-component="floating-action-button"][data-variant="critical"] {
+  background: var(--control-critical-primary-background-default);
+  color: var(--control-critical-primary-text-default);
+}
+
+[data-mana-component="floating-action-button"]:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+[data-mana-component="floating-action-button"]:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+[data-mana-component="floating-action-button"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+[data-mana-component="floating-action-button"][data-position="bottom-right"] {
+  position: fixed;
+  right: calc(var(--space-16) + var(--mobile-safe-area-right, 0px));
+  bottom: calc(var(--space-16) + var(--mobile-safe-area-bottom, 0px));
+  z-index: 900;
+}
+
+[data-mana-component="floating-action-button"][data-position="bottom-center"] {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--space-16) + var(--mobile-safe-area-bottom, 0px));
+  z-index: 900;
+}
+
+.mana-fab-label {
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 200px;
+  opacity: 1;
+  transition: max-width 200ms var(--mobile-subtle-spring, cubic-bezier(0.22, 1, 0.36, 1)), opacity 160ms ease;
+}
+
+[data-mana-component="floating-action-button"][data-collapsed="true"] .mana-fab-label {
+  max-width: 0;
+  opacity: 0;
+}
+
+[data-mana-component="twin-buttons"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-12);
+  width: 100%;
+}
+
+[data-mana-component="twin-buttons"] > * {
+  width: 100%;
+}
+
+[data-mana-component="navigator-header"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-height: var(--mobile-header-height, 56px);
+  padding: var(--mobile-safe-area-top, 0px) var(--space-8) 0;
+  background: var(--background-base-low);
+  color: var(--mobile-text-heading-primary, var(--text-strong));
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border-bottom: 1px solid transparent;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+[data-mana-component="navigator-header"][data-scrolled="true"],
+[data-mana-component="navigator-header"][data-bordered="true"] {
+  border-bottom-color: var(--mobile-header-border, var(--border-subtle));
+}
+
+[data-mana-component="navigator-header"][data-translucent="true"] {
+  background: color-mix(in oklab, var(--background-base-low) 82%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.mana-nav-header-side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-shrink: 0;
+}
+
+.mana-nav-header-side--end {
+  justify-content: flex-end;
+}
+
+.mana-nav-header-action {
+  position: relative;
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--mobile-header-icon-default, var(--icon-strong));
+  min-width: 40px;
+  height: 40px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-round);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.mana-nav-header-action:hover {
+  background: var(--interactive-background-hover);
+}
+
+.mana-nav-header-action:active {
+  transform: scale(0.92);
+}
+
+.mana-nav-header-badge {
+  position: absolute;
+  bottom: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-round);
+  background: var(--background-feedback-notification, var(--red-new-50));
+  color: var(--white);
+  font-family: var(--font-primary);
+  font-size: 10px;
+  line-height: 16px;
+  font-weight: 700;
+  text-align: center;
+  box-sizing: border-box;
+  border: 2px solid var(--background-base-low);
+}
+
+.mana-nav-header-center {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  min-width: 0;
+  flex: 1;
+}
+
+[data-mana-component="navigator-header"][data-align="center"] .mana-nav-header-center {
+  justify-content: center;
+  text-align: center;
+}
+
+.mana-nav-header-titles {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+[data-mana-component="navigator-header"][data-align="center"] .mana-nav-header-titles {
+  align-items: center;
+}
+
+.mana-nav-header-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mana-nav-header-title {
+  font-family: var(--font-primary);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600; /* HEADER_TITLE_TEXT_STYLE: heading-lg/semibold */
+  color: var(--mobile-text-heading-primary, var(--text-strong));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+.mana-nav-header-subtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-primary);
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mana-nav-header-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--text-feedback-positive, var(--green-360));
+  flex-shrink: 0;
+}
+
+[data-mana-component="bottom-tab-bar"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: 8px 16px;
+  border-radius: 22px;
+  background: var(--mobile-floatingbar-background, var(--background-surface-high));
+  border: 1px solid var(--card-border-default, var(--border-subtle));
+  box-shadow: var(--shadow-high);
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+[data-mana-component="bottom-tab-bar"][data-variant="docked"] {
+  display: flex;
+  width: 100%;
+  justify-content: space-around;
+  border-radius: 0;
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--tab-bar-background, var(--background-base-lowest));
+  padding: 6px var(--space-8) calc(6px + var(--mobile-safe-area-bottom, 0px));
+  box-shadow: none;
+}
+
+.mana-floating-tab-bar-anchor {
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--space-16) calc(var(--space-12) + var(--mobile-safe-area-bottom, 0px));
+  pointer-events: none;
+}
+
+.mana-floating-tab-bar-anchor > * {
+  pointer-events: auto;
+}
+
+.mana-bottom-tab-item {
+  position: relative;
+  appearance: none;
+  border: none;
+  background: transparent;
+  min-width: 64px;
+  min-height: var(--mobile-touch-target-min, 44px);
+  padding: 4px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--interactive-icon-default);
+  font-family: var(--font-primary);
+  font-size: 11px;
+  line-height: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 140ms ease, transform 120ms ease;
+}
+
+[data-mana-component="bottom-tab-bar"][data-variant="docked"] .mana-bottom-tab-item {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.mana-bottom-tab-item:active {
+  transform: scale(0.92);
+}
+
+.mana-bottom-tab-item[aria-selected="true"] {
+  color: var(--mobile-text-heading-primary, var(--text-strong));
+  font-weight: 600;
+}
+
+.mana-bottom-tab-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.mana-bottom-tab-badge {
+  position: absolute;
+  top: -5px;
+  right: -9px;
+  min-width: var(--mobile-tab-bar-badge-size, 18px);
+  height: var(--mobile-tab-bar-badge-size, 18px);
+  padding: 0 5px;
+  border-radius: var(--radius-round);
+  background: var(--background-feedback-notification, var(--red-new-50));
+  color: var(--white);
+  font-size: 10px;
+  line-height: 18px;
+  font-weight: 700;
+  text-align: center;
+  box-sizing: border-box;
+  border: 2px solid var(--mobile-floatingbar-background, var(--background-surface-high));
+}
+
+.mana-bottom-tab-dot {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-round);
+  background: var(--background-feedback-notification, var(--red-new-50));
+  border: 2px solid var(--mobile-floatingbar-background, var(--background-surface-high));
+}
+
+.mana-bottom-tab-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500; /* TAB_LABEL_TEXT_STYLE: body-xs/medium (classic: footnote/semibold) */
+  margin-top: -4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* AlertModal (Discord mobile): 24px padding, 24px between sections, radius xl, 1px subtle border, max 400 wide.
+   Enter/exit: scale 0.7 <-> 1 and translateY 50px <-> 0 with opacity on MODAL_SPRING. */
+@keyframes mana-modal-in {
+  from { opacity: 0; transform: translateY(50px) scale(0.7); }
+}
+
+@keyframes mana-modal-out {
+  to { opacity: 0; transform: translateY(50px) scale(0.7); }
+}
+
+[data-mana-component="alert-modal"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(400px, calc(100% - 64px));
+  max-height: calc(100% - 32px);
+  background: var(--mobile-alert-background-default, var(--background-surface-high));
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl, 24px);
+  box-shadow: var(--shadow-high);
+  padding: 24px;
+  gap: 24px;
+  text-align: center;
+  color: var(--text-default);
+  box-sizing: border-box;
+  overflow: hidden;
+  animation: mana-modal-in 450ms var(--mobile-modal-spring, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
+}
+
+[data-mana-component="alert-modal"][data-align="start"] {
+  align-items: stretch;
+  text-align: left;
+}
+
+[data-mana-component="alert-modal"][data-state="exit"] {
+  animation: mana-modal-out 300ms var(--mobile-modal-spring, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  pointer-events: none;
+}
+
+/* Title + content are one Stack with spacing 8. */
+.mana-alert-modal-title {
+  font-family: var(--font-primary);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600; /* heading-lg/semibold */
+  color: var(--mobile-text-heading-primary, var(--text-strong));
+  margin: 0;
+}
+
+.mana-alert-modal-title:has(+ .mana-alert-modal-body) {
+  margin-bottom: -16px; /* 24px section gap - 8px stack spacing between title and content */
+}
+
+.mana-alert-modal-body {
+  font-family: var(--font-primary);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500; /* body-md/medium */
+  color: var(--text-default);
+  margin: 0;
+}
+
+/* AlertActions: Stack spacing 12, each AlertActionButton grows to the full width. */
+.mana-alert-modal-actions {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 12px;
+}
+
+.mana-alert-modal-actions > button,
+.mana-alert-modal-actions > [data-mana-component="button"] {
+  width: 100%;
+}
+
+.mana-alert-modal-actions[data-direction="row"] {
+  flex-direction: row;
+}
+
+.mana-alert-modal-actions[data-direction="row"] > * {
+  flex: 1 1 0;
+}
+
+/* StepModal: full-screen modal (Discord mobile Modal + ModalStepIndicator + ModalFloatingAction). */
+[data-mana-component="step-modal"] {
+  position: fixed;
+  inset: 0;
+  z-index: 1120;
+  display: flex;
+  flex-direction: column;
+  background: var(--background-base-low);
+  color: var(--text-default);
+  box-sizing: border-box;
+  animation: mana-sheet-up 450ms var(--mobile-sheet-spring, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
+}
+
+[data-mana-component="step-modal"][data-contained="true"] {
+  position: absolute;
+  z-index: 30;
+}
+
+[data-mana-component="step-modal"][data-state="exit"] {
+  animation: mana-sheet-down 260ms cubic-bezier(0.4, 0, 1, 1) both;
+  pointer-events: none;
+}
+
+.mana-step-modal-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: calc(var(--mobile-header-height, 56px) + var(--mobile-safe-area-top, 0px));
+  padding: var(--mobile-safe-area-top, 0px) 8px 0;
+  background: var(--background-base-low);
+}
+
+/* Centered over the header like the native indicator (absolute, pointer-events: none). */
+.mana-step-indicator {
+  position: absolute;
+  inset: var(--mobile-safe-area-top, 0px) 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.mana-step-pill {
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--background-mod-strong);
+  /* Native spring uses overshootClamping, so an eased (non-bouncing) transition. */
+  transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease;
+}
+
+.mana-step-pill[data-active="true"] {
+  width: 36px;
+  background: var(--text-brand);
+}
+
+.mana-step-modal-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-16) 112px;
+  animation: mana-step-in-forward 300ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.mana-step-modal-content[data-direction="back"] {
+  animation-name: mana-step-in-back;
+}
+
+.mana-step-modal-title {
+  margin: 0;
+  font-family: var(--font-primary);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 700;
+  color: var(--mobile-text-heading-primary, var(--text-strong));
+}
+
+/* Pinned bottom action; the 16px bottom border in the same colour is how the app masks scrolled content. */
+.mana-step-modal-floating {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  padding: 0 16px calc(var(--mobile-safe-area-bottom, 0px) + 0px);
+  border-bottom: 16px solid var(--background-base-low);
+  background: var(--background-base-low);
+  animation: mana-step-floating-in 400ms cubic-bezier(0.22, 1, 0.36, 1) 80ms backwards;
+}
+
+@keyframes mana-step-in-forward {
+  from { opacity: 0; transform: translateX(32px); }
+}
+
+@keyframes mana-step-in-back {
+  from { opacity: 0; transform: translateX(-32px); }
+}
+
+@keyframes mana-step-floating-in {
+  from { opacity: 0; transform: translateY(32px); }
+}
+
+[data-mana-component="coachmark"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--mobile-coachmark-width, 260px);
+  max-width: calc(100vw - 24px);
+  padding: var(--space-16);
+  gap: var(--space-10);
+  border-radius: var(--mobile-card-radius, 16px);
+  background: var(--mobile-coachmark-background-default, var(--background-surface-high));
+  border: 1px solid var(--mobile-coachmark-border-default, var(--border-subtle));
+  box-shadow: var(--shadow-high);
+  color: var(--text-default);
+  box-sizing: border-box;
+  animation: mana-scale-in 200ms var(--mobile-subtle-spring, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+[data-mana-component="coachmark"][data-variant="brand"] {
+  background: var(--control-primary-background-default);
+  border-color: transparent;
+  color: var(--white);
+}
+
+.mana-coachmark-caret {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border-left: 1px solid var(--mobile-coachmark-border-default, var(--border-subtle));
+  border-top: 1px solid var(--mobile-coachmark-border-default, var(--border-subtle));
+  transform: rotate(45deg);
+}
+
+[data-mana-component="coachmark"][data-variant="brand"] .mana-coachmark-caret {
+  border-color: transparent;
+}
+
+[data-mana-component="coachmark"][data-placement="bottom"] .mana-coachmark-caret {
+  top: -7px;
+  left: 50%;
+  margin-left: -6px;
+}
+
+[data-mana-component="coachmark"][data-placement="top"] .mana-coachmark-caret {
+  bottom: -7px;
+  left: 50%;
+  margin-left: -6px;
+  transform: rotate(225deg);
+}
+
+.mana-coachmark-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.mana-coachmark-title {
+  font-family: var(--font-primary);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+  color: inherit;
+  margin: 0;
+}
+
+.mana-coachmark-body {
+  font-family: var(--font-primary);
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+[data-mana-component="coachmark"][data-variant="brand"] .mana-coachmark-body {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.mana-coachmark-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--mobile-coachmark-button-spacing, 12px);
+  margin-top: var(--space-4);
+}
+
+/* SplitTextInput (Discord mobile): a field with a leading text segment split off by a 1px strong border
+   (useInputStyles: padding 16/10, INPUT_BACKGROUND_DEFAULT, INPUT_BORDER_DEFAULT, body-md text). */
+[data-mana-component="split-text-input"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.mana-split-input-row {
+  display: flex;
+  align-items: stretch;
+  min-height: 48px;
+  box-sizing: border-box;
+  border: 1px solid var(--input-border-default);
+  border-radius: var(--mobile-input-radius-lg, 12px);
+  background: var(--input-background-default);
+  overflow: hidden;
+  transition: border-color 100ms ease;
+}
+
+.mana-split-input-row:focus-within {
+  border-color: var(--input-border-active, var(--border-focus));
+}
+
+[data-mana-component="split-text-input"][data-error="true"] .mana-split-input-row {
+  border-color: var(--input-border-error-default, var(--border-feedback-critical));
+}
+
+.mana-split-input-leading {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-inline-end: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-default);
+  font-family: var(--font-primary);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+button.mana-split-input-leading {
+  cursor: pointer;
+}
+
+button.mana-split-input-leading:active:not(:disabled) {
+  background: var(--interactive-background-active);
+}
+
+.mana-split-input-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 16px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-default);
+  font-family: var(--font-primary);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+.mana-split-input-field::placeholder {
+  color: var(--input-placeholder-text-default, var(--text-muted));
+}
+
+[data-mana-component="split-text-input"][data-disabled="true"] .mana-split-input-row {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Pile (Discord mobile): depthX 0.4 overlap, each item is cut out by a circle (+gap) around the next one. */
+[data-mana-component="avatar-pile"],
+[data-mana-component="guild-icon-pile"] {
+  --mana-pile-size: 32px;
+  --mana-pile-gap: 2px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.mana-pile-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--mana-pile-size, 32px);
+  height: var(--mana-pile-size, 32px);
+  border-radius: var(--radius-round);
+  background: var(--background-surface-higher);
+  color: var(--text-strong);
+  font-family: var(--font-primary);
+  font-size: calc(var(--mana-pile-size, 32px) * 0.38);
+  font-weight: 700;
+  overflow: hidden;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+[data-mana-component="guild-icon-pile"] .mana-pile-item {
+  border-radius: var(--radius-sm);
+}
+
+.mana-pile-item + .mana-pile-item {
+  margin-left: calc(var(--mana-pile-size, 32px) * -0.4);
+}
+
+.mana-pile-item:not(:last-child) {
+  -webkit-mask-image: radial-gradient(
+    circle at calc(var(--mana-pile-size, 32px) * 1.1) 50%,
+    transparent calc(var(--mana-pile-size, 32px) * 0.5 + var(--mana-pile-gap, 2px)),
+    #000 calc(var(--mana-pile-size, 32px) * 0.5 + var(--mana-pile-gap, 2px) + 0.5px)
+  );
+  mask-image: radial-gradient(
+    circle at calc(var(--mana-pile-size, 32px) * 1.1) 50%,
+    transparent calc(var(--mana-pile-size, 32px) * 0.5 + var(--mana-pile-gap, 2px)),
+    #000 calc(var(--mana-pile-size, 32px) * 0.5 + var(--mana-pile-gap, 2px) + 0.5px)
+  );
+}
+
+.mana-pile-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mana-pile-overflow {
+  background: var(--background-mod-strong);
+  color: var(--text-default);
+  min-width: var(--mana-pile-size, 32px);
+  width: auto;
+  padding: 0 var(--mana-pile-overflow-pad, 4px);
+  font-size: var(--mana-pile-overflow-font, 14px);
+  line-height: 1;
+  font-weight: 600;
+}
+
+[data-mana-component="mobile-chat-input"] {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  /* visual-refresh: CHAT_INPUT_CONTAINER_HORIZONTAL_PADDING 16 */
+  padding: var(--space-8) 16px calc(var(--space-8) + var(--mobile-safe-area-bottom, 0px));
+  box-sizing: border-box;
+  gap: var(--space-6);
+  flex-shrink: 0;
+}
+
+/* ChatInputContextBar (refresh): row, padding 8/12, gap 8, MOBILE_FLOATING_ACCESSORY_BACKGROUND, muted hairline below;
+   text body-sm/normal text-strong; right group: mention toggle (body-sm/semibold muted), hairline divider, 16px close. */
+.mana-mobile-chat-context {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  overflow: hidden;
+  background: var(--mobile-floating-accessory-background, var(--background-surface-high));
+  border-bottom: 1px solid var(--border-muted, var(--border-subtle));
+  border-top-left-radius: var(--mobile-chat-input-radius, 8px);
+  border-top-right-radius: var(--mobile-chat-input-radius, 8px);
+}
+
+.mana-mobile-chat-context-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--text-strong);
+}
+
+.mana-mobile-chat-context-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1 0 auto;
+  gap: 8px;
+}
+
+.mana-mobile-chat-mention {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-primary);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.mana-mobile-chat-mention[data-active="true"] {
+  color: var(--control-brand-foreground, var(--text-brand));
+}
+
+.mana-mobile-chat-context-divider {
+  align-self: stretch;
+  width: 1px;
+  background: var(--border-subtle);
+}
+
+.mana-mobile-chat-context-close {
+  appearance: none;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--interactive-icon-default);
+  cursor: pointer;
+}
+
+.mana-mobile-chat-context-close svg {
+  width: 16px; /* CHAT_INPUT_REPLY_MENTION_ICON_SIZE */
+  height: 16px;
+}
+
+/* Floating layout (refresh): radius 16, content padding 10 / gap 8, 16px offset; a 56px scrim gradient in
+   BACKGROUND_BASE_LOWER fades the messages out behind the input (ChatInputScrimGradient). */
+[data-mana-component="mobile-chat-input"][data-floating="true"] {
+  position: relative;
+  padding: 0 16px calc(16px + var(--mobile-safe-area-bottom, 0px));
+}
+
+[data-mana-component="mobile-chat-input"][data-floating="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -56px 0 0;
+  background: linear-gradient(to bottom, transparent, var(--background-base-lower));
+  pointer-events: none;
+}
+
+[data-mana-component="mobile-chat-input"][data-floating="true"] > * {
+  position: relative;
+}
+
+[data-mana-component="mobile-chat-input"][data-floating="true"] .mana-mobile-chat-pill {
+  padding: 10px;
+  gap: 8px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-mobile-chatinput);
+}
+
+[data-mana-component="mobile-chat-input"][data-floating="true"] .mana-mobile-chat-context {
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+}
+
+.mana-mobile-chat-pill {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px; /* CHAT_INPUT_ACTION_BUTTON_GAP */
+  padding: 4px 8px;
+  border-radius: var(--mobile-chat-input-radius, 8px);
+  background: var(--mobile-chatinput-background-default, var(--background-surface-higher));
+  border: 1px solid var(--mobile-chatinput-border-default, var(--border-subtle));
+  box-sizing: border-box;
+  transition: border-color 140ms ease;
+}
+
+.mana-mobile-chat-pill:focus-within {
+  border-color: var(--mobile-chatinput-border-active, var(--border-focus));
+}
+
+.mana-mobile-chat-icon-btn {
+  appearance: none;
+  border: none;
+  width: 32px; /* CHAT_INPUT_ACTION_BUTTON_SIZE */
+  height: 32px;
+  border-radius: var(--mobile-button-radius, 8px);
+  background: transparent;
+  color: var(--interactive-icon-default);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease, transform 120ms ease, color 120ms ease;
+}
+
+.mana-mobile-chat-icon-btn:hover:not(:disabled) {
+  background: var(--interactive-background-hover);
+  color: var(--interactive-icon-hover);
+}
+
+.mana-mobile-chat-icon-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.mana-mobile-chat-icon-btn svg {
+  width: 20px; /* CHAT_INPUT_ACTION_ICON_PIXEL_SIZE */
+  height: 20px;
+}
+
+.mana-mobile-chat-send-btn {
+  width: 32px; /* CHAT_INPUT_SEND_BUTTON_WIDTH x CHAT_INPUT_SEND_BUTTON_HEIGHT (36) */
+  height: 36px;
+  background: var(--control-primary-background-default);
+  color: var(--control-primary-text-default);
+}
+
+.mana-mobile-chat-send-btn:hover:not(:disabled) {
+  background: var(--control-primary-background-hover);
+  color: var(--control-primary-text-default);
+}
+
+.mana-mobile-chat-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-default);
+  font-family: var(--font-primary);
+  font-size: 15px;
+  line-height: 20px;
+  outline: none;
+  padding: 6px 4px;
+}
+
+.mana-mobile-chat-field::placeholder {
+  color: var(--input-placeholder-text-default, var(--text-muted));
+}
+
+[data-mana-component="mobile-drawer"] {
+  --mana-drawer-width: min(312px, 84%);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.mana-mobile-drawer-content {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.mana-mobile-drawer-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: rgba(0, 0, 0, 0.65);
+  transition: opacity 240ms var(--mobile-subtle-spring, cubic-bezier(0.22, 1, 0.36, 1));
+  will-change: opacity;
+}
+
+.mana-mobile-drawer-scrim[data-dragging="true"] {
+  transition: none;
+}
+
+.mana-mobile-drawer-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 26;
+  width: var(--mana-drawer-width, min(312px, 84%));
+  background: var(--background-base-lowest);
+  border-right: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-high);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transition: transform 260ms var(--mobile-subtle-spring, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.mana-mobile-drawer-panel[data-side="right"] {
+  left: auto;
+  right: 0;
+  border-right: none;
+  border-left: 1px solid var(--border-subtle);
+}
+
+.mana-mobile-drawer-panel[data-dragging="true"] {
+  will-change: transform;
+  transition: none;
+}
+
+[data-mana-component="mobile-drawer"]:has([data-dragging="true"]) {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@keyframes mana-nav-card-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes mana-nav-card-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes mana-nav-modal-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes mana-nav-modal-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes mana-nav-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mana-nav-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+[data-mana-component="navigation-stack"] {
+  --mana-nav-spring: linear(0, 0.088, 0.251, 0.422, 0.573, 0.696, 0.791, 0.861, 0.911, 0.945, 0.968, 0.982, 0.991, 0.996, 0.998, 1);
+  --mana-nav-duration: 360ms;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--background-base-low);
+  color: var(--text-default);
+  touch-action: pan-y;
+  box-sizing: border-box;
+}
+
+[data-mana-component="navigation-stack"][data-swiping="true"] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+[data-mana-component="navigator-screen"] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--background-base-low);
+  color: var(--text-default);
+  overflow: hidden;
+  box-sizing: border-box;
+  transform: translateX(0);
+  transition: transform var(--mana-nav-duration) var(--mana-nav-spring), opacity 220ms ease;
+  will-change: transform, opacity;
+}
+
+[data-mana-component="navigator-screen"][data-presentation="modal"] {
+  background: var(--background-surface-high);
+}
+
+[data-mana-component="navigator-screen"][data-layer="top"] {
+  z-index: 2;
+}
+
+[data-mana-component="navigator-screen"][data-layer="top"][data-has-shadow="true"] {
+  box-shadow: var(--shadow-mobile-navigator-x);
+}
+
+[data-mana-component="navigator-screen"][data-layer="under"] {
+  z-index: 1;
+  transform: translateX(-30%);
+  pointer-events: none;
+}
+
+[data-mana-component="navigator-screen"][data-layer="under"][data-under-presentation="modal"],
+[data-mana-component="navigator-screen"][data-layer="under"][data-under-presentation="fade"] {
+  transform: translateX(0);
+}
+
+[data-mana-component="navigator-screen"][data-layer="exiting"] {
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: var(--shadow-mobile-navigator-x);
+}
+
+[data-mana-component="navigator-screen"][data-layer="hidden"] {
+  z-index: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-30%);
+}
+
+[data-mana-component="navigator-screen"][data-entering="true"][data-presentation="card"] {
+  animation: mana-nav-card-in var(--mana-nav-duration) var(--mana-nav-spring) both;
+}
+
+[data-mana-component="navigator-screen"][data-entering="true"][data-presentation="modal"] {
+  animation: mana-nav-modal-in var(--mana-nav-duration) var(--mana-nav-spring) both;
+}
+
+[data-mana-component="navigator-screen"][data-entering="true"][data-presentation="fade"] {
+  animation: mana-nav-fade-in 220ms ease both;
+}
+
+[data-mana-component="navigator-screen"][data-layer="exiting"][data-presentation="card"] {
+  animation: mana-nav-card-out var(--mana-nav-duration) var(--mana-nav-spring) both;
+}
+
+[data-mana-component="navigator-screen"][data-layer="exiting"][data-presentation="modal"] {
+  animation: mana-nav-modal-out 260ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+[data-mana-component="navigator-screen"][data-layer="exiting"][data-presentation="fade"] {
+  animation: mana-nav-fade-out 180ms ease both;
+}
+
+[data-mana-component="navigator-screen"][data-swiping="true"] {
+  animation: none;
+  transition: none;
+}
+
+.mana-nav-screen-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--mana-nav-duration) var(--mana-nav-spring);
+}
+
+[data-mana-component="navigator-screen"][data-layer="under"] > .mana-nav-screen-scrim {
+  opacity: 0.32;
+}
+
+[data-mana-component="navigator-screen"][data-swiping="true"] > .mana-nav-screen-scrim {
+  transition: none;
+}
+
+.mana-nav-screen-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mana-component="bottom-sheet"],
+  [data-mana-component="action-sheet"],
+  [data-mana-component="alert-modal"],
+  [data-mana-component="step-modal"],
+  [data-mana-component="coachmark"],
+  .mana-mobile-drawer-panel,
+  .mana-mobile-drawer-scrim,
+  .mana-segmented-indicator {
+    animation-duration: 1ms;
+    transition-duration: 1ms;
+  }
+
+  [data-mana-component="navigator-screen"][data-entering="true"] {
+    animation-name: mana-nav-fade-in;
+    animation-duration: 180ms;
+  }
+
+  [data-mana-component="navigator-screen"][data-layer="exiting"] {
+    animation-name: mana-nav-fade-out;
+    animation-duration: 160ms;
+  }
+
+  [data-mana-component="navigator-screen"][data-layer="under"] {
+    transform: translateX(0);
+  }
+}
+
+/* Large button metrics (48px, radius 12) where the app uses size="lg": TwinButtons, StepModal action, sheet
+   footers. Regular and small buttons adapt through the --mana-* platform tokens (see platform.css). */
+[data-mana-component="twin-buttons"] [data-mana-component="button"],
+.mana-step-modal-floating [data-mana-component="button"],
+.mana-sheet-footer [data-mana-component="button"] {
+  min-height: 48px;
+  border-radius: var(--mobile-button-radius-lg, 12px);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+/* TextInput size="lg" (native default): 48px high, padding 16/10; radius 12 on mobile (INPUT_FIELD_RADIUS_LG). */
+[data-mana-component="text-input"][data-size="lg"] {
+  --custom-text-input-height: 48px;
+  --custom-input-padding: 16px;
+}
+
+.mana-input-field-wrapper:has([data-mana-component="text-input"][data-size="lg"]) {
+  --custom-input-border-radius: var(--mana-input-radius-lg, var(--radius-sm));
+}
+
+/* AlertActionButton uses the default (md) native button: 40px high. Needed for the web-component markup, which has no inner wrapper. */
+[data-mana-component="alert-modal"] [data-mana-component="button"] {
+  min-height: 40px;
+}

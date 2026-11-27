@@ -1015,3 +1015,32 @@
   --user-profile-toolbar-border: color-mix(in oklab, hsl(var(--opacity-4-hsl)/0.0392156862745098) 100%, hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0392156862745098) var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%)));
   }
 }
+
+.theme-darker,
+[data-theme="darker"] {
+  --mobile-actionsheet-background: var(--neutral-79);
+  --mobile-alert-background-default: var(--neutral-79);
+  --mobile-coachmark-background-default: var(--neutral-79);
+  --mobile-floating-accessory-background: var(--neutral-79);
+  --mobile-coachmark-border-default: hsl(var(--opacity-12-hsl) / 0.12156862745098039);
+  --mobile-segmented-control-background: hsl(var(--opacity-12-hsl) / 0.12156862745098039);
+  --mobile-segmented-control-indicator-background: hsl(var(--opacity-20-hsl) / 0.2);
+  --mobile-header-border: hsl(var(--opacity-44-hsl) / 0.4392156862745098);
+  --mobile-header-icon-default: var(--neutral-2);
+  --mobile-chatinput-background-default: var(--neutral-79);
+  --mobile-chatinput-background-active: var(--neutral-79);
+  --mobile-chatinput-border-default: hsl(var(--opacity-4-hsl) / 0.0392156862745098);
+  --mobile-chatinput-border-active: hsl(var(--opacity-12-hsl) / 0.12156862745098039);
+  --mobile-floatingbar-background: var(--neutral-79);
+  --mobile-floatingbar-background-higher: var(--neutral-76);
+  --mobile-toast-background-default: var(--neutral-73);
+  --tab-bar-background: var(--neutral-82);
+  --card-background-default: var(--neutral-79);
+  --card-border-default: hsl(var(--opacity-12-hsl) / 0.12156862745098039);
+  --card-secondary-background-default: hsl(var(--opacity-12-hsl) / 0.12156862745098039);
+  --card-secondary-background-active: hsl(var(--opacity-20-hsl) / 0.2);
+  --mobile-channel-item-background-selected: hsl(var(--opacity-20-hsl) / 0.2);
+  --mobile-unreadbar-text-default: var(--neutral-23);
+  --mobile-embed-background-default: var(--neutral-79);
+  --mobile-voice-panel-background: var(--neutral-92);
+}

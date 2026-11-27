@@ -4,6 +4,7 @@ import {
   getThemeClasses,
   type ManaDensity,
   type ManaTheme,
+  type ManaPlatform,
 } from "@mana/tokens";
 import { cx, DEFAULT_MANA_I18N, type ManaI18nStrings } from "@mana/core";
 
@@ -40,6 +41,8 @@ export interface ManaProviderProps {
   theme?: ManaTheme;
   density?: ManaDensity;
   highContrast?: boolean;
+  /** Metric set: "auto" detects touch devices (default), or force "mobile" / "desktop". */
+  platform?: ManaPlatform;
   locale?: string;
   saturation?: number;
   i18n?: Partial<ManaI18nStrings>;
@@ -53,6 +56,7 @@ export function ManaProvider({
   theme = "dark",
   density = "default",
   highContrast = false,
+  platform = "auto",
   locale = "en-US",
   saturation = 1,
   i18n,
@@ -75,11 +79,12 @@ export function ManaProvider({
         theme: effectiveTheme,
         density: effectiveDensity,
         highContrast: effectiveHC,
+        platform,
         saturation: effectiveSat,
         reducedMotion: effectiveReducedMotion,
       });
     }
-  }, [applyToDocument, effectiveTheme, effectiveDensity, effectiveHC, effectiveSat, effectiveReducedMotion]);
+  }, [applyToDocument, effectiveTheme, effectiveDensity, effectiveHC, effectiveSat, effectiveReducedMotion, platform]);
 
   const ctxValue = useMemo<ManaContextValue>(
     () => ({
@@ -101,6 +106,7 @@ export function ManaProvider({
         data-theme={effectiveTheme}
         data-density={effectiveDensity}
         data-high-contrast={effectiveHC ? "true" : undefined}
+        data-mana-platform={platform === "auto" ? undefined : platform}
         className={cx(
           (effectiveTheme === "darker" || effectiveTheme === "midnight") && "theme-dark",
           `theme-${effectiveTheme}`,
