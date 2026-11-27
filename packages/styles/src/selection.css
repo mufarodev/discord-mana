@@ -369,7 +369,7 @@
   transition-timing-function: var(--motion-spring-subtle);
 }
 
-.mana-tab-item:hover:not(:disabled) {
+.mana-tab-item:hover:not(:disabled):not([aria-disabled="true"]) {
   color: var(--text-default);
 }
 
@@ -383,7 +383,8 @@
   outline-offset: 2px;
 }
 
-.mana-tab-item:disabled {
+.mana-tab-item:disabled,
+.mana-tab-item[aria-disabled="true"] {
   opacity: 0.5;
   cursor: not-allowed;
 }

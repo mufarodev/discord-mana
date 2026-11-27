@@ -671,12 +671,12 @@
 .lookLink_9OQtot.sizeMin_9OQtot .contents_9OQtot {
     display: inline
 }
-&.theme-dark .lookLink_9OQtot.colorLink_9OQtot,
-&.theme-dark .lookLink_9OQtot.colorPrimary_9OQtot {
+.theme-dark .lookLink_9OQtot.colorLink_9OQtot,
+.theme-dark .lookLink_9OQtot.colorPrimary_9OQtot {
     color: var(--brand-360)
 }
-&.theme-dark .lookLink_9OQtot.colorLink_9OQtot:hover .contents_9OQtot,
-&.theme-dark .lookLink_9OQtot.colorPrimary_9OQtot:hover .contents_9OQtot {
+.theme-dark .lookLink_9OQtot.colorLink_9OQtot:hover .contents_9OQtot,
+.theme-dark .lookLink_9OQtot.colorPrimary_9OQtot:hover .contents_9OQtot {
     --button--underline-color: var(--brand-360)
 }
 .lookBlank_9OQtot,

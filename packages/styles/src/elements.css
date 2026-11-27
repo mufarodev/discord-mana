@@ -1,0 +1,115 @@
+mana-provider,
+mana-heading,
+mana-field,
+mana-fieldset,
+mana-gradient,
+mana-graphic,
+mana-checkbox-group,
+mana-radio-group,
+mana-text-input,
+mana-text-area,
+mana-search-bar,
+mana-number-input,
+mana-slider,
+mana-listbox,
+mana-tabs,
+mana-global-banner,
+mana-inline-notice,
+mana-progress-bar,
+mana-divider,
+mana-card,
+mana-scroller,
+mana-table,
+mana-app-shell,
+mana-app-top-bar,
+mana-app-status-bar,
+mana-app-sidebar,
+mana-header-bar,
+mana-guild-rail,
+mana-channel-sidebar,
+mana-user-dock,
+mana-member-list,
+mana-message-divider,
+mana-message-list,
+mana-message,
+mana-message-composer,
+mana-embed {
+  display: block;
+  box-sizing: border-box;
+}
+
+mana-text {
+  display: inline;
+  box-sizing: border-box;
+}
+
+mana-text[line-clamp] {
+  display: block;
+}
+
+mana-stack {
+  display: flex;
+  box-sizing: border-box;
+}
+
+mana-badge,
+mana-chip,
+mana-indicator-dot,
+mana-button,
+mana-text-button,
+mana-toggle-button,
+mana-toggle-icon-button,
+mana-icon-button,
+mana-close-button,
+mana-checkbox,
+mana-switch,
+mana-tag,
+mana-countdown,
+mana-spinner,
+mana-anchor,
+mana-number-badge,
+mana-progress-circle,
+mana-app-tag,
+mana-server-tag,
+mana-tooltip,
+mana-popover,
+mana-menu {
+  display: inline-flex;
+  box-sizing: border-box;
+}
+
+mana-select,
+mana-combobox,
+mana-calendar,
+mana-range-calendar,
+mana-date-picker {
+  display: inline-flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+mana-button-group,
+mana-toolbar,
+mana-toolbar-group,
+mana-tag-group {
+  display: flex;
+  box-sizing: border-box;
+}
+
+mana-toolbar-separator {
+  display: block;
+  align-self: stretch;
+  box-sizing: border-box;
+}
+
+mana-modal,
+mana-confirm-modal,
+mana-layer-modal,
+mana-settings-modal,
+mana-toast-container {
+  display: contents;
+}
+
+mana-hidden-visually {
+  display: inline-block;
+}

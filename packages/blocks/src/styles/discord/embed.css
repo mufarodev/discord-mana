@@ -1754,21 +1754,21 @@
 .theme-light .topicsPillMiddle_j9Vvzj:hover {
     background-color: var(--background-base-lower)
 }
-&.background-opacity-high .messageGroupBlocked_j9Vvzj,
-&.background-opacity-low .messageGroupBlocked_j9Vvzj,
-&.background-opacity-medium .messageGroupBlocked_j9Vvzj {
+.background-opacity-high .messageGroupBlocked_j9Vvzj,
+.background-opacity-low .messageGroupBlocked_j9Vvzj,
+.background-opacity-medium .messageGroupBlocked_j9Vvzj {
     background-color: hsl(var(--primary-600-hsl)/.3);
     border-color: hsl(var(--primary-630-hsl)/.2)
 }
-&.background-opacity-high .messageGroupBlocked_j9Vvzj .messageGroupBlockedBtn_j9Vvzj,
-&.background-opacity-low .messageGroupBlocked_j9Vvzj .messageGroupBlockedBtn_j9Vvzj,
-&.background-opacity-medium .messageGroupBlocked_j9Vvzj .messageGroupBlockedBtn_j9Vvzj {
+.background-opacity-high .messageGroupBlocked_j9Vvzj .messageGroupBlockedBtn_j9Vvzj,
+.background-opacity-low .messageGroupBlocked_j9Vvzj .messageGroupBlockedBtn_j9Vvzj,
+.background-opacity-medium .messageGroupBlocked_j9Vvzj .messageGroupBlockedBtn_j9Vvzj {
     background-color: transparent;
     color: var(--primary-100)
 }
-&.background-opacity-high .messageGroupBlocked_j9Vvzj .messageGroupBlockedBtn_j9Vvzj:hover,
-&.background-opacity-low .messageGroupBlocked_j9Vvzj .messageGroupBlockedBtn_j9Vvzj:hover,
-&.background-opacity-medium .messageGroupBlocked_j9Vvzj .messageGroupBlockedBtn_j9Vvzj:hover {
+.background-opacity-high .messageGroupBlocked_j9Vvzj .messageGroupBlockedBtn_j9Vvzj:hover,
+.background-opacity-low .messageGroupBlocked_j9Vvzj .messageGroupBlockedBtn_j9Vvzj:hover,
+.background-opacity-medium .messageGroupBlocked_j9Vvzj .messageGroupBlockedBtn_j9Vvzj:hover {
     background: hsl(var(--primary-600-hsl)/.4)
 }
 .background-opacity-low .divider_j9Vvzj:not(.dividerRed_j9Vvzj) {

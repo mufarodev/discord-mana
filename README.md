@@ -10,7 +10,7 @@ Mana design system monorepo implementing Discord's tokens, component primitives,
 | [`@mana/styles`](packages/styles) | Component stylesheets layered on top of `@mana/tokens`. |
 | [`@mana/core`](packages/core) | Framework-agnostic utilities, floating positioning, focus management, calendar math, and toast store. |
 | [`@mana/react`](packages/react) | React component library (primitives, buttons, inputs, selection controls, overlays, modals, toasts, Rive expressive buttons, and 640+ icons). |
-| [`@mana/elements`](packages/elements) | Custom Elements / Web Components wrappers for Mana controls. |
+| [`@mana/elements`](packages/elements) | Framework-agnostic Web Components (`mana-*`) with full parity for `@mana/react` and `@mana/blocks`, plus standard CSS entrypoint (`@mana/elements/css`). |
 | [`@mana/blocks`](packages/blocks) | Composite application blocks: `AppShell`, `GuildRail`, `ChannelSidebar`, `UserDock`, `HeaderBar`, `MemberList`, `Message`, `MessageComposer`, `Embed`, `ComponentsV2`, `ServerTag`, `AppTag`, `SettingsModal`, and `Markdown`. |
 | [`@mana/playground`](apps/playground) | Interactive Vite playground showcasing all Mana components, blocks, Canary collections, and the icon gallery. |
 

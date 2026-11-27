@@ -212,12 +212,12 @@
   transition: background-color 200ms ease, border-color 200ms ease;
 }
 
-[data-mana-component="switch"]:hover:not(:disabled):not([data-checked="true"]) {
+[data-mana-component="switch"]:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled="true"]):not([data-checked="true"]) {
   background-color: var(--switch-background-hover);
   border-color: var(--switch-border-hover);
 }
 
-[data-mana-component="switch"]:active:not(:disabled) {
+[data-mana-component="switch"]:active:not(:disabled):not([aria-disabled="true"]):not([data-disabled="true"]) {
   background-color: var(--switch-background-active);
 }
 
@@ -227,8 +227,8 @@
   border-color: var(--switch-border-selected-default);
 }
 
-[data-mana-component="switch"][data-checked="true"]:hover:not(:disabled),
-[data-mana-component="switch"][aria-checked="true"]:hover:not(:disabled) {
+[data-mana-component="switch"][data-checked="true"]:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled="true"]),
+[data-mana-component="switch"][aria-checked="true"]:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled="true"]) {
   background-color: var(--switch-background-selected-hover);
   border-color: var(--switch-border-selected-hover);
 }
@@ -238,7 +238,8 @@
   outline-offset: 2px;
 }
 
-[data-mana-component="switch"][data-disabled="true"] {
+[data-mana-component="switch"][data-disabled="true"],
+[data-mana-component="switch"][aria-disabled="true"] {
   opacity: 0.5;
   cursor: not-allowed;
 }

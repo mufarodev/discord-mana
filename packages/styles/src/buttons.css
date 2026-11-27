@@ -34,8 +34,8 @@
   transition: background-color 50ms ease-in, color 50ms ease-in, border-color 50ms ease-in, opacity 50ms ease-in;
 }
 
-[data-mana-component="button"]:hover:not(:disabled),
-[data-mana-component="toggle-button"]:hover:not(:disabled) {
+[data-mana-component="button"]:hover:not(:disabled):not([aria-disabled="true"]),
+[data-mana-component="toggle-button"]:hover:not(:disabled):not([aria-disabled="true"]) {
   transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out, opacity 150ms ease-out;
 }
 
@@ -50,8 +50,11 @@
 [data-mana-component="button"]:disabled,
 [data-mana-component="button"][aria-disabled="true"],
 [data-mana-component="toggle-button"]:disabled,
+[data-mana-component="toggle-button"][aria-disabled="true"],
 [data-mana-component="toggle-icon-button"]:disabled,
-[data-mana-component="text-button"]:disabled {
+[data-mana-component="toggle-icon-button"][aria-disabled="true"],
+[data-mana-component="text-button"]:disabled,
+[data-mana-component="text-button"][aria-disabled="true"] {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -143,11 +146,11 @@
   border-color: var(--control-primary-border-default);
   color: var(--control-primary-text-default);
 }
-[data-mana-component="button"][data-variant="primary"]:hover:not(:disabled) {
+[data-mana-component="button"][data-variant="primary"]:hover:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--control-primary-background-hover);
   border-color: var(--control-primary-border-hover);
 }
-[data-mana-component="button"][data-variant="primary"]:active:not(:disabled) {
+[data-mana-component="button"][data-variant="primary"]:active:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--control-primary-background-active);
   border-color: var(--control-primary-border-active);
 }
@@ -158,13 +161,13 @@
   border-color: var(--control-secondary-border-default);
   color: var(--control-secondary-text-default);
 }
-[data-mana-component="button"][data-variant="secondary"]:hover:not(:disabled),
-[data-mana-component="button"][data-variant="togglebutton"]:hover:not(:disabled) {
+[data-mana-component="button"][data-variant="secondary"]:hover:not(:disabled):not([aria-disabled="true"]),
+[data-mana-component="button"][data-variant="togglebutton"]:hover:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--control-secondary-background-hover);
   border-color: var(--control-secondary-border-hover);
 }
-[data-mana-component="button"][data-variant="secondary"]:active:not(:disabled),
-[data-mana-component="button"][data-variant="togglebutton"]:active:not(:disabled) {
+[data-mana-component="button"][data-variant="secondary"]:active:not(:disabled):not([aria-disabled="true"]),
+[data-mana-component="button"][data-variant="togglebutton"]:active:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--control-secondary-background-active);
   border-color: var(--control-secondary-border-active);
 }
@@ -190,7 +193,7 @@
   border-color: var(--__toggle-control-border-default);
   color: var(--__toggle-control-color-default);
 }
-[data-mana-component="toggle-button"]:hover:not(:disabled) {
+[data-mana-component="toggle-button"]:hover:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--__toggle-control-background-hover);
   border-color: var(--__toggle-control-border-hover);
   color: var(--__toggle-control-color-hover);
@@ -200,17 +203,17 @@
   border-color: var(--__toggle-control-border-selected);
   color: var(--__toggle-control-color-selected);
 }
-[data-mana-component="toggle-button"][aria-pressed="true"]:hover:not(:active):not(:disabled) {
+[data-mana-component="toggle-button"][aria-pressed="true"]:hover:not(:active):not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--__toggle-control-background-selected-hover);
   border-color: var(--__toggle-control-border-selected-hover);
   color: var(--__toggle-control-color-selected-hover);
 }
-[data-mana-component="toggle-button"]:active:not(:disabled) {
+[data-mana-component="toggle-button"]:active:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--__toggle-control-background-active);
   border-color: var(--__toggle-control-border-active);
   color: var(--__toggle-control-color-active);
 }
-[data-mana-component="toggle-button"][aria-pressed="true"]:active:not(:disabled) {
+[data-mana-component="toggle-button"][aria-pressed="true"]:active:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--__toggle-control-background-selected-active);
 }
 
@@ -219,11 +222,11 @@
   border-color: var(--control-critical-primary-border-default);
   color: var(--control-critical-primary-text-default);
 }
-[data-mana-component="button"][data-variant="critical-primary"]:hover:not(:disabled) {
+[data-mana-component="button"][data-variant="critical-primary"]:hover:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--control-critical-primary-background-hover);
   border-color: var(--control-critical-primary-border-hover);
 }
-[data-mana-component="button"][data-variant="critical-primary"]:active:not(:disabled) {
+[data-mana-component="button"][data-variant="critical-primary"]:active:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--control-critical-primary-background-active);
   border-color: var(--control-critical-primary-border-active);
 }
@@ -233,11 +236,11 @@
   border-color: var(--control-critical-secondary-border-default);
   color: var(--control-critical-secondary-text-default);
 }
-[data-mana-component="button"][data-variant="critical-secondary"]:hover:not(:disabled) {
+[data-mana-component="button"][data-variant="critical-secondary"]:hover:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--control-critical-secondary-background-hover);
   border-color: var(--control-critical-secondary-border-hover);
 }
-[data-mana-component="button"][data-variant="critical-secondary"]:active:not(:disabled) {
+[data-mana-component="button"][data-variant="critical-secondary"]:active:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--control-critical-secondary-background-active);
 }
 
@@ -246,11 +249,11 @@
   border-color: var(--control-connected-border-default);
   color: var(--control-connected-text-default);
 }
-[data-mana-component="button"][data-variant="active"]:hover:not(:disabled) {
+[data-mana-component="button"][data-variant="active"]:hover:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--control-connected-background-hover);
   border-color: var(--control-connected-border-hover);
 }
-[data-mana-component="button"][data-variant="active"]:active:not(:disabled) {
+[data-mana-component="button"][data-variant="active"]:active:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--control-connected-background-active);
 }
 
@@ -259,10 +262,10 @@
   border-color: var(--control-overlay-primary-border-default);
   color: var(--control-overlay-primary-text-default);
 }
-[data-mana-component="button"][data-variant="overlay-primary"]:hover:not(:disabled) {
+[data-mana-component="button"][data-variant="overlay-primary"]:hover:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--control-overlay-primary-background-hover);
 }
-[data-mana-component="button"][data-variant="overlay-primary"]:active:not(:disabled) {
+[data-mana-component="button"][data-variant="overlay-primary"]:active:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--control-overlay-primary-background-active);
 }
 
@@ -271,10 +274,10 @@
   border-color: var(--control-overlay-secondary-border-default);
   color: var(--control-overlay-secondary-text-default);
 }
-[data-mana-component="button"][data-variant="overlay-secondary"]:hover:not(:disabled) {
+[data-mana-component="button"][data-variant="overlay-secondary"]:hover:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--control-overlay-secondary-background-hover);
 }
-[data-mana-component="button"][data-variant="overlay-secondary"]:active:not(:disabled) {
+[data-mana-component="button"][data-variant="overlay-secondary"]:active:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--control-overlay-secondary-background-active);
 }
 
@@ -349,13 +352,13 @@
   border-color: transparent;
   color: var(--interactive-icon-default);
 }
-[data-mana-component="button"][data-variant="icon-only"]:hover:not(:disabled),
-[data-mana-component="button"][data-variant="input-accessory"]:hover:not(:disabled) {
+[data-mana-component="button"][data-variant="icon-only"]:hover:not(:disabled):not([aria-disabled="true"]),
+[data-mana-component="button"][data-variant="input-accessory"]:hover:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--background-mod-subtle);
   color: var(--interactive-icon-hover);
 }
-[data-mana-component="button"][data-variant="icon-only"]:active:not(:disabled),
-[data-mana-component="button"][data-variant="input-accessory"]:active:not(:disabled) {
+[data-mana-component="button"][data-variant="icon-only"]:active:not(:disabled):not([aria-disabled="true"]),
+[data-mana-component="button"][data-variant="input-accessory"]:active:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--background-mod-normal);
   color: var(--interactive-icon-active);
 }
@@ -391,7 +394,7 @@
 [data-mana-component="text-button"][data-variant="secondary"] { color: var(--text-strong); }
 [data-mana-component="text-button"][data-variant="always-white"] { color: var(--white); }
 [data-mana-component="text-button"][data-variant="critical"] { color: var(--text-feedback-critical); }
-[data-mana-component="text-button"]:hover:not(:disabled) { text-decoration: underline; }
+[data-mana-component="text-button"]:hover:not(:disabled):not([aria-disabled="true"]) { text-decoration: underline; }
 [data-mana-component="text-button"]:focus:not(:focus-visible) { outline: none; }
 
 [data-mana-component="toggle-icon-button"] {
@@ -461,7 +464,7 @@
   --__toggle-control-border-active: var(--control-icon-only-border-active);
   --__toggle-control-background-selected-active: var(--control-icon-only-background-active);
 }
-[data-mana-component="toggle-icon-button"]:hover:not(:disabled) {
+[data-mana-component="toggle-icon-button"]:hover:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--__toggle-control-background-hover);
   border-color: var(--__toggle-control-border-hover);
   color: var(--__toggle-control-color-hover);
@@ -472,17 +475,17 @@
   border-color: var(--__toggle-control-border-selected);
   color: var(--__toggle-control-color-selected);
 }
-[data-mana-component="toggle-icon-button"][aria-pressed="true"]:hover:not(:active):not(:disabled) {
+[data-mana-component="toggle-icon-button"][aria-pressed="true"]:hover:not(:active):not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--__toggle-control-background-selected-hover);
   border-color: var(--__toggle-control-border-selected-hover);
   color: var(--__toggle-control-color-selected-hover);
 }
-[data-mana-component="toggle-icon-button"]:active:not(:disabled) {
+[data-mana-component="toggle-icon-button"]:active:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--__toggle-control-background-active);
   border-color: var(--__toggle-control-border-active);
   color: var(--__toggle-control-color-active);
 }
-[data-mana-component="toggle-icon-button"][aria-pressed="true"]:active:not(:disabled) {
+[data-mana-component="toggle-icon-button"][aria-pressed="true"]:active:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--__toggle-control-background-selected-active);
 }
 [data-mana-component="toggle-icon-button"]:focus:not(:focus-visible) { outline: none; }
