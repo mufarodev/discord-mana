@@ -1,12 +1,31 @@
-import { useMemo, useState } from "react";
-import hljs from "highlight.js/lib/common";
+import { useEffect, useMemo, useState } from "react";
 import { CheckmarkLargeIcon, CopyIcon, Tooltip } from "@mana/react";
 
+type HljsLike = {
+  getLanguage(name: string): unknown;
+  highlight(code: string, opts: { language: string; ignoreIllegals?: boolean }): { value: string };
+};
+
+let hljsInstance: HljsLike | null = null;
+let hljsLoadPromise: Promise<HljsLike | null> | null = null;
+
+function loadHljs(): Promise<HljsLike | null> {
+  if (hljsInstance) return Promise.resolve(hljsInstance);
+  hljsLoadPromise ??= import("highlight.js/lib/common")
+    .then((mod) => {
+      hljsInstance = (mod.default ?? mod) as HljsLike;
+      return hljsInstance;
+    })
+    .catch(() => null);
+  return hljsLoadPromise;
+}
+
 const ALIASES: Record<string, string> = { "c#": "csharp", "c-sharp": "csharp", "c++": "cpp", "f#": "fsharp", jsx: "javascript", sh: "bash", zsh: "bash", shell: "bash", console: "bash", yml: "yaml", rs: "rust", kt: "kotlin", tf: "hcl", html: "xml", vue: "xml", svelte: "xml" };
-const normalizeLang = (lang?: string | null) => {
+const normalizeLang = (lang?: string | null, hljs?: HljsLike | null) => {
   const l = lang?.toLowerCase();
   if (!l || !/^[a-z0-9_+\-.#]+$/.test(l)) return undefined;
   const mapped = ALIASES[l] ?? l;
+  if (!hljs) return mapped;
   return hljs.getLanguage(mapped) ? mapped : undefined;
 };
 
@@ -38,12 +57,22 @@ function AnsiCode({ code }: { code: string }) {
 
 export function CodeBlock({ code, lang }: { code: string; lang?: string | null }) {
   const [copied, setCopied] = useState(false);
+  const [hljs, setHljs] = useState<HljsLike | null>(() => hljsInstance);
   const trimmed = code.replace(/\n$/, "");
-  const language = normalizeLang(lang);
+  const isAnsi = lang?.toLowerCase() === "ansi";
+  useEffect(() => {
+    if (hljs || isAnsi || !lang || trimmed.length > 10_000) return;
+    let active = true;
+    void loadHljs().then((mod) => {
+      if (active && mod) setHljs(mod);
+    });
+    return () => { active = false; };
+  }, [hljs, isAnsi, lang, trimmed.length]);
+  const language = normalizeLang(lang, hljs);
   const html = useMemo(() => {
-    if (lang?.toLowerCase() === "ansi" || trimmed.length > 10_000) return null;
-    return language ? hljs.highlight(trimmed, { language, ignoreIllegals: true }).value : null;
-  }, [trimmed, lang, language]);
+    if (isAnsi || trimmed.length > 10_000 || !hljs || !language) return null;
+    return hljs.highlight(trimmed, { language, ignoreIllegals: true }).value;
+  }, [trimmed, isAnsi, hljs, language]);
   const copy = () => {
     void navigator.clipboard?.writeText(trimmed).then(() => {
       setCopied(true);

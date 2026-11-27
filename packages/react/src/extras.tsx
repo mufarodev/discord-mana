@@ -14,11 +14,11 @@ export const SpinnerTypes = {
 export type SpinnerType = (typeof SpinnerTypes)[keyof typeof SpinnerTypes];
 
 function usePrefersReducedMotion() {
-  const query = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)");
-  const [reduced, setReduced] = useState(() => !!query() && (query() as MediaQueryList).matches);
+  const [reduced, setReduced] = useState(false);
   useEffect(() => {
-    const q = query();
-    if (!q) return;
+    if (typeof matchMedia === "undefined") return;
+    const q = matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(q.matches);
     const onChange = () => setReduced(q.matches);
     q.addEventListener("change", onChange);
     return () => q.removeEventListener("change", onChange);

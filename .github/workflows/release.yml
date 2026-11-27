@@ -74,10 +74,13 @@ jobs:
         run: |
           mkdir -p release-assets
           cp packages/discord-mana/dist/cdn/mana.min.css release-assets/
+          cp packages/discord-mana/dist/cdn/mana-base.min.css release-assets/
           cp packages/discord-mana/dist/cdn/mana-blocks.min.css release-assets/
           cp packages/discord-mana/dist/cdn/mana-elements.min.js release-assets/
           cp packages/discord-mana/dist/cdn/mana-elements.min.js.map release-assets/
           cp packages/discord-mana/dist/tokens.json release-assets/mana-tokens.json
+          cp packages/discord-mana/dist/custom-elements.json release-assets/
+          cp packages/discord-mana/dist/vscode.html-custom-data.json release-assets/
 
       - name: Publish to npm via Trusted Publishing (OIDC)
         if: ${{ github.event_name == 'push' || inputs.publish_npm }}

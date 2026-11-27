@@ -1,6 +1,9 @@
 # discord-mana
 
-Mana design system monorepo implementing Discord's tokens, standard CSS, 77 framework-agnostic Web Components, React components & 640+ icons, composite UI blocks, and an interactive playground.
+Mana design system monorepo implementing Discord's tokens, standard CSS, 77 framework-agnostic Web Components, React components & 640+ tree-shakeable icons, composite UI blocks, and an interactive playground.
+
+- **Live Playground**: https://mufarodev.github.io/discord-mana/
+- **npm Package**: https://www.npmjs.com/package/discord-mana-ui
 
 ## Install (`discord-mana-ui`)
 
@@ -13,25 +16,27 @@ pnpm add discord-mana-ui
 Or use directly in plain HTML via CDN (no bundler required):
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/discord-mana-ui/dist/cdn/mana.min.css" />
+<!-- All themes or slim base + single theme -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/discord-mana-ui/dist/cdn/mana-base.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/discord-mana-ui/dist/cdn/themes/dark.min.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/discord-mana-ui/dist/cdn/mana-blocks.min.css" />
 <script src="https://cdn.jsdelivr.net/npm/discord-mana-ui/dist/cdn/mana-elements.min.js"></script>
 ```
 
-See [packages/discord-mana/README.md](packages/discord-mana/README.md) for full React, Web Components, CSS, and subpath export examples.
+See [packages/discord-mana/README.md](packages/discord-mana/README.md) for React, Next.js/SSR, modular per-theme CSS, Web Components, and IDE autocomplete setup (`custom-elements.json`, VS Code custom data, JSX types).
 
 ## Workspace Packages
 
 | Package | Description |
 | --- | --- |
-| [`discord-mana-ui`](packages/discord-mana) | Publishable umbrella package bundling all subpath exports (`/css`, `/blocks.css`, `/tokens`, `/core`, `/elements`, `/react`, `/blocks`) and standalone minified CDN assets. |
+| [`discord-mana-ui`](packages/discord-mana) | Publishable umbrella package bundling all subpath exports (`/css`, `/css/base`, `/css/themes/*`, `/blocks.css`, `/tokens`, `/core`, `/elements`, `/elements/jsx`, `/icons`, `/react`, `/blocks`), IDE manifests, and standalone minified CDN assets. |
 | [`@mana/tokens`](packages/tokens) | CSS custom properties and JSON design tokens (`dark`/`ash`, `light`, `darker`, `midnight`/`onyx` themes, density scales, high contrast, typography, and motion). |
 | [`@mana/styles`](packages/styles) | Standard flat component stylesheets and custom-element host defaults layered on top of `@mana/tokens`. |
 | [`@mana/core`](packages/core) | Framework-agnostic utilities, floating positioning, focus management, calendar math, and toast store. |
-| [`@mana/react`](packages/react) | React component library (primitives, buttons, inputs, selection controls, overlays, modals, toasts, Rive expressive buttons, and 640+ icons). |
+| [`@mana/react`](packages/react) | React component library (primitives, buttons, inputs, selection controls, overlays, modals, toasts, Rive expressive buttons, and 640+ tree-shakeable icons). |
 | [`@mana/elements`](packages/elements) | Framework-agnostic Web Components (`mana-*`) with full parity for `@mana/react` and `@mana/blocks`, plus standard CSS entrypoint (`@mana/elements/css`). |
 | [`@mana/blocks`](packages/blocks) | Composite application blocks: `AppShell`, `GuildRail`, `ChannelSidebar`, `UserDock`, `HeaderBar`, `MemberList`, `Message`, `MessageComposer`, `Embed`, `ComponentsV2`, `ServerTag`, `AppTag`, `SettingsModal`, and `Markdown`. |
-| [`@mana/playground`](apps/playground) | Interactive Vite playground showcasing all Mana components, blocks, Canary collections, and the icon gallery. |
+| [`@mana/playground`](apps/playground) | Interactive Vite playground showcasing all Mana components, blocks, Canary collections, and the icon gallery (auto-deployed to GitHub Pages). |
 
 ## Development
 
@@ -56,7 +61,7 @@ pnpm fetch:markdown  # Download the markdown WASM parser asset
 
 ## Releasing
 
-Push a semver tag to publish `discord-mana-ui` to npm via GitHub Actions Trusted Publishing (OIDC, no stored `NPM_TOKEN`) and attach the prebuilt CDN bundles (`mana.min.css`, `mana-blocks.min.css`, `mana-elements.min.js`, `mana-tokens.json`, and `.tgz`) to a GitHub Release:
+Push a semver tag to publish `discord-mana-ui` to npm via GitHub Actions Trusted Publishing (OIDC, no stored `NPM_TOKEN`) and attach the prebuilt CDN bundles and manifests to a GitHub Release:
 
 ```bash
 git tag v0.1.1

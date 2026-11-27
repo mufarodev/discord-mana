@@ -2,11 +2,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, transformWithEsbuild } from "vite";
+import { generateCustomElementsArtifacts } from "./generate-cem.mjs";
 
 const PKG_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(PKG_DIR, "../..");
 const DIST = path.join(PKG_DIR, "dist");
 const CDN = path.join(DIST, "cdn");
+const CSS_DIR = path.join(DIST, "css");
+const THEMES_DIR = path.join(CSS_DIR, "themes");
+const CDN_THEMES_DIR = path.join(CDN, "themes");
 
 const WORKSPACE_ALIASES = {
   "@mana/tokens/css": path.join(ROOT, "packages/tokens/css/index.css"),
@@ -16,6 +20,8 @@ const WORKSPACE_ALIASES = {
   "@mana/core": path.join(ROOT, "packages/core/src/index.ts"),
   "@mana/elements/css": path.join(ROOT, "packages/elements/src/styles.css"),
   "@mana/elements": path.join(ROOT, "packages/elements/src/index.ts"),
+  "@mana/react/icons.all": path.join(ROOT, "packages/react/src/icons.all.tsx"),
+  "@mana/react/icons": path.join(ROOT, "packages/react/src/icons.tsx"),
   "@mana/react": path.join(ROOT, "packages/react/src/index.ts"),
   "@mana/blocks/css": path.join(ROOT, "packages/blocks/src/styles/blocks.css"),
   "@mana/blocks": path.join(ROOT, "packages/blocks/src/index.ts"),
@@ -31,6 +37,8 @@ const EXTERNALS = [
   "@rive-app/canvas-single",
   "highlight.js",
 ];
+
+const CLIENT_ENTRIES = new Set(["index", "elements", "react", "blocks"]);
 
 function isExternal(id) {
   return EXTERNALS.some((ext) => id === ext || id.startsWith(`${ext}/`));
@@ -62,6 +70,7 @@ function inlineCssImports(entryFile, seen = new Set()) {
 }
 
 async function writeCssBundle(outPath, entryFiles, minify = false) {
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
   const seen = new Set();
   const combined = entryFiles.map((f) => inlineCssImports(f, seen)).join("\n");
   if (!minify) {
@@ -75,7 +84,7 @@ async function writeCssBundle(outPath, entryFiles, minify = false) {
   fs.writeFileSync(outPath, result.code);
 }
 
-function copyDtsTree(srcDir, destDir, pkgName, allPkgs) {
+function copyDtsTree(srcDir, destDir, allPkgs) {
   if (!fs.existsSync(srcDir)) {
     throw new Error(`Missing built declarations at ${srcDir}. Run workspace package builds first.`);
   }
@@ -85,14 +94,16 @@ function copyDtsTree(srcDir, destDir, pkgName, allPkgs) {
     const dest = path.join(destDir, entry.name);
     if (entry.isDirectory()) {
       if (entry.name === "__tests__") continue;
-      copyDtsTree(src, dest, pkgName, allPkgs);
+      copyDtsTree(src, dest, allPkgs);
     } else if (entry.name.endsWith(".d.ts")) {
       let content = fs.readFileSync(src, "utf8");
       const relDepth = path.relative(path.dirname(dest), path.join(DIST, "types"));
       const base = relDepth === "" ? "." : relDepth.split(path.sep).join("/");
       for (const target of allPkgs) {
-        const re = new RegExp(`(["'])@mana/${target}(["'])`, "g");
-        content = content.replace(re, `$1${base}/${target}/index.js$2`);
+        const subRe = new RegExp(`(["'])@mana/${target}/([^"']+)(["'])`, "g");
+        content = content.replace(subRe, `$1${base}/${target}/$2.js$3`);
+        const rootRe = new RegExp(`(["'])@mana/${target}(["'])`, "g");
+        content = content.replace(rootRe, `$1${base}/${target}/index.js$2`);
       }
       fs.writeFileSync(dest, content);
     }
@@ -101,7 +112,8 @@ function copyDtsTree(srcDir, destDir, pkgName, allPkgs) {
 
 async function main() {
   fs.rmSync(DIST, { recursive: true, force: true });
-  fs.mkdirSync(CDN, { recursive: true });
+  fs.mkdirSync(CDN_THEMES_DIR, { recursive: true });
+  fs.mkdirSync(THEMES_DIR, { recursive: true });
 
   await build({
     root: PKG_DIR,
@@ -120,6 +132,7 @@ async function main() {
           tokens: path.join(PKG_DIR, "src/tokens.ts"),
           core: path.join(PKG_DIR, "src/core.ts"),
           elements: path.join(PKG_DIR, "src/elements.ts"),
+          icons: path.join(PKG_DIR, "src/icons.ts"),
           react: path.join(PKG_DIR, "src/react.ts"),
           blocks: path.join(PKG_DIR, "src/blocks.ts"),
         },
@@ -130,6 +143,7 @@ async function main() {
         output: {
           entryFileNames: "[name].js",
           chunkFileNames: "chunks/[name]-[hash].js",
+          banner: (chunk) => (chunk.isEntry && CLIENT_ENTRIES.has(chunk.name) ? '"use client";\n' : ""),
         },
       },
     },
@@ -154,7 +168,14 @@ async function main() {
     },
   });
 
-  const tokensEntry = path.join(ROOT, "packages/tokens/css/index.css");
+  const tokensCssDir = path.join(ROOT, "packages/tokens/css");
+  const tokensEntry = path.join(tokensCssDir, "index.css");
+  const tokensCoreEntries = [
+    path.join(tokensCssDir, "primitives.css"),
+    path.join(tokensCssDir, "density.css"),
+    path.join(tokensCssDir, "typography.css"),
+    path.join(tokensCssDir, "motion.css"),
+  ];
   const stylesEntry = path.join(ROOT, "packages/styles/src/index.css");
   const blocksEntry = path.join(ROOT, "packages/blocks/src/styles/blocks.css");
 
@@ -165,38 +186,73 @@ async function main() {
   await writeCssBundle(path.join(CDN, "mana.min.css"), [tokensEntry, stylesEntry], true);
   await writeCssBundle(path.join(CDN, "mana-blocks.min.css"), [blocksEntry], true);
 
+  await writeCssBundle(path.join(CSS_DIR, "tokens-core.css"), tokensCoreEntries, false);
+  await writeCssBundle(path.join(CSS_DIR, "base.css"), [...tokensCoreEntries, stylesEntry], false);
+  await writeCssBundle(path.join(CDN, "mana-base.min.css"), [...tokensCoreEntries, stylesEntry], true);
+
+  const themeFiles = [
+    ["dark", "theme-dark.css"],
+    ["darker", "theme-darker.css"],
+    ["light", "theme-light.css"],
+    ["midnight", "theme-midnight.css"],
+    ["high-contrast", "high-contrast.css"],
+  ];
+  for (const [name, file] of themeFiles) {
+    const srcFile = path.join(tokensCssDir, file);
+    await writeCssBundle(path.join(THEMES_DIR, `${name}.css`), [srcFile], false);
+    await writeCssBundle(path.join(CDN_THEMES_DIR, `${name}.min.css`), [srcFile], true);
+  }
+
   fs.copyFileSync(path.join(ROOT, "packages/tokens/json/tokens.json"), path.join(DIST, "tokens.json"));
 
   const pkgs = ["tokens", "core", "elements", "react", "blocks"];
   for (const p of pkgs) {
-    copyDtsTree(path.join(ROOT, `packages/${p}/dist`), path.join(DIST, `types/${p}`), p, pkgs);
+    copyDtsTree(path.join(ROOT, `packages/${p}/dist`), path.join(DIST, `types/${p}`), pkgs);
   }
+
+  const cemStats = generateCustomElementsArtifacts({ rootDir: ROOT, distDir: DIST });
 
   fs.writeFileSync(
     path.join(DIST, "index.d.ts"),
-    'export * from "./types/tokens/index.js";\nexport * from "./types/core/index.js";\nexport * from "./types/elements/index.js";\n',
+    'export * from "./types/tokens/index.js";\nexport * from "./types/core/index.js";\nexport * from "./types/elements/index.js";\nexport type {} from "./types/elements/tag-map.js";\n',
   );
   for (const p of pkgs) {
-    fs.writeFileSync(path.join(DIST, `${p}.d.ts`), `export * from "./types/${p}/index.js";\n`);
+    const extra = p === "elements" ? 'export type {} from "./types/elements/tag-map.js";\n' : "";
+    fs.writeFileSync(path.join(DIST, `${p}.d.ts`), `export * from "./types/${p}/index.js";\n${extra}`);
   }
+  fs.writeFileSync(
+    path.join(DIST, "icons.d.ts"),
+    'export * from "./types/react/icons.js";\nexport * from "./types/react/icons.all.js";\n',
+  );
 
   const summary = [
     "index.js",
     "tokens.js",
     "core.js",
     "elements.js",
+    "icons.js",
     "react.js",
     "blocks.js",
     "mana.css",
+    "css/base.css",
+    "css/themes/dark.css",
     "mana-blocks.css",
     "cdn/mana-elements.min.js",
     "cdn/mana.min.css",
+    "cdn/mana-base.min.css",
+    "cdn/themes/dark.min.css",
     "cdn/mana-blocks.min.css",
+    "custom-elements.json",
+    "vscode.html-custom-data.json",
+    "elements-jsx.d.ts",
   ].map((rel) => {
     const kb = (fs.statSync(path.join(DIST, rel)).size / 1024).toFixed(1);
-    return `  ${rel.padEnd(28)} ${kb} kB`;
+    return `  ${rel.padEnd(30)} ${kb} kB`;
   });
-  console.log("Built discord-mana-ui distribution:\n" + summary.join("\n"));
+  console.log(
+    `Built discord-mana-ui distribution (${cemStats.elementCount} custom elements, ${cemStats.attrCount} attrs, ${cemStats.eventCount} events):\n` +
+      summary.join("\n"),
+  );
 }
 
 main().catch((err) => {

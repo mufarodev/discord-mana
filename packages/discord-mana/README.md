@@ -1,6 +1,9 @@
 # discord-mana-ui
 
-Discord's Mana design system packaged as a single umbrella library: design tokens, standard CSS, 77 framework-agnostic Web Components, React components & 640+ icons, and composite UI blocks.
+Discord's Mana design system packaged as a single umbrella library: design tokens, modular standard CSS, 77 framework-agnostic Web Components, React components & 640+ tree-shakeable icons, composite UI blocks, and IDE autocomplete manifests.
+
+- **Live Playground**: https://mufarodev.github.io/discord-mana/
+- **Repository**: https://github.com/mufarodev/discord-mana
 
 ## Install
 
@@ -12,12 +15,16 @@ pnpm add discord-mana-ui
 
 ## Usage
 
-### React + Composite Blocks
+### React + Composite Blocks (Vite / Next.js App Router & SSR)
+
+All React and block entrypoints include `"use client"` directives and are SSR-safe; `discord-mana-ui/tokens`, `discord-mana-ui/core`, and `discord-mana-ui/icons` are also directly usable in React Server Components.
 
 ```tsx
-import "discord-mana-ui/css";
+import "discord-mana-ui/css/base";
+import "discord-mana-ui/css/themes/darker";
 import "discord-mana-ui/blocks.css";
 import { ManaProvider, Button } from "discord-mana-ui/react";
+import { SparklesIcon } from "discord-mana-ui/icons";
 import { AppShell, HeaderBar, MessageItem } from "discord-mana-ui/blocks";
 
 export function App() {
@@ -25,17 +32,20 @@ export function App() {
     <ManaProvider theme="darker">
       <AppShell header={<HeaderBar title="general" />}>
         <MessageItem author="Mufaro" timestamp="10:14 AM" content="Hello **Mana**!" />
-        <Button variant="primary" text="Send" />
+        <Button variant="primary" icon={SparklesIcon} text="Send" />
       </AppShell>
     </ManaProvider>
   );
 }
 ```
 
+> Use `import "discord-mana-ui/css"` if you want all 4 themes + high-contrast bundled together, or combine `discord-mana-ui/css/base` with individual theme stylesheets (`dark`, `darker`, `light`, `midnight`, `high-contrast`) to cut CSS size roughly in half.
+
 ### Web Components (Framework-Agnostic)
 
 ```ts
-import "discord-mana-ui/css";
+import "discord-mana-ui/css/base";
+import "discord-mana-ui/css/themes/darker";
 import "discord-mana-ui/blocks.css";
 import { registerManaElements } from "discord-mana-ui/elements";
 
@@ -55,7 +65,8 @@ registerManaElements();
 ### Plain HTML / CDN (No Build Step)
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/discord-mana-ui/dist/cdn/mana.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/discord-mana-ui/dist/cdn/mana-base.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/discord-mana-ui/dist/cdn/themes/darker.min.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/discord-mana-ui/dist/cdn/mana-blocks.min.css" />
 <script src="https://cdn.jsdelivr.net/npm/discord-mana-ui/dist/cdn/mana-elements.min.js"></script>
 
@@ -64,21 +75,39 @@ registerManaElements();
 </mana-provider>
 ```
 
-The CDN script automatically registers all `<mana-*>` custom elements and exposes `window.Mana` (including `Mana.showToast`, `Mana.applyThemeAttributes`, and `Mana.MANA_ELEMENTS`).
+The CDN script automatically registers all 77 `<mana-*>` custom elements and exposes `window.Mana` (including `Mana.showToast`, `Mana.applyThemeAttributes`, and `Mana.MANA_ELEMENTS`).
+
+### IDE Autocomplete & JSX Types for `<mana-*>`
+
+- **Custom Elements Manifest**: published at `customElements` (`discord-mana-ui/custom-elements.json`) for WebStorm, Storybook, and custom-element tooling.
+- **VS Code HTML autocomplete**: add to `.vscode/settings.json`:
+  ```json
+  {
+    "html.customData": ["./node_modules/discord-mana-ui/dist/vscode.html-custom-data.json"]
+  }
+  ```
+- **TypeScript JSX & DOM types**: importing `discord-mana-ui/elements` augments `HTMLElementTagNameMap`; add `import type {} from "discord-mana-ui/elements/jsx";` for typed `<mana-*>` JSX intrinsic elements in React/Preact/Solid.
 
 ## Subpath Exports
 
 | Export | Contents |
 | --- | --- |
 | `discord-mana-ui` | Tokens, core utilities, and Web Components |
-| `discord-mana-ui/css` | Standalone CSS bundle (tokens + component styles + custom-element defaults) |
-| `discord-mana-ui/tokens.css` | CSS custom properties and themes only |
+| `discord-mana-ui/css` | Full standalone CSS bundle (all themes + high-contrast + component styles) |
+| `discord-mana-ui/css/base` | Slim base CSS (primitives + density + typography + motion + component styles; pair with a theme) |
+| `discord-mana-ui/css/tokens-core` | Core tokens only (no themes or component styles) |
+| `discord-mana-ui/css/themes/*` | Individual themes: `dark`, `darker`, `light`, `midnight`, `high-contrast` |
+| `discord-mana-ui/tokens.css` | All CSS custom properties and themes |
 | `discord-mana-ui/styles.css` | Component styles only (bring your own tokens) |
 | `discord-mana-ui/blocks.css` | Composite blocks & chat stylesheets |
-| `discord-mana-ui/tokens` | Token constants and `applyThemeAttributes` |
+| `discord-mana-ui/tokens` | Token constants and `applyThemeAttributes` (RSC-safe) |
 | `discord-mana-ui/tokens.json` | Machine-readable JSON token bundle |
-| `discord-mana-ui/core` | Positioning, focus lock, calendar math, toast store |
-| `discord-mana-ui/elements` | 77 Web Components (`registerManaElements`) |
-| `discord-mana-ui/react` | React components and 640+ Mana icons |
+| `discord-mana-ui/core` | Positioning, focus lock, calendar math, toast store (RSC-safe) |
+| `discord-mana-ui/elements` | 77 Web Components (`registerManaElements`, SSR-safe) |
+| `discord-mana-ui/elements/jsx` | TypeScript JSX intrinsic element declarations for all 77 `<mana-*>` tags |
+| `discord-mana-ui/icons` | 640+ tree-shakeable SVG React icons (RSC-safe) |
+| `discord-mana-ui/react` | React components (`"use client"`, tree-shakeable icons) |
 | `discord-mana-ui/blocks` | `AppShell`, `SettingsModal`, `MessageItem`, `Embed`, `ComponentsV2`, `Markdown`, etc. |
-| `discord-mana-ui/cdn/*` | Pre-minified browser IIFE and CSS bundles |
+| `discord-mana-ui/custom-elements.json` | Custom Elements Manifest (schema 2.1.0) |
+| `discord-mana-ui/vscode.html-custom-data.json` | VS Code HTML Custom Data (version 1.1) |
+| `discord-mana-ui/cdn/*` | Pre-minified browser IIFE and CSS bundles (`mana.min.css`, `mana-base.min.css`, `themes/*.min.css`) |

@@ -112,7 +112,12 @@ export function nextUid(prefix = "mana"): string {
   return `${prefix}-${++uidSeq}`;
 }
 
-export abstract class ManaElement extends HTMLElement {
+const BaseHTMLElement: typeof HTMLElement =
+  typeof HTMLElement !== "undefined"
+    ? HTMLElement
+    : (class {} as unknown as typeof HTMLElement);
+
+export abstract class ManaElement extends BaseHTMLElement {
   protected mounted = false;
 
   connectedCallback(): void {
