@@ -555,3 +555,156 @@ export function MenuGroup({ label, children, className }: { label?: string; chil
 export function MenuSeparator({ className }: { className?: string }) {
   return <div role="separator" className={cx("mana-menu-separator", className)} />;
 }
+
+export interface CollapsibleProps {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  title?: React.ReactNode;
+  subtitle?: React.ReactNode;
+  trailing?: React.ReactNode;
+  disabled?: boolean;
+  variant?: "default" | "card" | "flush";
+  renderTrigger?: (state: { open: boolean; toggle: () => void; disabled: boolean }) => React.ReactNode;
+  children?: React.ReactNode;
+  className?: string;
+}
+
+export function Collapsible({
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
+  title,
+  subtitle,
+  trailing,
+  disabled = false,
+  variant = "default",
+  renderTrigger,
+  children,
+  className,
+}: CollapsibleProps) {
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const isOpen = controlledOpen ?? internalOpen;
+  const contentId = React.useId();
+
+  const toggle = () => {
+    if (disabled) return;
+    const next = !isOpen;
+    if (controlledOpen === undefined) setInternalOpen(next);
+    onOpenChange?.(next);
+  };
+
+  return (
+    <div
+      data-mana-component="collapsible"
+      data-variant={variant}
+      data-open={isOpen ? "true" : "false"}
+      data-disabled={disabled ? "true" : undefined}
+      className={className}
+    >
+      {renderTrigger ? (
+        renderTrigger({ open: isOpen, toggle, disabled })
+      ) : (
+        <button
+          type="button"
+          className="mana-collapsible-trigger"
+          aria-expanded={isOpen}
+          aria-controls={contentId}
+          disabled={disabled}
+          onClick={toggle}
+        >
+          <span className="mana-collapsible-header">
+            {title != null && <span className="mana-collapsible-title mana-text-body-md-semibold">{title}</span>}
+            {subtitle != null && <span className="mana-collapsible-subtitle mana-text-body-xs-normal">{subtitle}</span>}
+          </span>
+          <span className="mana-collapsible-trailing">
+            {trailing}
+            <span className="mana-collapsible-chevron" aria-hidden="true">
+              <ChevronSmallDownIcon size="sm" />
+            </span>
+          </span>
+        </button>
+      )}
+      <div id={contentId} className="mana-collapsible-content" aria-hidden={isOpen ? undefined : true}>
+        <div className="mana-collapsible-inner">
+          {isOpen && <div className="mana-collapsible-body">{children}</div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export interface AccordionItemSpec {
+  id: string;
+  title: React.ReactNode;
+  subtitle?: React.ReactNode;
+  trailing?: React.ReactNode;
+  content?: React.ReactNode;
+  disabled?: boolean;
+}
+
+export interface AccordionProps {
+  items?: AccordionItemSpec[];
+  value?: string | string[];
+  defaultValue?: string | string[];
+  multiple?: boolean;
+  collapsible?: boolean;
+  variant?: "default" | "card" | "flush";
+  onChange?: (value: string | string[]) => void;
+  children?: React.ReactNode;
+  className?: string;
+}
+
+export function Accordion({
+  items = [],
+  value: controlledValue,
+  defaultValue,
+  multiple = false,
+  collapsible = true,
+  variant = "default",
+  onChange,
+  children,
+  className,
+}: AccordionProps) {
+  const [internal, setInternal] = useState<string | string[]>(() => defaultValue ?? (multiple ? [] : ""));
+  const current = controlledValue ?? internal;
+
+  const isItemOpen = (id: string) => (Array.isArray(current) ? current.includes(id) : current === id);
+
+  const handleChange = (id: string, nextOpen: boolean) => {
+    let next: string | string[];
+    if (multiple) {
+      const arr = Array.isArray(current) ? current : current ? [current] : [];
+      next = nextOpen ? (arr.includes(id) ? arr : [...arr, id]) : arr.filter((v) => v !== id);
+    } else if (nextOpen) {
+      next = id;
+    } else if (collapsible) {
+      next = "";
+    } else {
+      return;
+    }
+    if (controlledValue === undefined) setInternal(next);
+    onChange?.(next);
+  };
+
+  return (
+    <div data-mana-component="accordion" data-variant={variant} className={className}>
+      {items.length > 0
+        ? items.map((item) => (
+            <Collapsible
+              key={item.id}
+              open={isItemOpen(item.id)}
+              title={item.title}
+              subtitle={item.subtitle}
+              trailing={item.trailing}
+              disabled={item.disabled}
+              variant={variant}
+              onOpenChange={(nextOpen) => handleChange(item.id, nextOpen)}
+            >
+              {item.content}
+            </Collapsible>
+          ))
+        : children}
+    </div>
+  );
+}

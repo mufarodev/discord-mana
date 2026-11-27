@@ -1,0 +1,93 @@
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
+  import { cx } from "@mana/core";
+  import { ChevronSmallDownIcon } from "../icons/generated.js";
+
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange" | "title"> {
+    open?: boolean;
+    title?: string;
+    subtitle?: string;
+    disabled?: boolean;
+    variant?: "default" | "card" | "flush";
+    onchange?: (open: boolean) => void;
+    trigger?: Snippet<[{ open: boolean; toggle: () => void; disabled: boolean }]>;
+    trailing?: Snippet;
+    children?: Snippet;
+  }
+
+  let {
+    open = $bindable(false),
+    title,
+    subtitle,
+    disabled = false,
+    variant = "default",
+    class: className = "",
+    onchange,
+    trigger,
+    trailing,
+    children,
+    ...rest
+  }: Props = $props();
+
+  const contentId = `mana-collapsible-${Math.random().toString(36).slice(2, 9)}`;
+
+  function toggle() {
+    if (disabled) return;
+    open = !open;
+    onchange?.(open);
+  }
+</script>
+
+<div
+  data-mana-component="collapsible"
+  data-variant={variant}
+  data-open={open ? "true" : "false"}
+  data-disabled={disabled ? "true" : undefined}
+  class={cx(className)}
+  {...rest}
+>
+  {#if trigger}
+    {@render trigger({ open, toggle, disabled })}
+  {:else}
+    <button
+      type="button"
+      class="mana-collapsible-trigger"
+      aria-expanded={open ? "true" : "false"}
+      aria-controls={contentId}
+      {disabled}
+      onclick={toggle}
+    >
+      <span class="mana-collapsible-header">
+        {#if title}
+          <span class="mana-collapsible-title mana-text-body-md-semibold">{title}</span>
+        {/if}
+        {#if subtitle}
+          <span class="mana-collapsible-subtitle mana-text-body-xs-normal">{subtitle}</span>
+        {/if}
+      </span>
+      <span class="mana-collapsible-trailing">
+        {#if trailing}
+          {@render trailing()}
+        {/if}
+        <span class="mana-collapsible-chevron" aria-hidden="true">
+          <ChevronSmallDownIcon size="sm" />
+        </span>
+      </span>
+    </button>
+  {/if}
+
+  <div
+    id={contentId}
+    class="mana-collapsible-content"
+    aria-hidden={open ? undefined : "true"}
+  >
+    <div class="mana-collapsible-inner">
+      {#if open}
+        <div class="mana-collapsible-body">
+          {@render children?.()}
+        </div>
+      {/if}
+    </div>
+  </div>
+</div>

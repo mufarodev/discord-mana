@@ -60,6 +60,56 @@ describe("official @discord/mana ports", () => {
 });
 
 import * as All from "../index";
+describe("v0.5.0 parity additions", () => {
+  it("supports Collapsible, Accordion, Tabs href, and ListBox description/footer/renderOption", () => {
+    const { Collapsible, Accordion, Tabs, ListBox } = All;
+    const col = render(
+      <Collapsible title="Section" subtitle="Sub" defaultOpen={false}>
+        <div>Hidden body</div>
+      </Collapsible>,
+    );
+    expect(col.container.textContent).not.toContain("Hidden body");
+    fireEvent.click(col.getByText("Section"));
+    expect(col.container.textContent).toContain("Hidden body");
+    col.unmount();
+
+    const acc = render(
+      <Accordion
+        defaultValue="a"
+        items={[
+          { id: "a", title: "First", content: "Body A" },
+          { id: "b", title: "Second", content: "Body B" },
+        ]}
+      />,
+    );
+    expect(acc.container.textContent).toContain("Body A");
+    fireEvent.click(acc.getByText("Second"));
+    expect(acc.container.textContent).toContain("Body B");
+    acc.unmount();
+
+    const tabs = render(
+      <Tabs
+        items={[
+          { id: "home", label: "Home", href: "/home" },
+          { id: "settings", label: "Settings" },
+        ]}
+      />,
+    );
+    expect(tabs.container.querySelector('a[role="tab"]')?.getAttribute("href")).toBe("/home");
+    tabs.unmount();
+
+    const lb = render(
+      <ListBox
+        items={[{ id: "1", value: "1", label: "One", description: "Desc 1" }]}
+        footer={<span>Footer text</span>}
+      />,
+    );
+    expect(lb.container.textContent).toContain("Desc 1");
+    expect(lb.container.textContent).toContain("Footer text");
+    lb.unmount();
+  });
+});
+
 describe("generated Canary icons", () => {
   it("exports 600+ icons that all render an svg with paths", () => {
     const names = (All as any).ALL_ICON_NAMES as string[];

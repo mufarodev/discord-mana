@@ -1,20 +1,29 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import type { Component, Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
+  import type { ManaIconProps } from "../icons/makeIcon.js";
 
   export interface TabItemConfig {
     id: string;
     label: string;
+    href?: string;
+    target?: string;
+    rel?: string;
+    icon?: Component<ManaIconProps>;
+    count?: number;
     disabled?: boolean;
     content?: string;
+    "aria-label"?: string;
+    [key: string]: unknown;
   }
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange"> {
     items: readonly TabItemConfig[];
     value?: string;
-    variant?: "default" | "pill" | (string & {});
+    variant?: "default" | "overlay" | "pill" | (string & {});
     onchange?: (value: string, item: TabItemConfig) => void;
+    tab?: Snippet<[{ item: TabItemConfig; selected: boolean; index: number }]>;
     panel?: Snippet<[TabItemConfig]>;
   }
 
@@ -24,6 +33,7 @@
     variant = "default",
     class: className = "",
     onchange,
+    tab: tabSnippet,
     panel,
     ...rest
   }: Props = $props();
@@ -36,11 +46,12 @@
 
   $effect(() => {
     void activeId;
+    void items;
     if (!listEl) return;
-    const btn = listEl.querySelector<HTMLButtonElement>('[role="tab"][aria-selected="true"]');
-    if (btn) {
-      indWidth = btn.offsetWidth || 48;
-      indOffset = btn.offsetLeft || 0;
+    const activeEl = listEl.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (activeEl) {
+      indWidth = activeEl.offsetWidth || 48;
+      indOffset = activeEl.offsetLeft || 0;
     }
   });
 
@@ -49,34 +60,75 @@
     value = tab.id;
     onchange?.(tab.id, tab);
   }
+
+  function handleTabKeyDown(e: KeyboardEvent, currentTab: TabItemConfig) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const enabled = items.filter((t) => !t.disabled);
+    if (!enabled.length) return;
+    const ci = enabled.findIndex((t) => t.id === currentTab.id);
+    const next = enabled[(ci + (e.key === "ArrowRight" ? 1 : -1) + enabled.length) % enabled.length];
+    select(next);
+  }
 </script>
 
 <div data-mana-component="tabs" data-variant={variant} class={cx(className)} {...rest}>
   <div class="mana-tabs-strip">
     <div class="mana-tabs-rail"></div>
     <div bind:this={listEl} class="mana-tabs-list" role="tablist">
-      {#each items as tab (tab.id)}
-        {@const selected = tab.id === activeId}
-        <button
-          type="button"
-          class="mana-tab-item mana-text-body-md-semibold"
-          role="tab"
-          aria-selected={selected ? "true" : "false"}
-          disabled={Boolean(tab.disabled)}
-          tabindex={selected ? 0 : -1}
-          onclick={() => select(tab)}
-          onkeydown={(e) => {
-            if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-            e.preventDefault();
-            const enabled = items.filter((t) => !t.disabled);
-            if (!enabled.length) return;
-            const ci = enabled.findIndex((t) => t.id === tab.id);
-            const next = enabled[(ci + (e.key === "ArrowRight" ? 1 : -1) + enabled.length) % enabled.length];
-            select(next);
-          }}
-        >
-          {tab.label}
-        </button>
+      {#each items as item, idx (item.id)}
+        {@const selected = item.id === activeId}
+        {#if tabSnippet}
+          {@render tabSnippet({ item, selected, index: idx })}
+        {:else if item.href && !item.disabled}
+          <a
+            href={item.href}
+            target={item.target}
+            rel={item.rel}
+            class="mana-tab-item mana-text-body-md-semibold"
+            role="tab"
+            aria-selected={selected ? "true" : "false"}
+            aria-label={item["aria-label"]}
+            tabindex={selected ? 0 : -1}
+            onclick={() => select(item)}
+            onkeydown={(e) => handleTabKeyDown(e, item)}
+          >
+            {#if item.icon}
+              {@const Icon = item.icon}
+              <span class="mana-tab-item-icon" aria-hidden="true">
+                <Icon size="xs" />
+              </span>
+            {/if}
+            <span>{item.label}</span>
+            {#if item.count != null}
+              <span class="mana-tab-item-count mana-text-body-sm-normal">({item.count})</span>
+            {/if}
+          </a>
+        {:else}
+          <button
+            type="button"
+            class="mana-tab-item mana-text-body-md-semibold"
+            role="tab"
+            aria-selected={selected ? "true" : "false"}
+            aria-disabled={item.disabled ? "true" : undefined}
+            aria-label={item["aria-label"]}
+            disabled={Boolean(item.disabled)}
+            tabindex={selected ? 0 : -1}
+            onclick={() => select(item)}
+            onkeydown={(e) => handleTabKeyDown(e, item)}
+          >
+            {#if item.icon}
+              {@const Icon = item.icon}
+              <span class="mana-tab-item-icon" aria-hidden="true">
+                <Icon size="xs" />
+              </span>
+            {/if}
+            <span>{item.label}</span>
+            {#if item.count != null}
+              <span class="mana-tab-item-count mana-text-body-sm-normal">({item.count})</span>
+            {/if}
+          </button>
+        {/if}
       {/each}
     </div>
     <div

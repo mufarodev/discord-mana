@@ -1,39 +1,69 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
   import { floating, portal } from "../actions.js";
+  import { XSmallIcon } from "../icons/generated.js";
   import ListBox, { type ListOptionItem } from "./ListBox.svelte";
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange"> {
     options: readonly ListOptionItem[];
     value?: string;
+    query?: string;
     placeholder?: string;
+    emptyText?: string;
+    loading?: boolean;
     disabled?: boolean;
+    clearable?: boolean;
     fullWidth?: boolean;
-    onchange?: (value: string, item: ListOptionItem) => void;
+    scrollable?: boolean;
+    maxVisibleItems?: number;
+    filter?: ((item: ListOptionItem, query: string) => boolean) | false;
+    onchange?: (value: string, item: ListOptionItem | null) => void;
+    onquerychange?: (query: string) => void;
+    option?: Snippet<[{ item: ListOptionItem; selected: boolean; active: boolean; index: number }]>;
+    empty?: Snippet;
+    footer?: Snippet;
   }
 
   let {
     options,
     value = $bindable(""),
+    query = $bindable(""),
     placeholder = "Search…",
+    emptyText = "No matches",
+    loading = false,
     disabled = false,
+    clearable = false,
     fullWidth = false,
+    scrollable = false,
+    maxVisibleItems,
+    filter,
     class: className = "",
     onchange,
+    onquerychange,
+    option,
+    empty,
+    footer,
     ...rest
   }: Props = $props();
 
   let isOpen = $state(false);
-  let query = $state("");
   let fieldEl = $state<HTMLDivElement | null>(null);
   let dropdownEl = $state<HTMLDivElement | null>(null);
 
   let selectedLabel = $derived(options.find((o) => o.value === value)?.label ?? "");
   let inputValue = $derived(isOpen ? query : selectedLabel);
   let filtered = $derived.by(() => {
+    if (filter === false) return options;
     const q = query.trim().toLowerCase();
-    return q ? options.filter((o) => o.label.toLowerCase().includes(q)) : options;
+    if (!q) return options;
+    if (typeof filter === "function") return options.filter((o) => filter(o, query));
+    return options.filter(
+      (o) =>
+        o.label.toLowerCase().includes(q) ||
+        (typeof o.description === "string" && o.description.toLowerCase().includes(q)),
+    );
   });
 
   $effect(() => {
@@ -78,15 +108,39 @@
       value={inputValue}
       onfocus={() => {
         if (!disabled) {
-          query = "";
+          if (filter !== false) query = "";
           isOpen = true;
         }
       }}
       oninput={(e) => {
         query = e.currentTarget.value;
         isOpen = true;
+        onquerychange?.(query);
+      }}
+      onkeydown={(e) => {
+        if (e.key === "Escape") {
+          isOpen = false;
+        } else if (e.key === "ArrowDown" && !isOpen) {
+          isOpen = true;
+        }
       }}
     />
+    {#if clearable && (value || query) && !disabled}
+      <button
+        type="button"
+        class="mana-select-clear"
+        aria-label="Clear selection"
+        onclick={(e) => {
+          e.stopPropagation();
+          value = "";
+          query = "";
+          onquerychange?.("");
+          onchange?.("", null);
+        }}
+      >
+        <XSmallIcon size="xs" />
+      </button>
+    {/if}
   </div>
 </div>
 
@@ -100,7 +154,13 @@
     <ListBox
       items={filtered}
       {value}
-      emptyText="No matches"
+      {emptyText}
+      {loading}
+      {scrollable}
+      {maxVisibleItems}
+      {option}
+      {empty}
+      {footer}
       onchange={(v, item) => {
         value = v;
         query = item.label;

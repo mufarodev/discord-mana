@@ -1,7 +1,8 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import type { Component, Snippet } from "svelte";
   import { cx, type Placement } from "@mana/core";
   import { floating, portal } from "../actions.js";
+  import type { ManaIconProps } from "../icons/makeIcon.js";
   import { CheckmarkSmallBoldIcon } from "../icons/generated.js";
 
   export interface MenuItemDef {
@@ -9,9 +10,12 @@
     id?: string;
     label?: string;
     subtext?: string;
+    icon?: Component<ManaIconProps>;
+    trailing?: string;
     variant?: "default" | "danger";
     disabled?: boolean;
     checked?: boolean;
+    [key: string]: unknown;
   }
 
   interface Props {
@@ -21,6 +25,7 @@
     onselect?: (item: MenuItemDef) => void;
     onchange?: (item: MenuItemDef, checked: boolean) => void;
     trigger?: Snippet<[{ toggle: () => void; open: boolean }]>;
+    itemContent?: Snippet<[MenuItemDef]>;
   }
 
   let {
@@ -30,6 +35,7 @@
     onselect,
     onchange,
     trigger,
+    itemContent,
   }: Props = $props();
 
   let anchorEl = $state<HTMLDivElement | null>(null);
@@ -103,12 +109,25 @@
             }
           }}
         >
-          <span class="mana-menu-item-label">
-            <span class="mana-menu-item-label-text mana-text-body-sm-medium">{item.label ?? ""}</span>
-            {#if item.subtext}
-              <span class="mana-menu-item-subtext mana-text-body-xs-normal">{item.subtext}</span>
+          {#if itemContent}
+            {@render itemContent(item)}
+          {:else}
+            {#if item.icon}
+              {@const Icon = item.icon}
+              <span class="mana-menu-item-icon" aria-hidden="true">
+                <Icon size="sm" />
+              </span>
             {/if}
-          </span>
+            <span class="mana-menu-item-label">
+              <span class="mana-menu-item-label-text mana-text-body-sm-medium">{item.label ?? ""}</span>
+              {#if item.subtext}
+                <span class="mana-menu-item-subtext mana-text-body-xs-normal">{item.subtext}</span>
+              {/if}
+            </span>
+            {#if item.trailing && !isCheckbox}
+              <span class="mana-menu-item-trailing mana-text-body-xs-normal">{item.trailing}</span>
+            {/if}
+          {/if}
           {#if isCheckbox}
             <span class="mana-menu-checkbox" data-checked={item.checked ? "" : undefined} aria-hidden="true">
               {#if item.checked}

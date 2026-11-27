@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
   import { floating, portal } from "../actions.js";
@@ -9,23 +10,39 @@
     options: readonly ListOptionItem[];
     value?: string;
     placeholder?: string;
+    emptyText?: string;
+    loading?: boolean;
     disabled?: boolean;
     readonly?: boolean;
     clearable?: boolean;
     fullWidth?: boolean;
+    scrollable?: boolean;
+    maxVisibleItems?: number;
     onchange?: (value: string, item: ListOptionItem | null) => void;
+    option?: Snippet<[{ item: ListOptionItem; selected: boolean; active: boolean; index: number }]>;
+    selectedOption?: Snippet<[ListOptionItem]>;
+    empty?: Snippet;
+    footer?: Snippet;
   }
 
   let {
     options,
     value = $bindable(""),
     placeholder = "Select…",
+    emptyText = "No items",
+    loading = false,
     disabled = false,
     readonly = false,
     clearable = false,
     fullWidth = false,
+    scrollable = false,
+    maxVisibleItems,
     class: className = "",
     onchange,
+    option,
+    selectedOption,
+    empty,
+    footer,
     ...rest
   }: Props = $props();
 
@@ -83,7 +100,17 @@
   >
     <div class="mana-select-button">
       {#if selected}
-        <span class="mana-select-single-option mana-text-body-md-normal">{selected.label}</span>
+        <span class="mana-select-single-option mana-text-body-md-normal">
+          {#if selectedOption}
+            {@render selectedOption(selected)}
+          {:else}
+            {#if selected.icon}
+              {@const Icon = selected.icon}
+              <Icon size="sm" />
+            {/if}
+            {selected.label}
+          {/if}
+        </span>
       {:else}
         <span class="mana-select-placeholder mana-text-body-md-normal">{placeholder}</span>
       {/if}
@@ -121,6 +148,13 @@
     <ListBox
       items={options}
       {value}
+      {emptyText}
+      {loading}
+      {scrollable}
+      {maxVisibleItems}
+      {option}
+      {empty}
+      {footer}
       onchange={(v, item) => {
         value = v;
         isOpen = false;

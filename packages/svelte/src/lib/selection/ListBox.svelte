@@ -1,41 +1,79 @@
 <script lang="ts">
+  import type { Component, Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
+  import type { ManaIconProps } from "../icons/makeIcon.js";
   import { CheckmarkSmallBoldIcon } from "../icons/generated.js";
+  import Spinner from "../extras/Spinner.svelte";
 
   export interface ListOptionItem {
     id?: string;
     value: string;
     label: string;
+    description?: string;
     group?: string;
     disabled?: boolean;
+    icon?: Component<ManaIconProps>;
+    [key: string]: unknown;
   }
 
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange"> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange" | "onselectionchange"> {
     items: readonly ListOptionItem[];
     value?: string;
+    values?: string[];
+    selectionMode?: "single" | "multiple";
     emptyText?: string;
+    loading?: boolean;
     scrollable?: boolean;
+    maxVisibleItems?: number;
     onchange?: (value: string, item: ListOptionItem) => void;
+    onselectionchange?: (values: string[], item: ListOptionItem) => void;
+    option?: Snippet<[{ item: ListOptionItem; selected: boolean; active: boolean; index: number }]>;
+    empty?: Snippet;
+    footer?: Snippet;
   }
 
   let {
     items,
     value = $bindable(""),
+    values = $bindable<string[]>([]),
+    selectionMode = "single",
     emptyText = "No items",
+    loading = false,
     scrollable = false,
+    maxVisibleItems,
     class: className = "",
     onchange,
+    onselectionchange,
+    option,
+    empty,
+    footer,
     ...rest
   }: Props = $props();
 
   let activeIndex = $state(-1);
 
+  function isSelected(item: ListOptionItem): boolean {
+    if (selectionMode === "multiple") return values.includes(item.value);
+    return item.value === value;
+  }
+
   function select(item: ListOptionItem, idx: number) {
     if (item.disabled) return;
     activeIndex = idx;
-    value = item.value;
-    onchange?.(item.value, item);
+    if (selectionMode === "multiple") {
+      const next = values.includes(item.value)
+        ? values.filter((v) => v !== item.value)
+        : [...values, item.value];
+      values = next;
+      onselectionchange?.(next, item);
+      onchange?.(item.value, item);
+    } else {
+      value = item.value;
+      values = [item.value];
+      onchange?.(item.value, item);
+      onselectionchange?.([item.value], item);
+    }
   }
 
   function onKeyDown(e: KeyboardEvent) {
@@ -50,43 +88,84 @@
       select(items[activeIndex], activeIndex);
     }
   }
+
+  let maxHeightStyle = $derived(
+    maxVisibleItems != null
+      ? `calc(var(--select-option-height, 40px) * ${maxVisibleItems} + var(--space-4) * 2)`
+      : undefined,
+  );
 </script>
 
 <div
   data-mana-component="listbox"
   data-scrollable={scrollable ? "true" : undefined}
   role="listbox"
+  aria-multiselectable={selectionMode === "multiple" ? "true" : undefined}
+  aria-busy={loading ? "true" : undefined}
   tabindex="0"
   class={cx(className)}
+  style:max-height={maxHeightStyle}
   onkeydown={onKeyDown}
   {...rest}
 >
-  {#if items.length === 0}
-    <div class="mana-listbox-empty mana-text-body-sm-normal">{emptyText}</div>
+  {#if loading}
+    <div class="mana-listbox-loading">
+      <Spinner type="spinningCircle" style="width: 24px; height: 24px;" />
+    </div>
+  {:else if items.length === 0}
+    <div class="mana-listbox-empty mana-text-body-sm-normal">
+      {#if empty}
+        {@render empty()}
+      {:else}
+        {emptyText}
+      {/if}
+    </div>
   {:else}
     {#each items as item, idx (item.id ?? item.value)}
       {@const prevGroup = idx > 0 ? items[idx - 1].group : undefined}
       {#if item.group && item.group !== prevGroup}
         <div class="mana-listbox-group-label mana-text-body-xs-semibold">{item.group}</div>
       {/if}
-      {@const selected = item.value === value}
+      {@const selected = isSelected(item)}
+      {@const active = idx === activeIndex}
       <div
         class="mana-listbox-option"
         role="option"
         aria-selected={selected ? "true" : "false"}
         aria-disabled={item.disabled ? "true" : undefined}
-        data-focus-visible={idx === activeIndex ? "true" : undefined}
+        data-focus-visible={active ? "true" : undefined}
         onclick={() => select(item, idx)}
       >
         <div class="mana-listbox-option-content">
-          <span class="mana-listbox-option-label mana-text-body-md-medium">{item.label}</span>
-          {#if selected}
-            <span class="mana-listbox-selected-icon" aria-hidden="true">
-              <CheckmarkSmallBoldIcon size="xs" />
+          {#if option}
+            {@render option({ item, selected, active, index: idx })}
+          {:else}
+            {#if item.icon}
+              {@const Icon = item.icon}
+              <span class="mana-listbox-option-leading" aria-hidden="true">
+                <Icon size="sm" />
+              </span>
+            {/if}
+            <span class="mana-listbox-option-text">
+              <span class="mana-listbox-option-label mana-text-body-md-medium">{item.label}</span>
+              {#if item.description}
+                <span class="mana-listbox-option-description mana-text-body-xs-normal">{item.description}</span>
+              {/if}
             </span>
+            {#if selected}
+              <span class="mana-listbox-selected-icon" aria-hidden="true">
+                <CheckmarkSmallBoldIcon size="xs" />
+              </span>
+            {/if}
           {/if}
         </div>
       </div>
     {/each}
+  {/if}
+
+  {#if footer}
+    <div class="mana-listbox-footer">
+      {@render footer()}
+    </div>
   {/if}
 </div>

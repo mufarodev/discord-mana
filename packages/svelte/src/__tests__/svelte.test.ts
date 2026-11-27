@@ -1,12 +1,20 @@
+import { createRawSnippet } from "svelte";
 import { cleanup, fireEvent, render } from "@testing-library/svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  Accordion,
   Badge,
   Button,
   Checkbox,
   clearToasts,
+  Collapsible,
+  ComboBox,
+  ListBox,
   ManaProvider,
+  Menu,
   Modal,
+  RichTooltip,
+  SearchableSelect,
   Select,
   showToast,
   Spinner,
@@ -234,5 +242,124 @@ describe("@mana/svelte — native Svelte 5 components", () => {
     expect(settings.container.textContent).toContain("Theme settings");
     await fireEvent.click(settings.getByText("Save Changes"));
     expect(onSave).toHaveBeenCalledTimes(1);
+  });
+
+  it("supports ListBox/ComboBox descriptions, icons, loading, custom option/footer snippets, and SearchableSelect alias", async () => {
+    expect(SearchableSelect).toBe(ComboBox);
+
+    const footerSnippet = createRawSnippet(() => ({
+      render: () => `<span data-testid="lb-footer">Showing 2 of 50</span>`,
+    }));
+    const optionSnippet = createRawSnippet<[{ item: { label: string; description?: string }; selected: boolean }]>((arg) => ({
+      render: () => `<span data-testid="custom-opt">${arg().item.label} :: ${arg().selected ? "ON" : "OFF"}</span>`,
+    }));
+
+    const lb = render(ListBox, {
+      props: {
+        items: [
+          { value: "a", label: "Alpha", description: "First option", icon: SparklesIcon },
+          { value: "b", label: "Beta", description: "Second option" },
+        ],
+        value: "a",
+        footer: footerSnippet,
+      },
+    });
+    expect(lb.container.textContent).toContain("First option");
+    expect(lb.container.querySelector(".mana-listbox-option-leading svg")).toBeTruthy();
+    expect(lb.getByTestId("lb-footer").textContent).toBe("Showing 2 of 50");
+
+    await lb.rerender({
+      items: [{ value: "a", label: "Alpha" }],
+      value: "a",
+      option: optionSnippet as never,
+    });
+    expect(lb.getByTestId("custom-opt").textContent).toBe("Alpha :: ON");
+
+    await lb.rerender({ items: [], loading: true });
+    expect(lb.container.querySelector(".mana-listbox-loading")).toBeTruthy();
+    expect(lb.container.querySelector('[role="listbox"]')?.getAttribute("aria-busy")).toBe("true");
+  });
+
+  it("supports Menu item icons and trailing labels", () => {
+    const { baseElement } = render(Menu, {
+      props: {
+        open: true,
+        items: [
+          { id: "edit", label: "Edit", icon: SparklesIcon, trailing: "⌘E" },
+          { type: "separator" },
+          { id: "del", label: "Delete", variant: "danger" },
+        ],
+      },
+    });
+    expect(baseElement.querySelector(".mana-menu-item-icon svg")).toBeTruthy();
+    expect(baseElement.querySelector(".mana-menu-item-trailing")?.textContent).toBe("⌘E");
+  });
+
+  it("renders RichTooltip with title, body, and data-rich attribute", () => {
+    const { baseElement } = render(RichTooltip, {
+      props: {
+        title: "Experiment Locked",
+        body: "Requires admin permission to modify rollout.",
+        forceOpen: true,
+        maxWidth: 300,
+      },
+    });
+    const tip = baseElement.querySelector('[data-mana-component="tooltip"][data-rich="true"]') as HTMLElement;
+    expect(tip).toBeTruthy();
+    expect(tip.textContent).toContain("Experiment Locked");
+    expect(tip.textContent).toContain("Requires admin permission");
+    expect(tip.style.maxWidth).toBe("300px");
+  });
+
+  it("supports Tabs with href links, icons, and counts", () => {
+    const { container } = render(Tabs, {
+      props: {
+        value: "overview",
+        items: [
+          { id: "overview", label: "Overview", href: "/overview", icon: SparklesIcon, count: 3 },
+          { id: "locked", label: "Admin", href: "/admin", disabled: true },
+        ],
+      },
+    });
+    const linkTab = container.querySelector('a[role="tab"]') as HTMLAnchorElement;
+    expect(linkTab).toBeTruthy();
+    expect(linkTab.getAttribute("href")).toBe("/overview");
+    expect(linkTab.querySelector(".mana-tab-item-icon svg")).toBeTruthy();
+    expect(linkTab.textContent).toContain("(3)");
+
+    const disabledTab = container.querySelector('button[role="tab"]') as HTMLButtonElement;
+    expect(disabledTab).toBeTruthy();
+    expect(disabledTab.disabled).toBe(true);
+  });
+
+  it("renders Collapsible and Accordion interactively", async () => {
+    const onToggle = vi.fn();
+    const col = render(Collapsible, {
+      props: { title: "Advanced", subtitle: "Rollout filters", open: false, onchange: onToggle },
+    });
+    const trigger = col.container.querySelector(".mana-collapsible-trigger") as HTMLButtonElement;
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    await fireEvent.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(onToggle).toHaveBeenCalledWith(true);
+
+    const onAcc = vi.fn();
+    const acc = render(Accordion, {
+      props: {
+        variant: "card",
+        items: [
+          { id: "s1", title: "Section 1", content: "Body 1" },
+          { id: "s2", title: "Section 2", content: "Body 2" },
+        ],
+        value: "s1",
+        onchange: onAcc,
+      },
+    });
+    expect(acc.container.textContent).toContain("Body 1");
+    expect(acc.container.textContent).not.toContain("Body 2");
+    await fireEvent.click(acc.getByText("Section 2"));
+    expect(onAcc).toHaveBeenCalledWith("s2");
+    expect(acc.container.textContent).toContain("Body 2");
+    expect(acc.container.textContent).not.toContain("Body 1");
   });
 });

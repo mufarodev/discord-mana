@@ -166,9 +166,31 @@
   padding: calc(var(--space-xxs, 4px) - 1px) var(--space-4) calc(var(--space-xxs, 4px) - 1px) var(--space-8);
 }
 
+.mana-listbox-option-leading {
+  align-items: center;
+  color: var(--icon-subtle);
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+}
+
+.mana-listbox-option-text {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
 .mana-listbox-option-label {
   flex-grow: 1;
   flex-shrink: 1;
+  min-width: 0;
+}
+
+.mana-listbox-option-description {
+  color: var(--text-subtle);
   min-width: 0;
 }
 
@@ -183,9 +205,21 @@
   color: var(--text-strong);
 }
 
-.mana-listbox-empty {
+.mana-listbox-empty,
+.mana-listbox-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
   padding: var(--space-16);
   text-align: center;
+  color: var(--text-subtle);
+}
+
+.mana-listbox-footer {
+  border-top: 1px solid var(--border-subtle);
+  padding: var(--space-8);
+  margin-top: var(--space-4);
   color: var(--text-subtle);
 }
 
@@ -363,10 +397,22 @@
   padding: 0 0 var(--space-16);
   position: relative;
   font-family: var(--font-primary);
+  text-decoration: none;
   white-space: nowrap;
   transition-duration: var(--motion-spring-subtle-duration);
   transition-property: color;
   transition-timing-function: var(--motion-spring-subtle);
+}
+
+.mana-tab-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mana-tab-item-count {
+  color: var(--text-muted);
 }
 
 .mana-tab-item:hover:not(:disabled):not([aria-disabled="true"]) {

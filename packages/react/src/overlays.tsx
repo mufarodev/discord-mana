@@ -872,18 +872,20 @@ export function Tooltip({ text, keyboardShortcut, position = "top", forceOpen, c
 export interface RichTooltipProps {
   title: React.ReactNode;
   body?: React.ReactNode;
+  graphic?: React.ReactNode;
   position?: Placement;
   forceOpen?: boolean;
   children: React.ReactNode;
 }
 
-export function RichTooltip({ title, body, position = "top", forceOpen, children }: RichTooltipProps) {
+export function RichTooltip({ title, body, graphic, position = "top", forceOpen, children }: RichTooltipProps) {
   return (
     <Tooltip
       position={position}
       forceOpen={forceOpen}
       text={
-        <Stack gap={4}>
+        <Stack gap={6}>
+          {graphic && <div className="mana-rich-tooltip-graphic">{graphic}</div>}
           <Text variant="body-sm/semibold" color="text-strong">
             {title}
           </Text>

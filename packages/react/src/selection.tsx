@@ -199,6 +199,7 @@ export interface ListBoxOption {
   id: string;
   value: string;
   label: string;
+  description?: React.ReactNode;
   group?: string;
   disabled?: boolean;
   leading?: React.ReactNode;
@@ -226,6 +227,8 @@ export interface ListBoxProps {
   loading?: boolean;
   disabled?: boolean;
   emptyMessage?: string;
+  renderOption?: (item: ListBoxOption, state: { selected: boolean; active: boolean; index: number }) => React.ReactNode;
+  footer?: React.ReactNode;
   "aria-label"?: string;
   className?: string;
 }
@@ -241,6 +244,8 @@ export function ListBox({
   loading = false,
   disabled = false,
   emptyMessage,
+  renderOption,
+  footer,
   "aria-label": ariaLabel,
   className,
 }: ListBoxProps) {
@@ -347,24 +352,40 @@ export function ListBox({
                   onClick={() => toggleItem(item)}
                 >
                   <div className="mana-listbox-option-content">
-                    {item.leading}
-                    <Text tag="span" variant="body-md/normal" color="currentColor" lineClamp={1} className="mana-listbox-option-label">
-                      {item.label}
-                    </Text>
+                    {renderOption ? (
+                      renderOption(item, { selected: isSelected, active: activeIndex === idx, index: idx })
+                    ) : (
+                      <>
+                        {item.leading}
+                        <span className="mana-listbox-option-text">
+                          <Text tag="span" variant="body-md/normal" color="currentColor" lineClamp={1} className="mana-listbox-option-label">
+                            {item.label}
+                          </Text>
+                          {item.description != null && (
+                            <Text tag="span" variant="body-xs/normal" color="text-subtle" className="mana-listbox-option-description">
+                              {item.description}
+                            </Text>
+                          )}
+                        </span>
+                      </>
+                    )}
                   </div>
-                  <div className="mana-listbox-selected-icon" aria-hidden={true}>
-                    {selectionMode === "multiple" ? (
-                      <Checkbox displayOnly checked={isSelected} />
-                    ) : isSelected ? (
-                      <CheckmarkSmallBoldIcon size="sm" color="currentColor" />
-                    ) : null}
-                  </div>
+                  {!renderOption && (
+                    <div className="mana-listbox-selected-icon" aria-hidden={true}>
+                      {selectionMode === "multiple" ? (
+                        <Checkbox displayOnly checked={isSelected} />
+                      ) : isSelected ? (
+                        <CheckmarkSmallBoldIcon size="sm" color="currentColor" />
+                      ) : null}
+                    </div>
+                  )}
                 </div>
               );
             })}
           </React.Fragment>
         ))
       )}
+      {footer != null && <div className="mana-listbox-footer">{footer}</div>}
     </div>
   );
 }
@@ -460,11 +481,14 @@ export interface SelectProps extends Omit<FieldProps, "children"> {
   defaultValue?: string | string[];
   onSelectionChange?: (val: string | string[]) => void;
   placeholder?: string;
+  loading?: boolean;
   clearable?: boolean;
   fullWidth?: boolean;
   readOnly?: boolean;
   closeOnSelect?: boolean;
   maxOptionsVisible?: number;
+  renderOption?: ListBoxProps["renderOption"];
+  footer?: React.ReactNode;
 }
 
 export function Select(allProps: SelectProps) {
@@ -476,11 +500,14 @@ export function Select(allProps: SelectProps) {
     defaultValue,
     onSelectionChange,
     placeholder,
+    loading = false,
     clearable = false,
     fullWidth = true,
     readOnly = false,
     closeOnSelect = selectionMode === "single",
     maxOptionsVisible = 5,
+    renderOption,
+    footer,
   } = props;
 
   const { i18n } = useManaContext();
@@ -516,6 +543,9 @@ export function Select(allProps: SelectProps) {
               selectedItems={selectedArr}
               onSelectionChange={handleSelect}
               maxVisibleItems={maxOptionsVisible}
+              loading={loading}
+              renderOption={renderOption}
+              footer={footer}
               aria-label={fieldProps.label ?? "Select options"}
             />
           </div>
@@ -574,11 +604,16 @@ export interface ComboBoxProps extends Omit<FieldProps, "children"> {
   value?: string[];
   defaultValue?: string[];
   onSelectionChange?: (values: string[]) => void;
+  onQueryChange?: (query: string) => void;
   placeholder?: string;
+  loading?: boolean;
   clearable?: boolean;
   fullWidth?: boolean;
   readOnly?: boolean;
   maxOptionsVisible?: number;
+  filter?: ((item: ListBoxOption, query: string) => boolean) | false;
+  renderOption?: ListBoxProps["renderOption"];
+  footer?: React.ReactNode;
 }
 
 export function ComboBox(allProps: ComboBoxProps) {
@@ -589,11 +624,16 @@ export function ComboBox(allProps: ComboBoxProps) {
     value,
     defaultValue = [],
     onSelectionChange,
+    onQueryChange,
     placeholder,
+    loading = false,
     clearable = false,
     fullWidth = true,
     readOnly = false,
     maxOptionsVisible = 5,
+    filter,
+    renderOption,
+    footer,
   } = props;
 
   const { i18n } = useManaContext();
@@ -603,10 +643,12 @@ export function ComboBox(allProps: ComboBoxProps) {
   const selectedArr = value ?? internal;
 
   const filtered = useMemo(() => {
+    if (filter === false) return options;
     const q = query.trim().toLowerCase();
     if (!q) return options;
+    if (typeof filter === "function") return options.filter((o) => filter(o, query));
     return options.filter((o) => o.label.toLowerCase().includes(q));
-  }, [options, query]);
+  }, [options, query, filter]);
 
   const handleSelect = (next: string[]) => {
     if (value === undefined) setInternal(next);
@@ -637,6 +679,9 @@ export function ComboBox(allProps: ComboBoxProps) {
               selectedItems={selectedArr}
               onSelectionChange={handleSelect}
               maxVisibleItems={maxOptionsVisible}
+              loading={loading}
+              renderOption={renderOption}
+              footer={footer}
               emptyMessage={query ? i18n.LISTBOX_EMPTY_STATE_WITH_QUERY(query) : i18n.LISTBOX_EMPTY_STATE}
               aria-label={fieldProps.label ?? "ComboBox options"}
             />
@@ -676,6 +721,7 @@ export function ComboBox(allProps: ComboBoxProps) {
                   onFocus={() => setOpen(true)}
                   onChange={(e) => {
                     setQuery(e.target.value);
+                    onQueryChange?.(e.target.value);
                     setOpen(true);
                   }}
                 />
@@ -717,6 +763,9 @@ export const SearchableSelect = ComboBox;
 export interface TabItemSpec {
   id: string;
   label: React.ReactNode;
+  href?: string;
+  target?: string;
+  rel?: string;
   icon?: React.ReactNode;
   count?: number;
   disabled?: boolean;
@@ -731,6 +780,7 @@ export interface TabsProps {
   onChange?: (id: string) => void;
   variant?: "default" | "overlay";
   disabled?: boolean;
+  renderTab?: (item: TabItemSpec, state: { selected: boolean; index: number }) => React.ReactNode;
   "aria-label"?: string;
   className?: string;
 }
@@ -742,6 +792,7 @@ export function Tabs({
   onChange,
   variant = "default",
   disabled = false,
+  renderTab,
   "aria-label": ariaLabel,
   className,
 }: TabsProps) {
@@ -770,9 +821,44 @@ export function Tabs({
     <div data-mana-component="tabs" data-variant={variant} className={className}>
       <div className="mana-tabs-strip">
         <div ref={listRef} role="tablist" aria-label={ariaLabel} className="mana-tabs-list">
-          {items.map((item) => {
+          {items.map((item, idx) => {
             const isSelected = item.id === activeId;
             const isDisabled = disabled || item.disabled;
+            if (renderTab) {
+              return <React.Fragment key={item.id}>{renderTab(item, { selected: isSelected, index: idx })}</React.Fragment>;
+            }
+            const content = (
+              <>
+                {item.icon}
+                <Text tag="span" variant="body-sm/medium" color="currentColor">
+                  {item.label}
+                </Text>
+                {item.count != null && (
+                  <Text tag="span" variant="body-sm/normal" color="text-muted">
+                    ({item.count})
+                  </Text>
+                )}
+              </>
+            );
+            if (item.href && !isDisabled) {
+              return (
+                <a
+                  key={item.id}
+                  id={`${baseId}-tab-${item.id}`}
+                  href={item.href}
+                  target={item.target}
+                  rel={item.rel}
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-controls={`${baseId}-panel-${item.id}`}
+                  aria-label={item["aria-label"]}
+                  className="mana-tab-item"
+                  onClick={() => select(item.id)}
+                >
+                  {content}
+                </a>
+              );
+            }
             return (
               <button
                 key={item.id}
@@ -786,15 +872,7 @@ export function Tabs({
                 className="mana-tab-item"
                 onClick={() => !isDisabled && select(item.id)}
               >
-                {item.icon}
-                <Text tag="span" variant="body-sm/medium" color="currentColor">
-                  {item.label}
-                </Text>
-                {item.count != null && (
-                  <Text tag="span" variant="body-sm/normal" color="text-muted">
-                    ({item.count})
-                  </Text>
-                )}
+                {content}
               </button>
             );
           })}
