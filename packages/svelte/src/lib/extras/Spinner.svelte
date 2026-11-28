@@ -16,8 +16,8 @@
   import { cx } from "@mana/core";
 
   interface Props extends HTMLAttributes<HTMLDivElement> {
-    type?: SpinnerType;
-    animated?: boolean;
+    type?: SpinnerType | undefined;
+    animated?: boolean | undefined;
   }
 
   let {

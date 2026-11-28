@@ -3,8 +3,8 @@
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
 
-  interface Props extends HTMLAttributes<HTMLDivElement> {
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+    children?: Snippet | undefined;
   }
 
   let {

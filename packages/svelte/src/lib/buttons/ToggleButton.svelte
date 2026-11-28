@@ -3,12 +3,12 @@
   import type { HTMLButtonAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
 
-  interface Props extends Omit<HTMLButtonAttributes, "onchange"> {
-    pressed?: boolean;
-    size?: "xs" | "sm" | "md";
-    text?: string;
-    onchange?: (pressed: boolean) => void;
-    children?: Snippet;
+  interface Props extends Omit<HTMLButtonAttributes, "onchange" | "children"> {
+    pressed?: boolean | undefined;
+    size?: "xs" | "sm" | "md" | undefined;
+    text?: string | undefined;
+    onchange?: ((pressed: boolean) => void ) | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

@@ -9,31 +9,31 @@
     id: string;
     emoji: string;
     count: number;
-    active?: boolean;
+    active?: boolean | undefined;
   }
 
-  interface Props extends HTMLAttributes<HTMLDivElement> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
     author: string;
-    authorColor?: string;
-    avatarSrc?: string;
-    timestamp?: string;
-    isoTimestamp?: string;
-    compactTimestamp?: string;
-    grouped?: boolean;
-    mentioned?: boolean;
-    selected?: boolean;
-    edited?: boolean;
-    content?: string;
-    replyAuthor?: string;
-    replyPreview?: string;
-    reactions?: readonly MessageReactionDef[];
-    showAddReaction?: boolean;
-    badges?: Snippet;
-    accessory?: Snippet;
-    children?: Snippet;
-    onauthorclick?: (author: string) => void;
-    onreactionclick?: (reaction: MessageReactionDef) => void;
-    onaddreaction?: () => void;
+    authorColor?: string | undefined;
+    avatarSrc?: string | undefined;
+    timestamp?: string | undefined;
+    isoTimestamp?: string | undefined;
+    compactTimestamp?: string | undefined;
+    grouped?: boolean | undefined;
+    mentioned?: boolean | undefined;
+    selected?: boolean | undefined;
+    edited?: boolean | undefined;
+    content?: string | undefined;
+    replyAuthor?: string | undefined;
+    replyPreview?: string | undefined;
+    reactions?: readonly MessageReactionDef[] | undefined;
+    showAddReaction?: boolean | undefined;
+    badges?: Snippet | undefined;
+    accessory?: Snippet | undefined;
+    children?: Snippet | undefined;
+    onauthorclick?: ((author: string) => void ) | undefined;
+    onreactionclick?: ((reaction: MessageReactionDef) => void ) | undefined;
+    onaddreaction?: (() => void ) | undefined;
   }
 
   let {

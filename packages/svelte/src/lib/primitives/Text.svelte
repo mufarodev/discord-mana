@@ -4,15 +4,15 @@
   import { cx } from "@mana/core";
   import { resolveColorCss, variantToSlug, type TextVariant } from "@mana/tokens";
 
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, "color"> {
-    variant?: TextVariant;
-    tag?: string;
-    selectable?: boolean;
-    lineClamp?: number;
-    color?: "currentColor" | "none" | string;
-    tabularNumbers?: boolean;
-    scaleFontToUserSetting?: boolean;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, "color" | "children"> {
+    variant?: TextVariant | undefined;
+    tag?: string | undefined;
+    selectable?: boolean | undefined;
+    lineClamp?: number | undefined;
+    color?: "currentColor" | "none" | string | undefined;
+    tabularNumbers?: boolean | undefined;
+    scaleFontToUserSetting?: boolean | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

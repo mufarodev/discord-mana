@@ -5,12 +5,12 @@
 
   interface Props {
     label: string;
-    sublabel?: string;
-    checked?: boolean;
-    disabled?: boolean;
-    onchange?: (checked: boolean) => void;
-    class?: string;
-    icon?: Snippet;
+    sublabel?: string | undefined;
+    checked?: boolean | undefined;
+    disabled?: boolean | undefined;
+    onchange?: ((checked: boolean) => void ) | undefined;
+    class?: string | undefined;
+    icon?: Snippet | undefined;
   }
 
   let {

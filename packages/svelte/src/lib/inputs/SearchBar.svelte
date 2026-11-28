@@ -4,10 +4,10 @@
   import { MagnifyingGlassIcon, XSmallIcon } from "../icons/generated.js";
 
   interface Props extends Omit<HTMLInputAttributes, "size" | "value" | "oninput"> {
-    value?: string;
-    size?: "sm" | "md";
-    oninput?: (value: string) => void;
-    onclear?: () => void;
+    value?: string | undefined;
+    size?: "sm" | "md" | undefined;
+    oninput?: ((value: string) => void ) | undefined;
+    onclear?: (() => void ) | undefined;
   }
 
   let {

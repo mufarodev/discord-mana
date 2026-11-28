@@ -4,12 +4,12 @@
   import { cx } from "@mana/core";
 
   interface Props extends HTMLButtonAttributes {
-    label?: string;
-    collapsed?: boolean;
-    variant?: "primary" | "secondary" | "critical";
-    size?: "sm" | "md";
-    position?: "inline" | "bottom-right" | "bottom-center";
-    icon?: Snippet;
+    label?: string | undefined;
+    collapsed?: boolean | undefined;
+    variant?: "primary" | "secondary" | "critical" | undefined;
+    size?: "sm" | "md" | undefined;
+    position?: "inline" | "bottom-right" | "bottom-center" | undefined;
+    icon?: Snippet | undefined;
   }
 
   let {

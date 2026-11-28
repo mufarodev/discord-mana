@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { cx } from "@mana/core";
-  import { focusLock, portal } from "../actions.js";
+  import { focusLock, lockBodyScroll, portal } from "../actions.js";
   import Button from "../buttons/Button.svelte";
   import CloseButton from "../buttons/CloseButton.svelte";
   import TextButton from "../buttons/TextButton.svelte";
@@ -10,29 +10,29 @@
   export interface SettingsItemDef {
     id: string;
     label: string;
-    content?: string;
+    content?: string | undefined;
   }
 
   export interface SettingsSectionDef {
     id: string;
-    label?: string;
+    label?: string | undefined;
     items: readonly SettingsItemDef[];
   }
 
   interface Props {
-    open?: boolean;
-    inline?: boolean;
+    open?: boolean | undefined;
+    inline?: boolean | undefined;
     sections: readonly SettingsSectionDef[];
-    activeId?: string;
-    searchable?: boolean;
-    unsaved?: boolean;
-    "aria-label"?: string;
-    class?: string;
-    onclose?: () => void;
-    onsectionchange?: (id: string, item: SettingsItemDef) => void;
-    onsave?: () => void;
-    onreset?: () => void;
-    panel?: Snippet<[SettingsItemDef]>;
+    activeId?: string | undefined;
+    searchable?: boolean | undefined;
+    unsaved?: boolean | undefined;
+    "aria-label"?: string | undefined;
+    class?: string | undefined;
+    onclose?: (() => void ) | undefined;
+    onsectionchange?: ((id: string, item: SettingsItemDef) => void ) | undefined;
+    onsave?: (() => void ) | undefined;
+    onreset?: (() => void ) | undefined;
+    panel?: Snippet<[SettingsItemDef]> | undefined;
   }
 
   let {
@@ -72,11 +72,15 @@
 
   $effect(() => {
     if (!open || inline || typeof document === "undefined") return;
+    const unlock = lockBodyScroll();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      unlock();
+    };
   });
 </script>
 

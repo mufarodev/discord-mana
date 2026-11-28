@@ -3,9 +3,9 @@
   import { cx } from "@mana/core";
 
   interface Props extends HTMLAttributes<HTMLDivElement> {
-    label?: string;
-    unread?: boolean;
-    unreadLabel?: string;
+    label?: string | undefined;
+    unread?: boolean | undefined;
+    unreadLabel?: string | undefined;
   }
 
   let {

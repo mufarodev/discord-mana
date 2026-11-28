@@ -21,11 +21,11 @@
   }
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange"> {
-    value?: string;
-    min?: string;
-    max?: string;
-    disabled?: boolean;
-    onchange?: (value: string, date: CalendarDateValue) => void;
+    value?: string | undefined;
+    min?: string | undefined;
+    max?: string | undefined;
+    disabled?: boolean | undefined;
+    onchange?: ((value: string, date: CalendarDateValue) => void ) | undefined;
   }
 
   let {

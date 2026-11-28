@@ -4,16 +4,16 @@
   import { cx } from "@mana/core";
   import { ChevronSmallDownIcon } from "../icons/generated.js";
 
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange" | "title"> {
-    open?: boolean;
-    title?: string;
-    subtitle?: string;
-    disabled?: boolean;
-    variant?: "default" | "card" | "flush";
-    onchange?: (open: boolean) => void;
-    trigger?: Snippet<[{ open: boolean; toggle: () => void; disabled: boolean }]>;
-    trailing?: Snippet;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange" | "title" | "children"> {
+    open?: boolean | undefined;
+    title?: string | undefined;
+    subtitle?: string | undefined;
+    disabled?: boolean | undefined;
+    variant?: "default" | "card" | "flush" | undefined;
+    onchange?: ((open: boolean) => void ) | undefined;
+    trigger?: (Snippet<[{ open: boolean; toggle: () => void; disabled: boolean }]>) | undefined;
+    trailing?: Snippet | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

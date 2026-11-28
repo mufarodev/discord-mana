@@ -3,15 +3,22 @@ import { cleanup, fireEvent, render } from "@testing-library/svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   Accordion,
+  Avatar,
+  AvatarPile,
   Badge,
+  BottomSheet,
   Button,
   Checkbox,
+  Chip,
   clearToasts,
   Collapsible,
   ComboBox,
+  GuildIcon,
+  IconButton,
   ListBox,
   ManaProvider,
   Menu,
+  MobilePage,
   Modal,
   RichTooltip,
   SearchableSelect,
@@ -23,6 +30,7 @@ import {
   Tabs,
   TextInput,
   ToastContainer,
+  Tooltip,
 } from "@mana/svelte";
 import { ALL_ICON_NAMES, CheckmarkSmallBoldIcon, SparklesIcon } from "@mana/svelte/icons";
 import {
@@ -361,5 +369,117 @@ describe("@mana/svelte — native Svelte 5 components", () => {
     expect(onAcc).toHaveBeenCalledWith("s2");
     expect(acc.container.textContent).toContain("Body 2");
     expect(acc.container.textContent).not.toContain("Body 1");
+  });
+
+  it("supports v0.6.0 Button/IconButton href link mode, purple-light/pink-light Chips, Modal headerTrailing & scroll lock", async () => {
+    const linkBtn = render(Button, {
+      props: { href: "/oauth/login", text: "Sign in", target: "_blank", rel: "noopener" },
+    });
+    const anchor = linkBtn.container.querySelector("a[data-mana-component='button']") as HTMLAnchorElement;
+    expect(anchor).toBeTruthy();
+    expect(anchor.getAttribute("href")).toBe("/oauth/login");
+    expect(anchor.getAttribute("target")).toBe("_blank");
+
+    const disabledLinkBtn = render(Button, {
+      props: { href: "/oauth/login", text: "Disabled", disabled: true },
+    });
+    expect(disabledLinkBtn.container.querySelector("a")).toBeNull();
+    expect((disabledLinkBtn.container.querySelector("button") as HTMLButtonElement).disabled).toBe(true);
+
+    const iconLink = render(IconButton, {
+      props: { href: "/profile", icon: SparklesIcon, "aria-label": "Profile" },
+    });
+    expect(iconLink.container.querySelector("a[data-mana-component='button']")?.getAttribute("href")).toBe("/profile");
+
+    const purpleChip = render(Chip, { props: { variant: "purpleLight", text: "Treatment" } });
+    expect(purpleChip.container.querySelector(".mana-chip--purple-light")).toBeTruthy();
+    const pinkChip = render(Chip, { props: { variant: "pinkLight", text: "Holdout" } });
+    expect(pinkChip.container.querySelector(".mana-chip--pink-light")).toBeTruthy();
+
+    const trailingBadge = createRawSnippet(() => ({
+      render: () => `<span data-testid="live-chip">LIVE</span>`,
+    }));
+    const mod = render(Modal, {
+      props: { open: true, title: "Session Log", subtitle: undefined, onclose: undefined, headerTrailing: trailingBadge },
+    });
+    expect(mod.baseElement.querySelector(".mana-modal-header-trailing [data-testid='live-chip']")).toBeTruthy();
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    await mod.rerender({ open: false, title: "Session Log", headerTrailing: trailingBadge });
+    expect(document.documentElement.style.overflow).toBe("");
+  });
+
+  it("supports v0.6.0 ComboBox leading + closed selectedOption, Tooltip delay/touch, MobilePage, Avatar/GuildIcon & interactive AvatarPile", async () => {
+    const leadingSnip = createRawSnippet(() => ({
+      render: () => `<span data-testid="cb-lead">@</span>`,
+    }));
+    const selSnip = createRawSnippet<[{ label: string }]>((arg) => ({
+      render: () => `<span data-testid="cb-closed">Selected: ${arg().label}</span>`,
+    }));
+    const cb = render(ComboBox, {
+      props: {
+        options: [{ value: "u1", label: "Mufaro" }],
+        value: "u1",
+        leading: leadingSnip as never,
+        selectedOption: selSnip as never,
+      },
+    });
+    expect(cb.getByTestId("cb-closed").textContent).toBe("Selected: Mufaro");
+    await fireEvent.click(cb.getByTestId("cb-closed"));
+    expect(cb.getByTestId("cb-lead")).toBeTruthy();
+
+    vi.useFakeTimers();
+    try {
+      const tipChild = createRawSnippet(() => ({ render: () => `<button>Info</button>` }));
+      const tip = render(Tooltip, { props: { text: "Delayed help", delay: 200, children: tipChild } });
+      const triggerWrap = tip.container.firstElementChild as HTMLElement;
+      await fireEvent.mouseEnter(triggerWrap);
+      expect(tip.baseElement.querySelector('[role="tooltip"]')).toBeNull();
+      vi.advanceTimersByTime(220);
+      await Promise.resolve();
+      expect(tip.baseElement.querySelector('[role="tooltip"]')?.textContent).toContain("Delayed help");
+    } finally {
+      vi.useRealTimers();
+    }
+
+    const onClosePage = vi.fn();
+    const page = render(MobilePage, {
+      props: { open: true, title: "Experiment Details", onclose: onClosePage },
+    });
+    expect(page.baseElement.querySelector('[data-mana-component="mobile-page"]')).toBeTruthy();
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    await fireEvent.keyDown(document, { key: "Escape" });
+    expect(onClosePage).toHaveBeenCalledTimes(1);
+
+    const onAvatarClick = vi.fn();
+    const av = render(Avatar, {
+      props: { name: "Mufaro Dev", size: "lg", status: "online", onclick: onAvatarClick },
+    });
+    const avBtn = av.container.querySelector("button[data-mana-component='avatar']") as HTMLButtonElement;
+    expect(avBtn).toBeTruthy();
+    expect(avBtn.textContent).toContain("MD");
+    expect(avBtn.querySelector(".mana-avatar-status[data-status='online']")).toBeTruthy();
+    await fireEvent.click(avBtn);
+    expect(onAvatarClick).toHaveBeenCalledTimes(1);
+
+    const guild = render(GuildIcon, { props: { name: "Discord", href: "/guilds/1" } });
+    expect(guild.container.querySelector("a[data-mana-component='guild-icon']")?.getAttribute("href")).toBe("/guilds/1");
+
+    const onPileClick = vi.fn();
+    const pile = render(AvatarPile, {
+      props: {
+        items: [{ id: "1", name: "Alice" }, { id: "2", name: "Bob" }],
+        onitemclick: onPileClick,
+      },
+    });
+    const pileBtns = pile.container.querySelectorAll("button.mana-pile-item");
+    expect(pileBtns.length).toBe(2);
+    await fireEvent.click(pileBtns[0]);
+    expect(onPileClick).toHaveBeenCalledWith(expect.objectContaining({ id: "1", name: "Alice" }), expect.any(MouseEvent));
+
+    // Confirm BottomSheet scroll lock cleans up cleanly
+    const sheet = render(BottomSheet, { props: { open: true, title: "Sheet" } });
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    await sheet.rerender({ open: false, title: "Sheet" });
+    expect(document.documentElement.style.overflow).toBe("");
   });
 });

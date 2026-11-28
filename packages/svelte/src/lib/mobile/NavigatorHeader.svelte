@@ -3,22 +3,22 @@
   import { cx } from "@mana/core";
 
   interface Props {
-    title?: string;
-    subtitle?: string;
-    titleChevron?: boolean;
-    statusDot?: boolean;
-    leadingAction?: "back" | "close";
-    backBadge?: number | string;
-    align?: "start" | "center";
-    scrolled?: boolean;
-    bordered?: boolean;
-    translucent?: boolean;
-    backLabel?: string;
-    onback?: () => void;
-    class?: string;
-    avatar?: Snippet;
-    leading?: Snippet;
-    trailing?: Snippet;
+    title?: string | undefined;
+    subtitle?: string | undefined;
+    titleChevron?: boolean | undefined;
+    statusDot?: boolean | undefined;
+    leadingAction?: "back" | "close" | undefined;
+    backBadge?: number | string | undefined;
+    align?: "start" | "center" | undefined;
+    scrolled?: boolean | undefined;
+    bordered?: boolean | undefined;
+    translucent?: boolean | undefined;
+    backLabel?: string | undefined;
+    onback?: (() => void ) | undefined;
+    class?: string | undefined;
+    avatar?: Snippet | undefined;
+    leading?: Snippet | undefined;
+    trailing?: Snippet | undefined;
   }
 
   let {

@@ -2,9 +2,9 @@
   export interface BottomTabItem {
     id: string;
     label: string;
-    badgeCount?: number;
-    unread?: boolean;
-    disabled?: boolean;
+    badgeCount?: number | undefined;
+    unread?: boolean | undefined;
+    disabled?: boolean | undefined;
   }
 </script>
 
@@ -14,12 +14,12 @@
 
   interface Props {
     items: readonly BottomTabItem[];
-    activeId?: string;
-    variant?: "floating" | "docked";
-    onselect?: (id: string) => void;
-    icon?: Snippet<[BottomTabItem, boolean]>;
-    class?: string;
-    "aria-label"?: string;
+    activeId?: string | undefined;
+    variant?: "floating" | "docked" | undefined;
+    onselect?: ((id: string) => void ) | undefined;
+    icon?: Snippet<[BottomTabItem, boolean]> | undefined;
+    class?: string | undefined;
+    "aria-label"?: string | undefined;
   }
 
   let {

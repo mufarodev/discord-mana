@@ -4,15 +4,15 @@
   import Modal from "./Modal.svelte";
 
   interface Props {
-    open?: boolean;
-    title?: string;
-    body?: string;
-    confirmText?: string;
-    cancelText?: string;
-    variant?: "primary" | "critical";
-    onconfirm?: () => void;
-    oncancel?: () => void;
-    children?: Snippet;
+    open?: boolean | undefined;
+    title?: string | undefined;
+    body?: string | undefined;
+    confirmText?: string | undefined;
+    cancelText?: string | undefined;
+    variant?: "primary" | "critical" | undefined;
+    onconfirm?: (() => void ) | undefined;
+    oncancel?: (() => void ) | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

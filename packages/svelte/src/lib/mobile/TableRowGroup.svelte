@@ -3,11 +3,11 @@
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
 
-  interface Props extends HTMLAttributes<HTMLDivElement> {
-    title?: string;
-    helperText?: string;
-    headerTrailing?: Snippet;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+    title?: string | undefined;
+    helperText?: string | undefined;
+    headerTrailing?: Snippet | undefined;
+    children?: Snippet | undefined;
   }
 
   let { title, helperText, headerTrailing, children, class: className = "", ...rest }: Props = $props();

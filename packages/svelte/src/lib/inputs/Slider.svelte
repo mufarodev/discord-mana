@@ -3,15 +3,15 @@
   import { cx } from "@mana/core";
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange" | "oninput"> {
-    value?: number;
-    min?: number;
-    max?: number;
-    step?: number;
-    disabled?: boolean;
-    marks?: readonly number[];
-    showBubble?: boolean;
-    oninput?: (value: number) => void;
-    onchange?: (value: number) => void;
+    value?: number | undefined;
+    min?: number | undefined;
+    max?: number | undefined;
+    step?: number | undefined;
+    disabled?: boolean | undefined;
+    marks?: readonly number[] | undefined;
+    showBubble?: boolean | undefined;
+    oninput?: ((value: number) => void ) | undefined;
+    onchange?: ((value: number) => void ) | undefined;
   }
 
   let {

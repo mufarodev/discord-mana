@@ -7,21 +7,21 @@
   export interface AccordionItemDef {
     id: string;
     title: string;
-    subtitle?: string;
-    content?: string;
-    disabled?: boolean;
+    subtitle?: string | undefined;
+    content?: string | undefined;
+    disabled?: boolean | undefined;
   }
 
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange"> {
-    items?: readonly AccordionItemDef[];
-    value?: string | string[];
-    multiple?: boolean;
-    collapsible?: boolean;
-    variant?: "default" | "card" | "flush";
-    onchange?: (value: string | string[]) => void;
-    itemContent?: Snippet<[AccordionItemDef]>;
-    itemTrailing?: Snippet<[AccordionItemDef]>;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange" | "children"> {
+    items?: readonly AccordionItemDef[] | undefined;
+    value?: string | string[] | undefined;
+    multiple?: boolean | undefined;
+    collapsible?: boolean | undefined;
+    variant?: "default" | "card" | "flush" | undefined;
+    onchange?: ((value: string | string[]) => void ) | undefined;
+    itemContent?: Snippet<[AccordionItemDef]> | undefined;
+    itemTrailing?: Snippet<[AccordionItemDef]> | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

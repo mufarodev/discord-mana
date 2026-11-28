@@ -7,21 +7,21 @@
   export interface HeaderBarActionDef {
     id: string;
     label: string;
-    active?: boolean;
-    dot?: boolean;
+    active?: boolean | undefined;
+    dot?: boolean | undefined;
   }
 
   interface Props extends HTMLAttributes<HTMLElement> {
     title: string;
-    topic?: string;
-    searchable?: boolean;
-    searchPlaceholder?: string;
-    searchValue?: string;
-    actions?: readonly HeaderBarActionDef[];
-    leading?: Snippet;
-    trailing?: Snippet;
-    onaction?: (id: string, action: HeaderBarActionDef) => void;
-    onsearch?: (value: string) => void;
+    topic?: string | undefined;
+    searchable?: boolean | undefined;
+    searchPlaceholder?: string | undefined;
+    searchValue?: string | undefined;
+    actions?: readonly HeaderBarActionDef[] | undefined;
+    leading?: Snippet | undefined;
+    trailing?: Snippet | undefined;
+    onaction?: ((id: string, action: HeaderBarActionDef) => void ) | undefined;
+    onsearch?: ((value: string) => void ) | undefined;
   }
 
   let {

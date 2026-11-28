@@ -4,9 +4,9 @@
 
   interface Props extends HTMLAttributes<HTMLSpanElement> {
     count: number;
-    max?: number;
-    shape?: "round" | "round-left" | "round-right" | "square" | (string & {});
-    color?: string;
+    max?: number | undefined;
+    shape?: "round" | "round-left" | "round-right" | "square" | (string & {}) | undefined;
+    color?: string | undefined;
   }
 
   let {

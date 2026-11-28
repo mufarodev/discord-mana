@@ -5,10 +5,10 @@ export type NavigationPresentation = "card" | "modal" | "fade";
 export interface NavigationStackEntry<P = Record<string, unknown>> {
   key: string;
   id: string;
-  title?: string;
-  subtitle?: string;
-  presentation?: NavigationPresentation;
-  params?: P;
+  title?: string | undefined;
+  subtitle?: string | undefined;
+  presentation?: NavigationPresentation | undefined;
+  params?: P | undefined;
 }
 
 export interface NavigationStackContext {

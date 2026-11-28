@@ -6,24 +6,24 @@
   export interface MemberItemDef {
     id: string;
     name: string;
-    nameColor?: string;
-    avatarSrc?: string;
-    avatarFallback?: string;
-    avatarColor?: string;
-    status?: "online" | "idle" | "dnd" | "offline";
-    subtitle?: string;
+    nameColor?: string | undefined;
+    avatarSrc?: string | undefined;
+    avatarFallback?: string | undefined;
+    avatarColor?: string | undefined;
+    status?: "online" | "idle" | "dnd" | "offline" | undefined;
+    subtitle?: string | undefined;
   }
 
   export interface MemberGroupDef {
     id: string;
     label: string;
-    count?: number;
+    count?: number | undefined;
     items: readonly MemberItemDef[];
   }
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onselect"> {
     groups: readonly MemberGroupDef[];
-    onselect?: (member: MemberItemDef) => void;
+    onselect?: ((member: MemberItemDef) => void ) | undefined;
   }
 
   let {

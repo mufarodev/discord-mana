@@ -4,12 +4,12 @@
   import { MinusIcon, PlusSmallIcon } from "../icons/generated.js";
 
   interface Props extends Omit<HTMLInputAttributes, "size" | "value" | "min" | "max" | "step" | "onchange"> {
-    value?: number;
-    min?: number;
-    max?: number;
-    step?: number;
-    size?: "sm" | "md";
-    onchange?: (value: number) => void;
+    value?: number | undefined;
+    min?: number | undefined;
+    max?: number | undefined;
+    step?: number | undefined;
+    size?: "sm" | "md" | undefined;
+    onchange?: ((value: number) => void ) | undefined;
   }
 
   let {

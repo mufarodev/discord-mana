@@ -4,11 +4,11 @@
   import { cx } from "@mana/core";
   import { variantToSlug, type TextVariant } from "@mana/tokens";
 
-  interface Props extends HTMLButtonAttributes {
-    variant?: "primary" | "secondary" | "critical" | "always-white" | (string & {});
-    textVariant?: TextVariant;
-    text?: string;
-    children?: Snippet;
+  interface Props extends Omit<HTMLButtonAttributes, "children"> {
+    variant?: "primary" | "secondary" | "critical" | "always-white" | (string & {}) | undefined;
+    textVariant?: TextVariant | undefined;
+    text?: string | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

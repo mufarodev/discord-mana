@@ -2,15 +2,15 @@
   import { cx } from "@mana/core";
 
   interface Props {
-    value?: string;
-    placeholder?: string;
-    replyingTo?: string;
-    disabled?: boolean;
-    onchange?: (value: string) => void;
-    onsend?: (value: string) => void;
-    onattach?: () => void;
-    oncancelreply?: () => void;
-    class?: string;
+    value?: string | undefined;
+    placeholder?: string | undefined;
+    replyingTo?: string | undefined;
+    disabled?: boolean | undefined;
+    onchange?: ((value: string) => void ) | undefined;
+    onsend?: ((value: string) => void ) | undefined;
+    onattach?: (() => void ) | undefined;
+    oncancelreply?: (() => void ) | undefined;
+    class?: string | undefined;
   }
 
   let {

@@ -4,16 +4,16 @@
 
   interface Props {
     label: string;
-    sublabel?: string;
-    iconTinted?: boolean;
-    trailingText?: string;
-    arrow?: boolean;
-    variant?: "default" | "danger";
-    disabled?: boolean;
-    onpress?: () => void;
-    class?: string;
-    icon?: Snippet;
-    trailing?: Snippet;
+    sublabel?: string | undefined;
+    iconTinted?: boolean | undefined;
+    trailingText?: string | undefined;
+    arrow?: boolean | undefined;
+    variant?: "default" | "danger" | undefined;
+    disabled?: boolean | undefined;
+    onpress?: (() => void ) | undefined;
+    class?: string | undefined;
+    icon?: Snippet | undefined;
+    trailing?: Snippet | undefined;
   }
 
   let {

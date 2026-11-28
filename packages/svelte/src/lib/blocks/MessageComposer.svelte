@@ -4,14 +4,14 @@
   import { SendMessageIcon, XSmallIcon } from "../icons/generated.js";
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onsubmit" | "oninput"> {
-    value?: string;
-    placeholder?: string;
-    disabled?: boolean;
-    replyAuthor?: string;
-    showSendButton?: boolean;
-    onsubmit?: (value: string) => void;
-    oninput?: (value: string) => void;
-    onreplycancel?: () => void;
+    value?: string | undefined;
+    placeholder?: string | undefined;
+    disabled?: boolean | undefined;
+    replyAuthor?: string | undefined;
+    showSendButton?: boolean | undefined;
+    onsubmit?: ((value: string) => void ) | undefined;
+    oninput?: ((value: string) => void ) | undefined;
+    onreplycancel?: (() => void ) | undefined;
   }
 
   let {

@@ -6,12 +6,12 @@
   const MINUS_PATH = "M5 11a1 1 0 1 0 0 2h14a1 1 0 1 0 0-2H5Z";
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange"> {
-    checked?: boolean;
-    indeterminate?: boolean;
-    disabled?: boolean;
-    label?: string;
-    description?: string;
-    onchange?: (checked: boolean) => void;
+    checked?: boolean | undefined;
+    indeterminate?: boolean | undefined;
+    disabled?: boolean | undefined;
+    label?: string | undefined;
+    description?: string | undefined;
+    onchange?: ((checked: boolean) => void ) | undefined;
   }
 
   let {

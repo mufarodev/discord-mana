@@ -10,16 +10,16 @@
   import { getInitials } from "./helpers.js";
 
   interface Props extends HTMLAttributes<HTMLElement> {
-    name?: string;
-    status?: "online" | "idle" | "dnd" | "offline";
-    statusText?: string;
-    avatarSrc?: string;
-    muted?: boolean;
-    deafened?: boolean;
-    onprofileclick?: () => void;
-    onmutetoggle?: (muted: boolean) => void;
-    ondeafentoggle?: (deafened: boolean) => void;
-    onsettingsclick?: () => void;
+    name?: string | undefined;
+    status?: "online" | "idle" | "dnd" | "offline" | undefined;
+    statusText?: string | undefined;
+    avatarSrc?: string | undefined;
+    muted?: boolean | undefined;
+    deafened?: boolean | undefined;
+    onprofileclick?: (() => void ) | undefined;
+    onmutetoggle?: ((muted: boolean) => void ) | undefined;
+    ondeafentoggle?: ((deafened: boolean) => void ) | undefined;
+    onsettingsclick?: (() => void ) | undefined;
   }
 
   let {

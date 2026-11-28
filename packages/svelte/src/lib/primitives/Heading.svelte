@@ -5,11 +5,11 @@
   import { resolveColorCss, variantToSlug, type TextVariant } from "@mana/tokens";
   import { getHeadingLevel } from "../context.js";
 
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, "color"> {
-    variant?: TextVariant;
-    level?: number;
-    color?: "currentColor" | "none" | string;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, "color" | "children"> {
+    variant?: TextVariant | undefined;
+    level?: number | undefined;
+    color?: "currentColor" | "none" | string | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

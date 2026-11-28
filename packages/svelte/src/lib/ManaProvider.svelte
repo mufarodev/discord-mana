@@ -5,18 +5,18 @@
   import { setManaContext } from "./context.js";
 
   interface Props {
-    theme?: ManaTheme;
-    density?: ManaDensity;
-    highContrast?: boolean;
+    theme?: ManaTheme | undefined;
+    density?: ManaDensity | undefined;
+    highContrast?: boolean | undefined;
     /** "auto" detects touch devices in CSS; "mobile"/"desktop" force the metric set. */
-    platform?: ManaPlatform;
-    reducedMotion?: boolean;
-    locale?: string;
-    saturation?: number;
-    i18n?: Partial<ManaI18nStrings>;
-    applyToDocument?: boolean;
-    class?: string;
-    children?: Snippet;
+    platform?: ManaPlatform | undefined;
+    reducedMotion?: boolean | undefined;
+    locale?: string | undefined;
+    saturation?: number | undefined;
+    i18n?: Partial<ManaI18nStrings> | undefined;
+    applyToDocument?: boolean | undefined;
+    class?: string | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

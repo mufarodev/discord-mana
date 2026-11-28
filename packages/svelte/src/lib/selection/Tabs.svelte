@@ -7,24 +7,24 @@
   export interface TabItemConfig {
     id: string;
     label: string;
-    href?: string;
-    target?: string;
-    rel?: string;
-    icon?: Component<ManaIconProps>;
-    count?: number;
-    disabled?: boolean;
-    content?: string;
-    "aria-label"?: string;
+    href?: string | undefined;
+    target?: string | undefined;
+    rel?: string | undefined;
+    icon?: Component<ManaIconProps> | undefined;
+    count?: number | undefined;
+    disabled?: boolean | undefined;
+    content?: string | undefined;
+    "aria-label"?: string | undefined;
     [key: string]: unknown;
   }
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange"> {
     items: readonly TabItemConfig[];
-    value?: string;
-    variant?: "default" | "overlay" | "pill" | (string & {});
-    onchange?: (value: string, item: TabItemConfig) => void;
-    tab?: Snippet<[{ item: TabItemConfig; selected: boolean; index: number }]>;
-    panel?: Snippet<[TabItemConfig]>;
+    value?: string | undefined;
+    variant?: "default" | "overlay" | "pill" | (string & {}) | undefined;
+    onchange?: ((value: string, item: TabItemConfig) => void ) | undefined;
+    tab?: Snippet<[{ item: TabItemConfig; selected: boolean; index: number }]> | undefined;
+    panel?: Snippet<[TabItemConfig]> | undefined;
   }
 
   let {

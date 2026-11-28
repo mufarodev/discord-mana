@@ -1,21 +1,22 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { cx } from "@mana/core";
-  import { focusLock, portal } from "../actions.js";
+  import { focusLock, lockBodyScroll, portal } from "../actions.js";
   import CloseButton from "../buttons/CloseButton.svelte";
 
   interface Props {
-    open?: boolean;
-    size?: "sm" | "md" | "lg" | "dynamic";
-    title?: string;
-    subtitle?: string;
-    dismissable?: boolean;
-    paddingSize?: "sm" | "md" | "lg";
-    "aria-label"?: string;
-    class?: string;
-    onclose?: () => void;
-    children?: Snippet;
-    footer?: Snippet;
+    open?: boolean | undefined;
+    size?: "sm" | "md" | "lg" | "dynamic" | undefined;
+    title?: string | undefined;
+    subtitle?: string | undefined;
+    dismissable?: boolean | undefined;
+    paddingSize?: "sm" | "md" | "lg" | undefined;
+    "aria-label"?: string | undefined;
+    class?: string | undefined;
+    onclose?: ((() => void) ) | undefined;
+    headerTrailing?: Snippet | undefined;
+    children?: Snippet | undefined;
+    footer?: Snippet | undefined;
   }
 
   let {
@@ -28,6 +29,7 @@
     "aria-label": ariaLabel,
     class: className = "",
     onclose,
+    headerTrailing,
     children,
     footer,
   }: Props = $props();
@@ -38,15 +40,19 @@
   }
 
   $effect(() => {
-    if (!open || !dismissable || typeof document === "undefined") return;
+    if (!open || typeof document === "undefined") return;
+    const unlock = lockBodyScroll();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (dismissable && e.key === "Escape") {
         e.preventDefault();
         close();
       }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      unlock();
+    };
   });
 </script>
 
@@ -77,7 +83,7 @@
         tabindex="-1"
         class={cx(className)}
       >
-        {#if title || subtitle || dismissable}
+        {#if title || subtitle || headerTrailing || dismissable}
           <div class="mana-modal-section mana-modal-header">
             <div class="mana-modal-header-layout">
               <div class="mana-modal-header-main">
@@ -92,9 +98,14 @@
                   </div>
                 {/if}
               </div>
-              {#if dismissable}
+              {#if headerTrailing || dismissable}
                 <div class="mana-modal-header-trailing">
-                  <CloseButton onclick={close} />
+                  {#if headerTrailing}
+                    {@render headerTrailing()}
+                  {/if}
+                  {#if dismissable}
+                    <CloseButton onclick={close} />
+                  {/if}
                 </div>
               {/if}
             </div>

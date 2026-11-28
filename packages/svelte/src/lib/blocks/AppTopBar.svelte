@@ -3,13 +3,13 @@
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
 
-  interface Props extends HTMLAttributes<HTMLElement> {
-    centerAlign?: "start" | "center";
-    height?: number;
-    leading?: Snippet;
-    center?: Snippet;
-    trailing?: Snippet;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, "children"> {
+    centerAlign?: "start" | "center" | undefined;
+    height?: number | undefined;
+    leading?: Snippet | undefined;
+    center?: Snippet | undefined;
+    trailing?: Snippet | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

@@ -69,12 +69,13 @@ function inlineCssImports(entryFile, seen = new Set()) {
   });
 }
 
-async function writeCssBundle(outPath, entryFiles, minify = false) {
+async function writeCssBundle(outPath, entryFiles, minify = false, layerName = null) {
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   const seen = new Set();
-  const combined = entryFiles.map((f) => inlineCssImports(f, seen)).join("\n");
+  const raw = entryFiles.map((f) => inlineCssImports(f, seen)).join("\n").trim();
+  const combined = layerName ? `@layer ${layerName} {\n${raw}\n}` : raw;
   if (!minify) {
-    fs.writeFileSync(outPath, `${combined.trim()}\n`);
+    fs.writeFileSync(outPath, `${combined}\n`);
     return;
   }
   const result = await transformWithEsbuild(combined, outPath, {
@@ -212,6 +213,11 @@ async function main() {
   await writeCssBundle(path.join(CSS_DIR, "tokens-core.css"), tokensCoreEntries, false);
   await writeCssBundle(path.join(CSS_DIR, "base.css"), [...tokensCoreEntries, stylesEntry], false);
   await writeCssBundle(path.join(CDN, "mana-base.min.css"), [...tokensCoreEntries, stylesEntry], true);
+
+  const LAYERED_DIR = path.join(CSS_DIR, "layered");
+  await writeCssBundle(path.join(LAYERED_DIR, "mana.css"), [tokensEntry, stylesEntry], false, "mana");
+  await writeCssBundle(path.join(LAYERED_DIR, "base.css"), [...tokensCoreEntries, stylesEntry], false, "mana");
+  await writeCssBundle(path.join(LAYERED_DIR, "blocks.css"), [blocksEntry], false, "mana");
 
   const themeFiles = [
     ["dark", "theme-dark.css"],

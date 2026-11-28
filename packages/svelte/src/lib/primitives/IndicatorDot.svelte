@@ -3,9 +3,9 @@
   import { cx } from "@mana/core";
 
   interface Props extends HTMLAttributes<HTMLSpanElement> {
-    variant?: "primary" | "secondary" | "brand" | "positive" | "warning" | "critical" | (string & {});
-    size?: "xs" | "sm" | "md" | "lg";
-    cutout?: string;
+    variant?: "primary" | "secondary" | "brand" | "positive" | "warning" | "critical" | (string & {}) | undefined;
+    size?: "xs" | "sm" | "md" | "lg" | undefined;
+    cutout?: string | undefined;
   }
 
   let {

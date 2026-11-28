@@ -8,8 +8,8 @@ import {
 } from "@mana/core";
 
 export interface FocusLockOptions {
-  enabled?: boolean;
-  restoreFocus?: boolean;
+  enabled?: boolean | undefined;
+  restoreFocus?: boolean | undefined;
 }
 
 export const focusLock: Action<HTMLElement, FocusLockOptions | undefined> = (node, initial) => {
@@ -69,9 +69,9 @@ export const focusLock: Action<HTMLElement, FocusLockOptions | undefined> = (nod
 
 export interface FloatingOptions {
   anchor: HTMLElement | null;
-  placement?: Placement;
-  spacing?: number;
-  matchWidth?: boolean;
+  placement?: Placement | undefined;
+  spacing?: number | undefined;
+  matchWidth?: boolean | undefined;
 }
 
 export const floating: Action<HTMLElement, FloatingOptions> = (node, initial) => {
@@ -127,6 +127,55 @@ export const portal: Action<HTMLElement, boolean | HTMLElement | undefined> = (n
     },
     destroy() {
       node.remove();
+    },
+  };
+};
+
+let scrollLockCount = 0;
+let savedHtmlOverflow = "";
+let savedBodyOverflow = "";
+
+export function lockBodyScroll(): () => void {
+  if (typeof document === "undefined") return () => {};
+  if (scrollLockCount === 0) {
+    savedHtmlOverflow = document.documentElement.style.overflow;
+    savedBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+  }
+  scrollLockCount += 1;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    scrollLockCount = Math.max(0, scrollLockCount - 1);
+    if (scrollLockCount === 0) {
+      document.documentElement.style.overflow = savedHtmlOverflow;
+      document.body.style.overflow = savedBodyOverflow;
+    }
+  };
+}
+
+export const scrollLock: Action<HTMLElement, boolean | undefined> = (_node, enabled = true) => {
+  let release: (() => void) | null = null;
+
+  function sync(active: boolean) {
+    if (active && !release) {
+      release = lockBodyScroll();
+    } else if (!active && release) {
+      release();
+      release = null;
+    }
+  }
+
+  sync(enabled);
+
+  return {
+    update(next = true) {
+      sync(next);
+    },
+    destroy() {
+      sync(false);
     },
   };
 };

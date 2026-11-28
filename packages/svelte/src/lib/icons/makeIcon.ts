@@ -15,8 +15,8 @@ export const ICON_SIZES: Record<Exclude<ManaIconSize, "custom">, number> = {
 export type IconElement = readonly [tag: string, attrs: Readonly<Record<string, string>>];
 
 export interface ManaIconProps extends Omit<SVGAttributes<SVGSVGElement>, "color"> {
-  size?: ManaIconSize;
-  color?: string;
+  size?: ManaIconSize | undefined;
+  color?: string | undefined;
 }
 
 export function makeIcon(els: readonly IconElement[]): Component<ManaIconProps> {

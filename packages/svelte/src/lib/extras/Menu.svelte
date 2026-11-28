@@ -6,26 +6,26 @@
   import { CheckmarkSmallBoldIcon } from "../icons/generated.js";
 
   export interface MenuItemDef {
-    type?: "item" | "checkbox" | "group" | "separator";
-    id?: string;
-    label?: string;
-    subtext?: string;
-    icon?: Component<ManaIconProps>;
-    trailing?: string;
-    variant?: "default" | "danger";
-    disabled?: boolean;
-    checked?: boolean;
+    type?: "item" | "checkbox" | "group" | "separator" | undefined;
+    id?: string | undefined;
+    label?: string | undefined;
+    subtext?: string | undefined;
+    icon?: Component<ManaIconProps> | undefined;
+    trailing?: string | undefined;
+    variant?: "default" | "danger" | undefined;
+    disabled?: boolean | undefined;
+    checked?: boolean | undefined;
     [key: string]: unknown;
   }
 
   interface Props {
-    open?: boolean;
+    open?: boolean | undefined;
     items: readonly MenuItemDef[];
-    placement?: Placement;
-    onselect?: (item: MenuItemDef) => void;
-    onchange?: (item: MenuItemDef, checked: boolean) => void;
-    trigger?: Snippet<[{ toggle: () => void; open: boolean }]>;
-    itemContent?: Snippet<[MenuItemDef]>;
+    placement?: Placement | undefined;
+    onselect?: ((item: MenuItemDef) => void ) | undefined;
+    onchange?: ((item: MenuItemDef, checked: boolean) => void ) | undefined;
+    trigger?: (Snippet<[{ toggle: () => void; open: boolean }]>) | undefined;
+    itemContent?: Snippet<[MenuItemDef]> | undefined;
   }
 
   let {

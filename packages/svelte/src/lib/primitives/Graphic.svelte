@@ -4,9 +4,9 @@
 
   interface Props extends HTMLAttributes<HTMLDivElement> {
     src: string;
-    alt?: string;
-    aspectRatio?: "16-9" | "4-3" | "1-1" | "21-9" | (string & {});
-    type?: "image" | "video";
+    alt?: string | undefined;
+    aspectRatio?: "16-9" | "4-3" | "1-1" | "21-9" | (string & {}) | undefined;
+    type?: "image" | "video" | undefined;
   }
 
   let {

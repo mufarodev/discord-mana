@@ -8,21 +8,21 @@
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange"> {
     options: readonly ListOptionItem[];
-    value?: string;
-    placeholder?: string;
-    emptyText?: string;
-    loading?: boolean;
-    disabled?: boolean;
-    readonly?: boolean;
-    clearable?: boolean;
-    fullWidth?: boolean;
-    scrollable?: boolean;
-    maxVisibleItems?: number;
-    onchange?: (value: string, item: ListOptionItem | null) => void;
-    option?: Snippet<[{ item: ListOptionItem; selected: boolean; active: boolean; index: number }]>;
-    selectedOption?: Snippet<[ListOptionItem]>;
-    empty?: Snippet;
-    footer?: Snippet;
+    value?: string | undefined;
+    placeholder?: string | undefined;
+    emptyText?: string | undefined;
+    loading?: boolean | undefined;
+    disabled?: boolean | undefined;
+    readonly?: boolean | undefined;
+    clearable?: boolean | undefined;
+    fullWidth?: boolean | undefined;
+    scrollable?: boolean | undefined;
+    maxVisibleItems?: number | undefined;
+    onchange?: ((value: string, item: ListOptionItem | null) => void ) | undefined;
+    option?: Snippet<[{ item: ListOptionItem; selected: boolean; active: boolean; index: number }]> | undefined;
+    selectedOption?: Snippet<[ListOptionItem]> | undefined;
+    empty?: Snippet | undefined;
+    footer?: Snippet | undefined;
   }
 
   let {

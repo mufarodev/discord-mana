@@ -3,8 +3,8 @@
   import { getHeadingLevel, setHeadingLevelContext } from "./context.js";
 
   interface Props {
-    forceLevel?: number;
-    children?: Snippet;
+    forceLevel?: number | undefined;
+    children?: Snippet | undefined;
   }
 
   let { forceLevel, children }: Props = $props();

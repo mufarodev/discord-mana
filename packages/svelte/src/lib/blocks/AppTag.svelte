@@ -3,8 +3,8 @@
   import { cx } from "@mana/core";
 
   interface Props extends HTMLAttributes<HTMLSpanElement> {
-    label?: string;
-    verified?: boolean;
+    label?: string | undefined;
+    verified?: boolean | undefined;
   }
 
   let { label = "APP", verified = false, class: className = "", ...rest }: Props = $props();

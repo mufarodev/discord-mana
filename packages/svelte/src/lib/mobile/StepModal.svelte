@@ -2,10 +2,10 @@
   export interface StepModalStep {
     id: string;
     title: string;
-    subtitle?: string;
-    body?: string;
-    nextLabel?: string;
-    canProceed?: boolean;
+    subtitle?: string | undefined;
+    body?: string | undefined;
+    nextLabel?: string | undefined;
+    canProceed?: boolean | undefined;
   }
 </script>
 
@@ -16,17 +16,17 @@
   import Button from "../buttons/Button.svelte";
 
   interface Props {
-    open?: boolean;
+    open?: boolean | undefined;
     steps: readonly StepModalStep[];
-    stepIndex?: number;
-    backLabel?: string;
-    finishLabel?: string;
-    contained?: boolean;
-    onclose?: () => void;
-    oncomplete?: () => void;
-    onstepchange?: (index: number) => void;
-    renderStep?: Snippet<[StepModalStep, number]>;
-    class?: string;
+    stepIndex?: number | undefined;
+    backLabel?: string | undefined;
+    finishLabel?: string | undefined;
+    contained?: boolean | undefined;
+    onclose?: (() => void ) | undefined;
+    oncomplete?: (() => void ) | undefined;
+    onstepchange?: ((index: number) => void ) | undefined;
+    renderStep?: Snippet<[StepModalStep, number]> | undefined;
+    class?: string | undefined;
   }
 
   let {

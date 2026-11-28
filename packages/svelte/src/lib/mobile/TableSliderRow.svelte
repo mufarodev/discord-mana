@@ -5,16 +5,16 @@
 
   interface Props {
     label: string;
-    sublabel?: string;
-    value?: number;
-    min?: number;
-    max?: number;
-    step?: number;
-    formatValue?: (v: number) => string;
-    disabled?: boolean;
-    onchange?: (v: number) => void;
-    class?: string;
-    icon?: Snippet;
+    sublabel?: string | undefined;
+    value?: number | undefined;
+    min?: number | undefined;
+    max?: number | undefined;
+    step?: number | undefined;
+    formatValue?: ((v: number) => string ) | undefined;
+    disabled?: boolean | undefined;
+    onchange?: ((v: number) => void ) | undefined;
+    class?: string | undefined;
+    icon?: Snippet | undefined;
   }
 
   let {

@@ -8,14 +8,14 @@
   export interface ActionSheetAction {
     id: string;
     label: string;
-    sublabel?: string;
-    arrow?: boolean;
-    variant?: "default" | "danger";
-    disabled?: boolean;
+    sublabel?: string | undefined;
+    arrow?: boolean | undefined;
+    variant?: "default" | "danger" | undefined;
+    disabled?: boolean | undefined;
   }
 
   export interface ActionSheetSection {
-    id?: string;
+    id?: string | undefined;
     actions: ActionSheetAction[];
   }
 </script>
@@ -26,23 +26,23 @@
   import BottomSheet from "./BottomSheet.svelte";
 
   interface Props {
-    open?: boolean;
-    title?: string;
-    subtitle?: string;
-    showCloseButton?: boolean;
-    reactions?: readonly ActionSheetReaction[];
-    reactionCaption?: string;
-    actions?: ActionSheetAction[];
-    sections?: ActionSheetSection[];
-    cancelLabel?: string;
-    closeOnAction?: boolean;
-    contained?: boolean;
-    class?: string;
-    onclose?: () => void;
-    onaction?: (action: ActionSheetAction) => void;
-    onreaction?: (reaction: ActionSheetReaction) => void;
-    headerIcon?: Snippet;
-    children?: Snippet;
+    open?: boolean | undefined;
+    title?: string | undefined;
+    subtitle?: string | undefined;
+    showCloseButton?: boolean | undefined;
+    reactions?: readonly ActionSheetReaction[] | undefined;
+    reactionCaption?: string | undefined;
+    actions?: ActionSheetAction[] | undefined;
+    sections?: ActionSheetSection[] | undefined;
+    cancelLabel?: string | undefined;
+    closeOnAction?: boolean | undefined;
+    contained?: boolean | undefined;
+    class?: string | undefined;
+    onclose?: (() => void ) | undefined;
+    onaction?: ((action: ActionSheetAction) => void ) | undefined;
+    onreaction?: ((reaction: ActionSheetReaction) => void ) | undefined;
+    headerIcon?: Snippet | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

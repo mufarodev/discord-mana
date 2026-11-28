@@ -3,8 +3,8 @@
   import { cx } from "@mana/core";
 
   interface Props extends HTMLAttributes<HTMLDivElement> {
-    label?: string;
-    el?: HTMLDivElement | null;
+    label?: string | undefined;
+    el?: HTMLDivElement | null | undefined;
   }
 
   let { label = "Drag to resize sheet", el = $bindable(null), class: className = "", ...rest }: Props = $props();

@@ -8,11 +8,11 @@
   const SWITCH_X_2 = "M13.2704 5.13864L14.8614 6.72963L6.72963 14.8614L5.13864 13.2704L13.2704 5.13864Z";
 
   interface Props extends Omit<HTMLAttributes<HTMLButtonElement>, "onchange"> {
-    checked?: boolean;
-    disabled?: boolean;
-    hasIcon?: boolean;
-    label?: string;
-    onchange?: (checked: boolean) => void;
+    checked?: boolean | undefined;
+    disabled?: boolean | undefined;
+    hasIcon?: boolean | undefined;
+    label?: string | undefined;
+    onchange?: ((checked: boolean) => void ) | undefined;
   }
 
   let {

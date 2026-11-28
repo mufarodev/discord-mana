@@ -6,24 +6,24 @@
   export interface ChannelItemDef {
     id: string;
     name: string;
-    kind?: "text" | "voice" | "announcement" | "forum" | "stage" | "custom";
-    unread?: boolean;
-    muted?: boolean;
-    mentions?: number;
+    kind?: "text" | "voice" | "announcement" | "forum" | "stage" | "custom" | undefined;
+    unread?: boolean | undefined;
+    muted?: boolean | undefined;
+    mentions?: number | undefined;
   }
 
   export interface ChannelCategoryDef {
     id: string;
     label: string;
-    defaultCollapsed?: boolean;
+    defaultCollapsed?: boolean | undefined;
     channels: readonly ChannelItemDef[];
   }
 
   interface Props extends Omit<HTMLAttributes<HTMLElement>, "onselect"> {
     title: string;
     categories: readonly ChannelCategoryDef[];
-    activeChannelId?: string;
-    onselect?: (channelId: string, channel: ChannelItemDef) => void;
+    activeChannelId?: string | undefined;
+    onselect?: ((channelId: string, channel: ChannelItemDef) => void ) | undefined;
   }
 
   let {

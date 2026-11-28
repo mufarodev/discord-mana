@@ -4,8 +4,8 @@
   import Toast from "./Toast.svelte";
 
   interface Props {
-    surface?: ToastSurface;
-    position?: "top" | "bottom";
+    surface?: ToastSurface | undefined;
+    position?: "top" | "bottom" | undefined;
   }
 
   let { surface = "app", position }: Props = $props();

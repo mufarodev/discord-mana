@@ -17,7 +17,9 @@ export {
 export {
   floating,
   focusLock,
+  lockBodyScroll,
   portal,
+  scrollLock,
   type FloatingOptions,
   type FocusLockOptions,
 } from "./actions.js";
@@ -53,6 +55,8 @@ export { default as Graphic } from "./primitives/Graphic.svelte";
 export { default as Field } from "./primitives/Field.svelte";
 export { default as FieldSet } from "./primitives/FieldSet.svelte";
 export { default as Clickable } from "./primitives/Clickable.svelte";
+export { default as Avatar, type AvatarSize, type AvatarStatus } from "./primitives/Avatar.svelte";
+export { default as GuildIcon } from "./primitives/GuildIcon.svelte";
 
 export { default as Button } from "./buttons/Button.svelte";
 export { default as ButtonGroup } from "./buttons/ButtonGroup.svelte";

@@ -2,8 +2,8 @@
   export interface RadioOptionItem<V extends string = string> {
     value: V;
     name: string;
-    description?: string;
-    disabled?: boolean;
+    description?: string | undefined;
+    disabled?: boolean | undefined;
   }
 </script>
 
@@ -13,9 +13,9 @@
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange"> {
     options: readonly RadioOptionItem<T>[];
-    value?: T;
-    disabled?: boolean;
-    onchange?: (value: T) => void;
+    value?: T | undefined;
+    disabled?: boolean | undefined;
+    onchange?: ((value: T) => void ) | undefined;
   }
 
   let {

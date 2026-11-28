@@ -3,10 +3,10 @@
   import type { HTMLAttributes } from "svelte/elements";
   import { cx, kebabCase } from "@mana/core";
 
-  interface Props extends HTMLAttributes<HTMLSpanElement> {
-    text?: string;
-    variant?: string;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
+    text?: string | undefined;
+    variant?: string | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

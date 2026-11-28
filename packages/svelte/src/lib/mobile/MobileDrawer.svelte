@@ -3,14 +3,14 @@
   import { attachHorizontalDrawerDrag, cx } from "@mana/core";
 
   interface Props {
-    open?: boolean;
-    side?: "left" | "right";
-    edgeWidth?: number;
-    width?: number | string;
-    onopenchange?: (open: boolean) => void;
-    drawer?: Snippet;
-    children?: Snippet;
-    class?: string;
+    open?: boolean | undefined;
+    side?: "left" | "right" | undefined;
+    edgeWidth?: number | undefined;
+    width?: number | string | undefined;
+    onopenchange?: ((open: boolean) => void ) | undefined;
+    drawer?: Snippet | undefined;
+    children?: Snippet | undefined;
+    class?: string | undefined;
   }
 
   let {

@@ -2,7 +2,7 @@
   export interface TableColumnDef {
     key: string;
     label: string;
-    sortable?: boolean;
+    sortable?: boolean | undefined;
   }
 </script>
 
@@ -14,10 +14,10 @@
   interface Props extends HTMLAttributes<HTMLDivElement> {
     columns: readonly TableColumnDef[];
     rows: readonly T[];
-    stickyHeader?: boolean;
-    onrowselect?: (row: T, index: number) => void;
-    onsort?: (key: string, direction: "asc" | "desc") => void;
-    cell?: Snippet<[T, TableColumnDef]>;
+    stickyHeader?: boolean | undefined;
+    onrowselect?: ((row: T, index: number) => void ) | undefined;
+    onsort?: ((key: string, direction: "asc" | "desc") => void ) | undefined;
+    cell?: Snippet<[T, TableColumnDef]> | undefined;
   }
 
   let {

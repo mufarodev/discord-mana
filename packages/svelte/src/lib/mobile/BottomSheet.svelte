@@ -1,28 +1,28 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { attachSheetDragHandle, cx, type SnapPoint } from "@mana/core";
-  import { focusLock, portal } from "../actions.js";
+  import { focusLock, lockBodyScroll, portal } from "../actions.js";
   import CloseButton from "../buttons/CloseButton.svelte";
   import DragHandle from "./DragHandle.svelte";
 
   interface Props {
-    open?: boolean;
-    snapPoints?: readonly SnapPoint[];
-    snapIndex?: number;
-    dismissible?: boolean;
-    showHandle?: boolean;
-    title?: string;
-    subtitle?: string;
-    headerCentered?: boolean;
-    showCloseButton?: boolean;
-    contained?: boolean;
-    "aria-label"?: string;
-    class?: string;
-    onclose?: () => void;
-    onsnapchange?: (index: number) => void;
-    headerIcon?: Snippet;
-    children?: Snippet;
-    footer?: Snippet;
+    open?: boolean | undefined;
+    snapPoints?: readonly SnapPoint[] | undefined;
+    snapIndex?: number | undefined;
+    dismissible?: boolean | undefined;
+    showHandle?: boolean | undefined;
+    title?: string | undefined;
+    subtitle?: string | undefined;
+    headerCentered?: boolean | undefined;
+    showCloseButton?: boolean | undefined;
+    contained?: boolean | undefined;
+    "aria-label"?: string | undefined;
+    class?: string | undefined;
+    onclose?: (() => void ) | undefined;
+    onsnapchange?: ((index: number) => void ) | undefined;
+    headerIcon?: Snippet | undefined;
+    children?: Snippet | undefined;
+    footer?: Snippet | undefined;
   }
 
   let {
@@ -83,15 +83,19 @@
   });
 
   $effect(() => {
-    if (!open || contained || !dismissible || typeof document === "undefined") return;
+    if (!open || contained || typeof document === "undefined") return;
+    const unlock = lockBodyScroll();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (dismissible && e.key === "Escape") {
         e.preventDefault();
         close();
       }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      unlock();
+    };
   });
 
   $effect(() => {

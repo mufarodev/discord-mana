@@ -2,7 +2,7 @@
   export interface SegmentedControlItem {
     id: string;
     label: string;
-    disabled?: boolean;
+    disabled?: boolean | undefined;
   }
 </script>
 
@@ -11,11 +11,11 @@
 
   interface Props {
     items: readonly SegmentedControlItem[];
-    value?: string;
-    variant?: "default" | "pill";
-    onchange?: (id: string) => void;
-    class?: string;
-    "aria-label"?: string;
+    value?: string | undefined;
+    variant?: "default" | "pill" | undefined;
+    onchange?: ((id: string) => void ) | undefined;
+    class?: string | undefined;
+    "aria-label"?: string | undefined;
   }
 
   let {

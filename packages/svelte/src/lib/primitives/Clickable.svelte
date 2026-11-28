@@ -3,10 +3,10 @@
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
 
-  interface Props extends HTMLAttributes<HTMLElement> {
-    tag?: string;
-    disabled?: boolean;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, "children"> {
+    tag?: string | undefined;
+    disabled?: boolean | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

@@ -11,14 +11,14 @@
 
   interface Props {
     initialScreen: string;
-    initialTitle?: string;
-    initialSubtitle?: string;
-    initialParams?: Record<string, unknown>;
-    gestureEnabled?: boolean;
-    gestureResponseDistance?: number;
-    syncHistory?: boolean;
+    initialTitle?: string | undefined;
+    initialSubtitle?: string | undefined;
+    initialParams?: Record<string, unknown> | undefined;
+    gestureEnabled?: boolean | undefined;
+    gestureResponseDistance?: number | undefined;
+    syncHistory?: boolean | undefined;
     screen: Snippet<[NavigationStackEntry, NavigationStackContext]>;
-    class?: string;
+    class?: string | undefined;
   }
 
   let {
@@ -170,12 +170,18 @@
     return () => window.removeEventListener("popstate", onPop);
   });
 
+  function isRtl(): boolean {
+    if (!rootEl || typeof getComputedStyle === "undefined") return false;
+    return getComputedStyle(rootEl).direction === "rtl";
+  }
+
   function getExitingStyle(item: { fromSwipe?: boolean; velocityX?: number }): string | undefined {
     if (!item.fromSwipe) return undefined;
     const width = rootEl?.getBoundingClientRect().width || 390;
     const distVelocity = ((item.velocityX ?? 0) * 1000) / Math.max(1, width);
     const easing = springEasing({ ...NAV_SPRING, velocity: distVelocity });
-    return `animation: none; transform: translateX(100%); transition: transform ${NAV_SPRING.duration}ms ${easing};`;
+    const dirSign = isRtl() ? -1 : 1;
+    return `animation: none; transform: translateX(${dirSign * 100}%); transition: transform ${NAV_SPRING.duration}ms ${easing};`;
   }
 </script>
 
@@ -200,9 +206,9 @@
       data-swiping={isSwipingTop || isSwipingUnder ? "true" : undefined}
       aria-hidden={layer !== "top" ? "true" : undefined}
       style:transform={isSwipingTop
-        ? `translateX(${swipeProgress * 100}%)`
+        ? `translateX(${(isRtl() ? -1 : 1) * swipeProgress * 100}%)`
         : isSwipingUnder
-          ? `translateX(${-30 * (1 - swipeProgress)}%)`
+          ? `translateX(${(isRtl() ? 30 : -30) * (1 - swipeProgress)}%)`
           : undefined}
     >
       {#if entry.title || entry.subtitle || idx > 0}

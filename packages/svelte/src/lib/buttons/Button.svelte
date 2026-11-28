@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Component, Snippet } from "svelte";
-  import type { HTMLButtonAttributes } from "svelte/elements";
+  import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
   import { variantToSlug, type TextVariant } from "@mana/tokens";
   import type { ManaIconProps } from "../icons/makeIcon.js";
@@ -23,17 +23,23 @@
     | "input-accessory"
     | "expressive";
 
-  interface Props extends HTMLButtonAttributes {
-    variant?: ButtonVariant;
-    size?: "xs" | "sm" | "md";
-    text?: string;
-    loading?: boolean;
-    fullWidth?: boolean;
-    rounded?: boolean;
-    minWidth?: number | string;
-    icon?: Component<ManaIconProps>;
-    iconPosition?: "start" | "end";
-    children?: Snippet;
+  interface Props extends Omit<HTMLButtonAttributes, "type" | "onclick" | "children"> {
+    variant?: ButtonVariant | undefined;
+    size?: "xs" | "sm" | "md" | undefined;
+    text?: string | undefined;
+    type?: HTMLButtonAttributes["type"] | undefined;
+    href?: string | undefined;
+    target?: HTMLAnchorAttributes["target"] | undefined;
+    rel?: HTMLAnchorAttributes["rel"] | undefined;
+    download?: HTMLAnchorAttributes["download"] | undefined;
+    loading?: boolean | undefined;
+    fullWidth?: boolean | undefined;
+    rounded?: boolean | undefined;
+    minWidth?: number | string | undefined;
+    icon?: Component<ManaIconProps> | undefined;
+    iconPosition?: "start" | "end" | undefined;
+    onclick?: (((e: MouseEvent) => void) ) | undefined;
+    children?: Snippet | undefined;
   }
 
   let {
@@ -41,6 +47,10 @@
     size = "md",
     text,
     type = "button",
+    href,
+    target,
+    rel,
+    download,
     disabled = false,
     loading = false,
     fullWidth = false,
@@ -50,6 +60,7 @@
     iconPosition = "start",
     class: className = "",
     style = "",
+    onclick,
     children,
     ...rest
   }: Props = $props();
@@ -59,6 +70,7 @@
     variant !== "icon-only" && variant !== "input-accessory" && Boolean(text || children),
   );
   let iconSize = $derived<"xs" | "sm">(size === "xs" ? "xs" : "sm");
+  let isDisabled = $derived(Boolean(disabled || loading));
   let inlineStyle = $derived(
     [
       minWidth != null
@@ -71,20 +83,7 @@
   );
 </script>
 
-<button
-  {type}
-  disabled={disabled || loading}
-  data-mana-component="button"
-  data-variant={variant}
-  data-size={size}
-  data-has-text={hasText ? "true" : undefined}
-  data-full-width={fullWidth ? "true" : undefined}
-  data-rounded={rounded ? "true" : undefined}
-  aria-busy={loading ? "true" : undefined}
-  class={cx(className)}
-  style={inlineStyle || undefined}
-  {...rest}
->
+{#snippet inner()}
   <span class="mana-button-children-wrapper">
     <span class="mana-button-children">
       {#if Icon && iconPosition === "start"}
@@ -113,4 +112,43 @@
       </span>
     {/if}
   </span>
-</button>
+{/snippet}
+
+{#if href && !isDisabled}
+  <a
+    {href}
+    {target}
+    {rel}
+    {download}
+    data-mana-component="button"
+    data-variant={variant}
+    data-size={size}
+    data-has-text={hasText ? "true" : undefined}
+    data-full-width={fullWidth ? "true" : undefined}
+    data-rounded={rounded ? "true" : undefined}
+    class={cx(className)}
+    style={inlineStyle || undefined}
+    {onclick}
+    {...(rest as unknown as HTMLAnchorAttributes)}
+  >
+    {@render inner()}
+  </a>
+{:else}
+  <button
+    {type}
+    disabled={isDisabled}
+    data-mana-component="button"
+    data-variant={variant}
+    data-size={size}
+    data-has-text={hasText ? "true" : undefined}
+    data-full-width={fullWidth ? "true" : undefined}
+    data-rounded={rounded ? "true" : undefined}
+    aria-busy={loading ? "true" : undefined}
+    class={cx(className)}
+    style={inlineStyle || undefined}
+    {onclick}
+    {...rest}
+  >
+    {@render inner()}
+  </button>
+{/if}

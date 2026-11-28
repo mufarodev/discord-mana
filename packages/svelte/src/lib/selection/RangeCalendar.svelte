@@ -22,12 +22,12 @@
   }
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange"> {
-    start?: string;
-    end?: string;
-    min?: string;
-    max?: string;
-    disabled?: boolean;
-    onchange?: (range: { start: string; end: string }) => void;
+    start?: string | undefined;
+    end?: string | undefined;
+    min?: string | undefined;
+    max?: string | undefined;
+    disabled?: boolean | undefined;
+    onchange?: (range: { start: string; end: string }) => void | undefined;
   }
 
   let {

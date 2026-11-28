@@ -5,15 +5,15 @@
   import { XSmallIcon } from "../icons/generated.js";
 
   interface Props extends Omit<HTMLInputAttributes, "size" | "value" | "oninput"> {
-    value?: string;
-    size?: "sm" | "md";
-    clearable?: boolean;
-    error?: boolean;
-    showCharacterCount?: boolean;
-    leading?: Snippet;
-    trailing?: Snippet;
-    oninput?: (value: string) => void;
-    onclear?: () => void;
+    value?: string | undefined;
+    size?: "sm" | "md" | undefined;
+    clearable?: boolean | undefined;
+    error?: boolean | undefined;
+    showCharacterCount?: boolean | undefined;
+    leading?: Snippet | undefined;
+    trailing?: Snippet | undefined;
+    oninput?: ((value: string) => void ) | undefined;
+    onclear?: (() => void ) | undefined;
   }
 
   let {

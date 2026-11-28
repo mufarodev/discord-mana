@@ -6,18 +6,18 @@
   export interface TagItemConfig {
     id: string;
     label: string;
-    selected?: boolean;
-    disabled?: boolean;
-    removable?: boolean;
+    selected?: boolean | undefined;
+    disabled?: boolean | undefined;
+    removable?: boolean | undefined;
   }
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange"> {
     items: readonly TagItemConfig[];
-    layout?: "inline" | "wrap";
-    size?: "xs" | "sm" | "md";
-    variant?: string;
-    onchange?: (id: string, selected: boolean, item: TagItemConfig) => void;
-    onremove?: (id: string, item: TagItemConfig) => void;
+    layout?: "inline" | "wrap" | undefined;
+    size?: "xs" | "sm" | "md" | undefined;
+    variant?: string | undefined;
+    onchange?: ((id: string, selected: boolean, item: TagItemConfig) => void ) | undefined;
+    onremove?: ((id: string, item: TagItemConfig) => void ) | undefined;
   }
 
   let {

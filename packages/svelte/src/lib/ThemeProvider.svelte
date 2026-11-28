@@ -5,12 +5,12 @@
   import { getThemeContext, setThemeContext } from "./context.js";
 
   interface Props {
-    theme?: ManaTheme;
-    density?: ManaDensity;
-    disableAdaptiveTheme?: boolean;
-    reduceAdaptiveTheme?: boolean;
-    class?: string;
-    children?: Snippet<[string]>;
+    theme?: ManaTheme | undefined;
+    density?: ManaDensity | undefined;
+    disableAdaptiveTheme?: boolean | undefined;
+    reduceAdaptiveTheme?: boolean | undefined;
+    class?: string | undefined;
+    children?: Snippet<[string]> | undefined;
   }
 
   let {

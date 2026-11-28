@@ -2,8 +2,8 @@
   export interface TableRadioOption {
     value: string;
     label: string;
-    sublabel?: string;
-    disabled?: boolean;
+    sublabel?: string | undefined;
+    disabled?: boolean | undefined;
   }
 </script>
 
@@ -11,13 +11,13 @@
   import TableRowGroup from "./TableRowGroup.svelte";
 
   interface Props {
-    title?: string;
-    helperText?: string;
+    title?: string | undefined;
+    helperText?: string | undefined;
     options: readonly TableRadioOption[];
-    value?: string;
-    disabled?: boolean;
-    onchange?: (value: string) => void;
-    class?: string;
+    value?: string | undefined;
+    disabled?: boolean | undefined;
+    onchange?: ((value: string) => void ) | undefined;
+    class?: string | undefined;
   }
 
   let {

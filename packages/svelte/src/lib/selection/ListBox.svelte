@@ -7,30 +7,30 @@
   import Spinner from "../extras/Spinner.svelte";
 
   export interface ListOptionItem {
-    id?: string;
+    id?: string | undefined;
     value: string;
     label: string;
-    description?: string;
-    group?: string;
-    disabled?: boolean;
-    icon?: Component<ManaIconProps>;
+    description?: string | undefined;
+    group?: string | undefined;
+    disabled?: boolean | undefined;
+    icon?: Component<ManaIconProps> | undefined;
     [key: string]: unknown;
   }
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange" | "onselectionchange"> {
     items: readonly ListOptionItem[];
-    value?: string;
-    values?: string[];
-    selectionMode?: "single" | "multiple";
-    emptyText?: string;
-    loading?: boolean;
-    scrollable?: boolean;
-    maxVisibleItems?: number;
-    onchange?: (value: string, item: ListOptionItem) => void;
-    onselectionchange?: (values: string[], item: ListOptionItem) => void;
-    option?: Snippet<[{ item: ListOptionItem; selected: boolean; active: boolean; index: number }]>;
-    empty?: Snippet;
-    footer?: Snippet;
+    value?: string | undefined;
+    values?: string[] | undefined;
+    selectionMode?: "single" | "multiple" | undefined;
+    emptyText?: string | undefined;
+    loading?: boolean | undefined;
+    scrollable?: boolean | undefined;
+    maxVisibleItems?: number | undefined;
+    onchange?: ((value: string, item: ListOptionItem) => void ) | undefined;
+    onselectionchange?: ((values: string[], item: ListOptionItem) => void ) | undefined;
+    option?: Snippet<[{ item: ListOptionItem; selected: boolean; active: boolean; index: number }]> | undefined;
+    empty?: Snippet | undefined;
+    footer?: Snippet | undefined;
   }
 
   let {

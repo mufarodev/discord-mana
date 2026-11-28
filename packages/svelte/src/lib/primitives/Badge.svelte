@@ -10,11 +10,11 @@
     free_trial: "Free Trial",
   };
 
-  interface Props extends HTMLAttributes<HTMLSpanElement> {
-    type?: "new" | "beta" | "early_access" | "free_trial" | (string & {});
-    variant?: "primary" | "secondary" | "brand" | "expressive" | (string & {});
-    customText?: string;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
+    type?: "new" | "beta" | "early_access" | "free_trial" | (string & {}) | undefined;
+    variant?: "primary" | "secondary" | "brand" | "expressive" | (string & {}) | undefined;
+    customText?: string | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

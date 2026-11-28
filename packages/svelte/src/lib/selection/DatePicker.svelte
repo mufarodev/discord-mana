@@ -6,12 +6,12 @@
   import Calendar from "./Calendar.svelte";
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange"> {
-    value?: string;
-    min?: string;
-    max?: string;
-    placeholder?: string;
-    disabled?: boolean;
-    onchange?: (value: string) => void;
+    value?: string | undefined;
+    min?: string | undefined;
+    max?: string | undefined;
+    placeholder?: string | undefined;
+    disabled?: boolean | undefined;
+    onchange?: ((value: string) => void ) | undefined;
   }
 
   let {

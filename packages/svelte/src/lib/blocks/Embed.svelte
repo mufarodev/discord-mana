@@ -5,23 +5,23 @@
   export interface EmbedFieldDef {
     name: string;
     value: string;
-    inline?: boolean;
+    inline?: boolean | undefined;
   }
 
   interface Props extends HTMLAttributes<HTMLElement> {
-    title?: string;
-    description?: string;
-    url?: string;
-    color?: string;
-    provider?: string;
-    authorName?: string;
-    authorIcon?: string;
-    footer?: string;
-    footerIcon?: string;
-    timestamp?: string;
-    thumbnailSrc?: string;
-    imageSrc?: string;
-    fields?: readonly EmbedFieldDef[];
+    title?: string | undefined;
+    description?: string | undefined;
+    url?: string | undefined;
+    color?: string | undefined;
+    provider?: string | undefined;
+    authorName?: string | undefined;
+    authorIcon?: string | undefined;
+    footer?: string | undefined;
+    footerIcon?: string | undefined;
+    timestamp?: string | undefined;
+    thumbnailSrc?: string | undefined;
+    imageSrc?: string | undefined;
+    fields?: readonly EmbedFieldDef[] | undefined;
   }
 
   let {

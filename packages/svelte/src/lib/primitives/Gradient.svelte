@@ -3,10 +3,10 @@
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
 
-  interface Props extends HTMLAttributes<HTMLDivElement> {
-    variant?: "purple" | "blue" | "pink" | "green" | "orange" | (string & {});
-    offsetBottom?: string;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+    variant?: "purple" | "blue" | "pink" | "green" | "orange" | (string & {}) | undefined;
+    offsetBottom?: string | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

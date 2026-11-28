@@ -7,16 +7,16 @@
   const OPP: Record<string, string> = { top: "bottom", bottom: "top", left: "right", right: "left" };
 
   interface Props {
-    open?: boolean;
-    title?: string;
-    body?: string;
-    size?: "sm" | "md" | "lg";
-    gradient?: string;
-    placement?: Placement;
-    dismissable?: boolean;
-    class?: string;
-    trigger?: Snippet<[{ toggle: () => void; open: boolean }]>;
-    children?: Snippet;
+    open?: boolean | undefined;
+    title?: string | undefined;
+    body?: string | undefined;
+    size?: "sm" | "md" | "lg" | undefined;
+    gradient?: string | undefined;
+    placement?: Placement | undefined;
+    dismissable?: boolean | undefined;
+    class?: string | undefined;
+    trigger?: (Snippet<[{ toggle: () => void; open: boolean }]>) | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

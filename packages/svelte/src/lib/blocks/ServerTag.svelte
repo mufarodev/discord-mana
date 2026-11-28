@@ -4,8 +4,8 @@
 
   interface Props extends HTMLAttributes<HTMLSpanElement> {
     label: string;
-    iconSrc?: string;
-    clickable?: boolean;
+    iconSrc?: string | undefined;
+    clickable?: boolean | undefined;
   }
 
   let {

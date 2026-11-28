@@ -4,9 +4,9 @@
   import { ICON_SIZES, type IconElement, type ManaIconSize } from "./makeIcon.js";
 
   interface Props extends Omit<SVGAttributes<SVGSVGElement>, "color"> {
-    size?: ManaIconSize;
-    color?: string;
-    els?: readonly IconElement[];
+    size?: ManaIconSize | undefined;
+    color?: string | undefined;
+    els?: readonly IconElement[] | undefined;
   }
 
   let {

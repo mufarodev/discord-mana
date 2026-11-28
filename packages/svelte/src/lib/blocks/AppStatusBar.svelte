@@ -3,10 +3,10 @@
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
 
-  interface Props extends HTMLAttributes<HTMLElement> {
-    leading?: Snippet;
-    trailing?: Snippet;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, "children"> {
+    leading?: Snippet | undefined;
+    trailing?: Snippet | undefined;
+    children?: Snippet | undefined;
   }
 
   let { class: className = "", leading, trailing, children, ...rest }: Props = $props();

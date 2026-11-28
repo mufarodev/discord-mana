@@ -7,25 +7,25 @@
   export interface SidebarNavItem {
     id: string;
     label: string;
-    badge?: string;
-    disabled?: boolean;
-    variant?: "default" | "destructive";
+    badge?: string | undefined;
+    disabled?: boolean | undefined;
+    variant?: "default" | "destructive" | undefined;
   }
 
   export interface SidebarNavGroup {
     id: string;
-    label?: string;
-    collapsible?: boolean;
-    defaultCollapsed?: boolean;
+    label?: string | undefined;
+    collapsible?: boolean | undefined;
+    defaultCollapsed?: boolean | undefined;
     items: readonly SidebarNavItem[];
   }
 
   interface Props extends Omit<HTMLAttributes<HTMLElement>, "onselect"> {
     groups: readonly SidebarNavGroup[];
-    activeId?: string;
-    searchable?: boolean;
-    searchPlaceholder?: string;
-    onselect?: (id: string, item: SidebarNavItem) => void;
+    activeId?: string | undefined;
+    searchable?: boolean | undefined;
+    searchPlaceholder?: string | undefined;
+    onselect?: ((id: string, item: SidebarNavItem) => void ) | undefined;
   }
 
   let {

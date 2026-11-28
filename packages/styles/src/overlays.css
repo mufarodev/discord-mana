@@ -208,26 +208,26 @@
   flex-grow: 0;
   flex-shrink: 0;
   gap: var(--space-8);
-  margin-left: calc((var(--custom-modal-padding) - var(--space-8)) * -1);
+  margin-inline-start: calc((var(--custom-modal-padding) - var(--space-8)) * -1);
   margin-top: calc(var(--custom-modal-padding-md) * -1);
-  padding-right: var(--space-12);
+  padding-inline-end: var(--space-12);
 }
 
 .mana-modal-header-trailing {
-  align-items: flex-start;
+  align-items: center;
   box-sizing: border-box;
   display: flex;
   flex-grow: 0;
   flex-shrink: 0;
   gap: var(--space-8);
-  margin-right: calc((var(--custom-modal-padding) - var(--space-8)) * -1);
+  margin-inline-end: calc((var(--custom-modal-padding) - var(--space-8)) * -1);
   margin-top: calc(var(--custom-modal-padding-md) * -1);
-  padding-left: var(--space-12);
+  padding-inline-start: var(--space-12);
 }
 
 .mana-modal-header-leading--absolute {
   position: absolute;
-  left: var(--custom-modal-padding);
+  inset-inline-start: var(--custom-modal-padding);
   top: var(--custom-modal-padding-md);
 }
 
@@ -298,16 +298,14 @@
   flex-shrink: 1;
   min-height: 1px;
   overflow-y: auto;
-  padding-left: 0;
-  padding-right: 0;
+  padding-inline: 0;
 }
 
 .mana-modal-body-inner {
   box-sizing: border-box;
   overflow-y: clip;
   overflow-wrap: break-word;
-  padding-left: var(--custom-modal-padding);
-  padding-right: var(--custom-modal-padding);
+  padding-inline: var(--custom-modal-padding);
   word-break: break-word;
 }
 
@@ -344,7 +342,7 @@
   flex-shrink: 0;
   flex-wrap: wrap;
   gap: var(--space-8);
-  margin-left: auto;
+  margin-inline-start: auto;
   max-width: 100%;
 }
 
@@ -521,7 +519,7 @@
 [data-mana-component="tooltip"][data-position="right"] { transform-origin: 0% 50%; }
 
 .mana-tooltip-shortcut {
-  margin-left: var(--space-8);
+  margin-inline-start: var(--space-8);
   padding: 1px var(--space-4);
   border-radius: var(--radius-xs);
   background-color: var(--background-mod-normal);
@@ -534,7 +532,7 @@
   gap: var(--space-8);
   max-width: 280px;
   padding: var(--space-12);
-  text-align: left;
+  text-align: start;
 }
 
 .mana-rich-tooltip-graphic {

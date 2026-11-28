@@ -5,10 +5,10 @@
 
   const SAFE_INTERNAL_RE = /^\/(?!\/|\\)/;
 
-  interface Props extends HTMLAnchorAttributes {
-    href?: string;
-    underlineOnHover?: boolean;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAnchorAttributes, "children"> {
+    href?: string | undefined;
+    underlineOnHover?: boolean | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

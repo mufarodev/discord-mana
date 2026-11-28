@@ -373,6 +373,7 @@ export interface StackSwipeBackCallbacks {
   getWidth: () => number;
   canSwipeBack: () => boolean;
   edgeWidth?: number;
+  isRtl?: () => boolean;
   onSwipeStart?: () => void;
   onSwipeProgress: (progress: number) => void;
   onSwipeEnd: (shouldPop: boolean, velocityX: number, progress: number) => void;
@@ -385,6 +386,7 @@ export function attachStackSwipeBack(
   const edgeWidth = callbacks.edgeWidth ?? 50;
   let pointerId: number | null = null;
   let active = false;
+  let rtl = false;
   let startX = 0;
   let startY = 0;
   let lastX = 0;
@@ -392,14 +394,21 @@ export function attachStackSwipeBack(
   let velocityX = 0;
   let latestProgress = 0;
 
+  const detectRtl = () => {
+    if (callbacks.isRtl) return callbacks.isRtl();
+    if (typeof getComputedStyle === "undefined") return false;
+    return getComputedStyle(surface).direction === "rtl";
+  };
+
   const onPointerDown = (e: PointerEvent) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     if (!callbacks.canSwipeBack()) return;
     const target = e.target as HTMLElement | null;
     if (target?.closest('input[type="range"], [role="slider"]')) return;
+    rtl = detectRtl();
     const rect = surface.getBoundingClientRect();
-    const relX = e.clientX - rect.left;
-    if (relX > edgeWidth) return;
+    const edgeDist = rtl ? rect.right - e.clientX : e.clientX - rect.left;
+    if (edgeDist > edgeWidth) return;
 
     pointerId = e.pointerId;
     active = false;
@@ -413,7 +422,8 @@ export function attachStackSwipeBack(
 
   const onPointerMove = (e: PointerEvent) => {
     if (pointerId === null || e.pointerId !== pointerId) return;
-    const dx = e.clientX - startX;
+    const rawDx = e.clientX - startX;
+    const dx = rtl ? -rawDx : rawDx;
     const dy = e.clientY - startY;
 
     if (!active) {
@@ -433,7 +443,8 @@ export function attachStackSwipeBack(
 
     const now = e.timeStamp || performance.now();
     const dt = Math.max(1, now - lastTime);
-    velocityX = (e.clientX - lastX) / dt;
+    const stepDx = rtl ? lastX - e.clientX : e.clientX - lastX;
+    velocityX = stepDx / dt;
     lastX = e.clientX;
     lastTime = now;
 

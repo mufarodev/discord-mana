@@ -10,13 +10,13 @@
     WarningIcon,
   } from "../icons/generated.js";
 
-  interface Props extends HTMLAttributes<HTMLDivElement> {
-    type?: "info" | "warning" | "critical" | "success" | "positive";
-    title?: string;
-    message?: string;
-    dismissible?: boolean;
-    ondismiss?: () => void;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+    type?: "info" | "warning" | "critical" | "success" | "positive" | undefined;
+    title?: string | undefined;
+    message?: string | undefined;
+    dismissible?: boolean | undefined;
+    ondismiss?: (() => void ) | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

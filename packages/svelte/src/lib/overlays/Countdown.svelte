@@ -4,9 +4,9 @@
 
   interface Props extends HTMLAttributes<HTMLSpanElement> {
     endTime: number | string | Date;
-    variant?: "overlay-secondary" | "primary" | "secondary" | (string & {});
-    showDays?: boolean;
-    oncomplete?: () => void;
+    variant?: "overlay-secondary" | "primary" | "secondary" | (string & {}) | undefined;
+    showDays?: boolean | undefined;
+    oncomplete?: (() => void ) | undefined;
   }
 
   let {

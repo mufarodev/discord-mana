@@ -406,6 +406,114 @@
 .mana-chip.mana-chip--gray-light { background-color: var(--chip-gray-light-background); color: var(--chip-gray-light-text); }
 .mana-chip.mana-chip--gray-medium { background-color: var(--chip-gray-medium-background); color: var(--chip-gray-medium-text); }
 .mana-chip.mana-chip--gray-dark { background-color: var(--chip-gray-dark-background); color: var(--chip-gray-dark-text); }
+.mana-chip.mana-chip--purple-light {
+  --chip-purple-light-background: color-mix(in oklab, var(--blurple-20) 50%, var(--pink-20));
+  --chip-purple-light-text: color-mix(in oklab, var(--blurple-91) 50%, var(--pink-91));
+  background-color: var(--chip-purple-light-background);
+  color: var(--chip-purple-light-text);
+}
+.mana-chip.mana-chip--purple-dark {
+  --chip-purple-dark-background: color-mix(in oklab, var(--blurple-70, #4752c4) 55%, var(--pink-70, #b83280));
+  --chip-purple-dark-text: var(--text-overlay-light, #ffffff);
+  background-color: var(--chip-purple-dark-background);
+  color: var(--chip-purple-dark-text);
+}
+.mana-chip.mana-chip--pink-light {
+  --chip-pink-light-background: var(--pink-20);
+  --chip-pink-light-text: var(--pink-91);
+  background-color: var(--chip-pink-light-background);
+  color: var(--chip-pink-light-text);
+}
+.mana-chip.mana-chip--pink-dark {
+  --chip-pink-dark-background: var(--pink-75, #9c2766);
+  --chip-pink-dark-text: var(--text-overlay-light, #ffffff);
+  background-color: var(--chip-pink-dark-background);
+  color: var(--chip-pink-dark-text);
+}
+
+/* ─── Standalone Avatar & GuildIcon ───────────────────────────────────────── */
+
+[data-mana-component="avatar"],
+[data-mana-component="guild-icon"] {
+  --mana-avatar-size: 32px;
+  --mana-avatar-cutout: var(--background-base-low);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--mana-avatar-size);
+  height: var(--mana-avatar-size);
+  border-radius: 9999px;
+  background-color: var(--background-mod-strong);
+  color: var(--text-strong);
+  font-family: var(--font-primary);
+  font-size: calc(var(--mana-avatar-size) * 0.4);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  user-select: none;
+  text-decoration: none;
+  border: 0;
+  padding: 0;
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+
+[data-mana-component="guild-icon"],
+[data-mana-component="avatar"][data-shape="guild"] {
+  border-radius: 30%;
+}
+
+[data-mana-component="avatar"][data-interactive="true"],
+[data-mana-component="guild-icon"][data-interactive="true"] {
+  cursor: pointer;
+  transition: transform 120ms ease-out, filter 120ms ease-out, border-radius 150ms ease-out;
+}
+
+[data-mana-component="avatar"][data-interactive="true"]:hover,
+[data-mana-component="guild-icon"][data-interactive="true"]:hover {
+  filter: brightness(1.06);
+}
+
+[data-mana-component="avatar"][data-interactive="true"]:focus-visible,
+[data-mana-component="guild-icon"][data-interactive="true"]:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.mana-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+}
+
+.mana-avatar-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.mana-avatar-status {
+  position: absolute;
+  inset-inline-end: -1px;
+  inset-block-end: -1px;
+  width: max(8px, calc(var(--mana-avatar-size, 32px) * 0.3));
+  height: max(8px, calc(var(--mana-avatar-size, 32px) * 0.3));
+  border-radius: 9999px;
+  box-shadow: 0 0 0 2px var(--mana-avatar-cutout, var(--background-base-low));
+  box-sizing: border-box;
+}
+
+.mana-avatar-status[data-status="online"] { background-color: var(--status-positive, #23a55a); }
+.mana-avatar-status[data-status="idle"] { background-color: var(--status-warning, #f0b232); }
+.mana-avatar-status[data-status="dnd"] { background-color: var(--status-danger, #f23f43); }
+.mana-avatar-status[data-status="offline"] { background-color: var(--text-muted, #80848e); }
 
 .mana-indicator-dot {
   display: inline-block;

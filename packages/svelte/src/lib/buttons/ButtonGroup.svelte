@@ -4,14 +4,14 @@
   import { cx } from "@mana/core";
   import type { SpaceToken } from "@mana/tokens";
 
-  interface Props extends HTMLAttributes<HTMLDivElement> {
-    direction?: "horizontal" | "vertical";
-    fullWidth?: boolean;
-    gap?: SpaceToken | string;
-    align?: "start" | "center" | "end" | "stretch";
-    justify?: "start" | "center" | "end" | "space-between";
-    wrap?: boolean;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+    direction?: "horizontal" | "vertical" | undefined;
+    fullWidth?: boolean | undefined;
+    gap?: SpaceToken | string | undefined;
+    align?: "start" | "center" | "end" | "stretch" | undefined;
+    justify?: "start" | "center" | "end" | "space-between" | undefined;
+    wrap?: boolean | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

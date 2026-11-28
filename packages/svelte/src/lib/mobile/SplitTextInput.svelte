@@ -3,17 +3,17 @@
 
   interface Props {
     /** Text in the leading segment (e.g. a country code), split off by a strong border. */
-    leadingText?: string;
-    value?: string;
-    placeholder?: string;
-    type?: string;
-    inputMode?: "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search";
-    label?: string;
-    error?: string;
-    disabled?: boolean;
-    onleadingpress?: () => void;
-    onchange?: (value: string) => void;
-    class?: string;
+    leadingText?: string | undefined;
+    value?: string | undefined;
+    placeholder?: string | undefined;
+    type?: string | undefined;
+    inputMode?: "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search" | undefined;
+    label?: string | undefined;
+    error?: string | undefined;
+    disabled?: boolean | undefined;
+    onleadingpress?: (() => void ) | undefined;
+    onchange?: ((value: string) => void ) | undefined;
+    class?: string | undefined;
   }
 
   let {

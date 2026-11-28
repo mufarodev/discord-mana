@@ -3,16 +3,16 @@
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
 
-  interface Props extends HTMLAttributes<HTMLDivElement> {
-    label?: string;
-    description?: string;
-    errorMessage?: string;
-    helperText?: string;
-    required?: boolean;
-    disabled?: boolean;
-    layout?: "vertical" | "horizontal";
-    forId?: string;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+    label?: string | undefined;
+    description?: string | undefined;
+    errorMessage?: string | undefined;
+    helperText?: string | undefined;
+    required?: boolean | undefined;
+    disabled?: boolean | undefined;
+    layout?: "vertical" | "horizontal" | undefined;
+    forId?: string | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

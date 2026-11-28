@@ -1,9 +1,9 @@
 <script module lang="ts">
   export interface AlertModalAction {
-    id?: string;
+    id?: string | undefined;
     text: string;
-    variant?: "primary" | "secondary" | "critical-primary" | "critical-secondary";
-    onpress?: () => void;
+    variant?: "primary" | "secondary" | "critical-primary" | "critical-secondary" | undefined;
+    onpress?: (() => void ) | undefined;
   }
 </script>
 
@@ -14,17 +14,17 @@
   import Button from "../buttons/Button.svelte";
 
   interface Props {
-    open?: boolean;
+    open?: boolean | undefined;
     title: string;
-    body?: string;
-    align?: "center" | "start";
-    actions?: AlertModalAction[];
-    actionsDirection?: "column" | "row";
-    dismissible?: boolean;
-    contained?: boolean;
-    onclose?: () => void;
-    children?: Snippet;
-    class?: string;
+    body?: string | undefined;
+    align?: "center" | "start" | undefined;
+    actions?: AlertModalAction[] | undefined;
+    actionsDirection?: "column" | "row" | undefined;
+    dismissible?: boolean | undefined;
+    contained?: boolean | undefined;
+    onclose?: (() => void ) | undefined;
+    children?: Snippet | undefined;
+    class?: string | undefined;
   }
 
   let {

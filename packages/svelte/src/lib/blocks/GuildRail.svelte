@@ -6,23 +6,23 @@
   import { getInitials } from "./helpers.js";
 
   export interface GuildRailItemDef {
-    type?: "item";
+    type?: "item" | undefined;
     id: string;
     name: string;
-    iconSrc?: string;
-    acronym?: string;
-    color?: string;
-    unread?: boolean;
-    mentions?: number;
-    action?: boolean;
+    iconSrc?: string | undefined;
+    acronym?: string | undefined;
+    color?: string | undefined;
+    unread?: boolean | undefined;
+    mentions?: number | undefined;
+    action?: boolean | undefined;
   }
 
   export interface GuildRailFolderDef {
     type: "folder";
     id: string;
     name: string;
-    color?: string;
-    defaultExpanded?: boolean;
+    color?: string | undefined;
+    defaultExpanded?: boolean | undefined;
     items: readonly GuildRailItemDef[];
   }
 
@@ -30,9 +30,9 @@
 
   interface Props extends Omit<HTMLAttributes<HTMLElement>, "onselect"> {
     items: readonly GuildRailEntryDef[];
-    activeId?: string;
-    hasDock?: boolean;
-    onselect?: (id: string, item: GuildRailItemDef) => void;
+    activeId?: string | undefined;
+    hasDock?: boolean | undefined;
+    onselect?: ((id: string, item: GuildRailItemDef) => void ) | undefined;
   }
 
   let {

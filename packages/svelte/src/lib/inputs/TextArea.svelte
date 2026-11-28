@@ -3,10 +3,10 @@
   import { cx } from "@mana/core";
 
   interface Props extends Omit<HTMLTextareaAttributes, "value" | "oninput"> {
-    value?: string;
-    error?: boolean;
-    showCharacterCount?: boolean;
-    oninput?: (value: string) => void;
+    value?: string | undefined;
+    error?: boolean | undefined;
+    showCharacterCount?: boolean | undefined;
+    oninput?: ((value: string) => void ) | undefined;
   }
 
   let {

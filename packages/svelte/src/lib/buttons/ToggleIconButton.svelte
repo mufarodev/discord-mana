@@ -4,13 +4,13 @@
   import { cx } from "@mana/core";
   import type { ManaIconProps } from "../icons/makeIcon.js";
 
-  interface Props extends Omit<HTMLButtonAttributes, "onchange"> {
-    pressed?: boolean;
-    variant?: "primary" | "secondary" | "overlay" | (string & {});
-    size?: "xs" | "sm" | "md";
-    icon?: Component<ManaIconProps>;
-    onchange?: (pressed: boolean) => void;
-    children?: Snippet;
+  interface Props extends Omit<HTMLButtonAttributes, "onchange" | "children"> {
+    pressed?: boolean | undefined;
+    variant?: "primary" | "secondary" | "overlay" | (string & {}) | undefined;
+    size?: "xs" | "sm" | "md" | undefined;
+    icon?: Component<ManaIconProps> | undefined;
+    onchange?: ((pressed: boolean) => void ) | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

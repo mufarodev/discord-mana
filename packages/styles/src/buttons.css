@@ -30,6 +30,7 @@
   padding: 0;
   position: relative;
   text-align: start;
+  text-decoration: none;
   user-select: none;
   transition: background-color 50ms ease-in, color 50ms ease-in, border-color 50ms ease-in, opacity 50ms ease-in;
 }

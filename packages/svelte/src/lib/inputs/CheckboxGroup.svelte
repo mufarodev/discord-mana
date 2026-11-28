@@ -6,15 +6,15 @@
   export interface CheckboxOptionItem {
     value: string;
     label: string;
-    description?: string;
-    disabled?: boolean;
+    description?: string | undefined;
+    disabled?: boolean | undefined;
   }
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange"> {
     options: readonly CheckboxOptionItem[];
-    values?: string[];
-    disabled?: boolean;
-    onchange?: (values: string[]) => void;
+    values?: string[] | undefined;
+    disabled?: boolean | undefined;
+    onchange?: ((values: string[]) => void ) | undefined;
   }
 
   let {

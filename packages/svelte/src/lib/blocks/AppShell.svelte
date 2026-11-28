@@ -3,22 +3,22 @@
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
 
-  interface Props extends HTMLAttributes<HTMLDivElement> {
-    surfaceStyle?: "inset" | "flush";
-    sidebarStyle?: "outer" | "inner";
-    framed?: boolean;
-    height?: number | string;
-    sidebarWidth?: number;
-    asideWidth?: number;
-    asideOpen?: boolean;
-    topBar?: Snippet;
-    rail?: Snippet;
-    sidebar?: Snippet;
-    dock?: Snippet;
-    header?: Snippet;
-    aside?: Snippet;
-    statusBar?: Snippet;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+    surfaceStyle?: "inset" | "flush" | undefined;
+    sidebarStyle?: "outer" | "inner" | undefined;
+    framed?: boolean | undefined;
+    height?: number | string | undefined;
+    sidebarWidth?: number | undefined;
+    asideWidth?: number | undefined;
+    asideOpen?: boolean | undefined;
+    topBar?: Snippet | undefined;
+    rail?: Snippet | undefined;
+    sidebar?: Snippet | undefined;
+    dock?: Snippet | undefined;
+    header?: Snippet | undefined;
+    aside?: Snippet | undefined;
+    statusBar?: Snippet | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

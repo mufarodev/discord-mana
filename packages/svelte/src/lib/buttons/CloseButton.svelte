@@ -4,7 +4,7 @@
   import { XSmallIcon } from "../icons/generated.js";
 
   interface Props extends HTMLButtonAttributes {
-    size?: "xs" | "sm" | "md";
+    size?: "xs" | "sm" | "md" | undefined;
   }
 
   let {

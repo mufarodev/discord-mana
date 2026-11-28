@@ -4,15 +4,15 @@
 
   interface Props {
     title: string;
-    body?: string;
-    placement?: "top" | "bottom" | "none";
-    variant?: "default" | "brand";
-    primaryLabel?: string;
-    secondaryLabel?: string;
-    onprimary?: () => void;
-    onsecondary?: () => void;
-    ondismiss?: () => void;
-    class?: string;
+    body?: string | undefined;
+    placement?: "top" | "bottom" | "none" | undefined;
+    variant?: "default" | "brand" | undefined;
+    primaryLabel?: string | undefined;
+    secondaryLabel?: string | undefined;
+    onprimary?: (() => void ) | undefined;
+    onsecondary?: (() => void ) | undefined;
+    ondismiss?: (() => void ) | undefined;
+    class?: string | undefined;
   }
 
   let {

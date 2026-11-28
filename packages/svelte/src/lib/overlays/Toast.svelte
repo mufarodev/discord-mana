@@ -5,7 +5,7 @@
 
   interface Props extends HTMLAttributes<HTMLDivElement> {
     text: string;
-    variant?: ToastVariant;
+    variant?: ToastVariant | undefined;
   }
 
   let {

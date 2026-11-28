@@ -2,21 +2,26 @@
   export interface PileItem {
     id: string;
     name: string;
-    src?: string;
-    color?: string;
+    src?: string | undefined;
+    color?: string | undefined;
+    [key: string]: unknown;
   }
 </script>
 
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { cx } from "@mana/core";
 
   interface Props {
     items: readonly PileItem[];
-    max?: number;
-    size?: number;
-    shape?: "circle" | "guild";
-    cutoutColor?: string;
-    class?: string;
+    max?: number | undefined;
+    size?: number | undefined;
+    shape?: "circle" | "guild" | undefined;
+    cutoutColor?: string | undefined;
+    class?: string | undefined;
+    onitemclick?: (((item: PileItem, e: MouseEvent) => void) ) | undefined;
+    onitemcontextmenu?: (((item: PileItem, e: MouseEvent) => void) ) | undefined;
+    item?: Snippet<[{ item: PileItem; index: number }]> | undefined;
   }
 
   let {
@@ -26,10 +31,14 @@
     shape = "circle",
     cutoutColor,
     class: className = "",
+    onitemclick,
+    onitemcontextmenu,
+    item: itemSnippet,
   }: Props = $props();
 
   let visible = $derived(items.slice(0, max));
   let overflow = $derived(Math.max(0, items.length - visible.length));
+  let interactive = $derived(Boolean(onitemclick || onitemcontextmenu));
 </script>
 
 <div
@@ -39,19 +48,40 @@
   style:--mana-pile-cutout={cutoutColor}
   aria-label="{items.length} {shape === 'guild' ? 'servers' : 'users'}"
 >
-  {#each visible as item (item.id)}
-    <span
-      class="mana-pile-item"
-      title={item.name}
-      style:background={item.color}
-      style:color={item.color ? "#fff" : undefined}
-    >
-      {#if item.src}
-        <img src={item.src} alt={item.name} />
-      {:else}
-        {item.name.slice(0, 2).toUpperCase()}
-      {/if}
-    </span>
+  {#each visible as entry, idx (entry.id)}
+    {#if itemSnippet}
+      {@render itemSnippet({ item: entry, index: idx })}
+    {:else if interactive}
+      <button
+        type="button"
+        class="mana-pile-item"
+        title={entry.name}
+        aria-label={entry.name}
+        style:background={entry.color}
+        style:color={entry.color ? "#fff" : undefined}
+        onclick={(e) => onitemclick?.(entry, e)}
+        oncontextmenu={(e) => onitemcontextmenu?.(entry, e)}
+      >
+        {#if entry.src}
+          <img src={entry.src} alt={entry.name} />
+        {:else}
+          {entry.name.slice(0, 2).toUpperCase()}
+        {/if}
+      </button>
+    {:else}
+      <span
+        class="mana-pile-item"
+        title={entry.name}
+        style:background={entry.color}
+        style:color={entry.color ? "#fff" : undefined}
+      >
+        {#if entry.src}
+          <img src={entry.src} alt={entry.name} />
+        {:else}
+          {entry.name.slice(0, 2).toUpperCase()}
+        {/if}
+      </span>
+    {/if}
   {/each}
   {#if overflow > 0}
     <span class="mana-pile-item mana-pile-overflow">+{overflow}</span>

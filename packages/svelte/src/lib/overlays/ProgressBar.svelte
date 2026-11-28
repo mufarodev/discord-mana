@@ -4,8 +4,8 @@
 
   interface Props extends HTMLAttributes<HTMLDivElement> {
     value: number;
-    max?: number;
-    size?: "xs" | "sm" | "md" | "lg";
+    max?: number | undefined;
+    size?: "xs" | "sm" | "md" | "lg" | undefined;
   }
 
   let {

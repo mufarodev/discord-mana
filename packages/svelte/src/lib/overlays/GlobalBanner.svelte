@@ -6,11 +6,11 @@
 
   interface Props extends HTMLAttributes<HTMLDivElement> {
     message: string;
-    type?: "info" | "warning" | "critical" | "positive" | "brand" | (string & {});
-    dismissible?: boolean;
-    actionText?: string;
-    onaction?: () => void;
-    ondismiss?: () => void;
+    type?: "info" | "warning" | "critical" | "positive" | "brand" | (string & {}) | undefined;
+    dismissible?: boolean | undefined;
+    actionText?: string | undefined;
+    onaction?: (() => void ) | undefined;
+    ondismiss?: (() => void ) | undefined;
   }
 
   let {

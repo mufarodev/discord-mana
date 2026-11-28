@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
   import { floating, portal } from "../actions.js";
@@ -8,22 +8,24 @@
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange"> {
     options: readonly ListOptionItem[];
-    value?: string;
-    query?: string;
-    placeholder?: string;
-    emptyText?: string;
-    loading?: boolean;
-    disabled?: boolean;
-    clearable?: boolean;
-    fullWidth?: boolean;
-    scrollable?: boolean;
-    maxVisibleItems?: number;
-    filter?: ((item: ListOptionItem, query: string) => boolean) | false;
-    onchange?: (value: string, item: ListOptionItem | null) => void;
-    onquerychange?: (query: string) => void;
-    option?: Snippet<[{ item: ListOptionItem; selected: boolean; active: boolean; index: number }]>;
-    empty?: Snippet;
-    footer?: Snippet;
+    value?: string | undefined;
+    query?: string | undefined;
+    placeholder?: string | undefined;
+    emptyText?: string | undefined;
+    loading?: boolean | undefined;
+    disabled?: boolean | undefined;
+    clearable?: boolean | undefined;
+    fullWidth?: boolean | undefined;
+    scrollable?: boolean | undefined;
+    maxVisibleItems?: number | undefined;
+    filter?: (((item: ListOptionItem, query: string) => boolean) | false) | undefined;
+    onchange?: (((value: string, item: ListOptionItem | null) => void) ) | undefined;
+    onquerychange?: (((query: string) => void) ) | undefined;
+    leading?: Snippet<[{ selected: ListOptionItem | null; open: boolean }]> | undefined;
+    selectedOption?: Snippet<[ListOptionItem]> | undefined;
+    option?: Snippet<[{ item: ListOptionItem; selected: boolean; active: boolean; index: number }]> | undefined;
+    empty?: Snippet | undefined;
+    footer?: Snippet | undefined;
   }
 
   let {
@@ -42,6 +44,8 @@
     class: className = "",
     onchange,
     onquerychange,
+    leading,
+    selectedOption,
     option,
     empty,
     footer,
@@ -50,10 +54,14 @@
 
   let isOpen = $state(false);
   let fieldEl = $state<HTMLDivElement | null>(null);
+  let inputEl = $state<HTMLInputElement | null>(null);
   let dropdownEl = $state<HTMLDivElement | null>(null);
 
-  let selectedLabel = $derived(options.find((o) => o.value === value)?.label ?? "");
+  let selected = $derived(options.find((o) => o.value === value) ?? null);
+  let selectedLabel = $derived(selected?.label ?? "");
   let inputValue = $derived(isOpen ? query : selectedLabel);
+  let showClosedDisplay = $derived(!isOpen && Boolean(selected) && Boolean(selectedOption));
+
   let filtered = $derived.by(() => {
     if (filter === false) return options;
     const q = query.trim().toLowerCase();
@@ -65,6 +73,14 @@
         (typeof o.description === "string" && o.description.toLowerCase().includes(q)),
     );
   });
+
+  async function openAndFocus() {
+    if (disabled) return;
+    if (filter !== false) query = "";
+    isOpen = true;
+    await tick();
+    inputEl?.focus();
+  }
 
   $effect(() => {
     if (!isOpen || typeof document === "undefined") return;
@@ -97,34 +113,60 @@
     data-mana-component="text-input"
     data-disabled={disabled ? "true" : undefined}
   >
-    <input
-      type="text"
-      role="combobox"
-      aria-expanded={isOpen ? "true" : "false"}
-      aria-autocomplete="list"
-      class="mana-text-input-native"
-      {placeholder}
-      {disabled}
-      value={inputValue}
-      onfocus={() => {
-        if (!disabled) {
-          if (filter !== false) query = "";
+    {#if showClosedDisplay && selected && selectedOption}
+      <div
+        class="mana-combobox-trigger-display"
+        role="combobox"
+        aria-expanded="false"
+        aria-controls={undefined}
+        aria-haspopup="listbox"
+        tabindex={disabled ? -1 : 0}
+        onclick={openAndFocus}
+        onkeydown={(e) => {
+          if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
+            e.preventDefault();
+            void openAndFocus();
+          }
+        }}
+      >
+        {@render selectedOption(selected)}
+      </div>
+    {:else}
+      {#if leading}
+        <span class="mana-combobox-leading">
+          {@render leading({ selected, open: isOpen })}
+        </span>
+      {/if}
+      <input
+        bind:this={inputEl}
+        type="text"
+        role="combobox"
+        aria-expanded={isOpen ? "true" : "false"}
+        aria-autocomplete="list"
+        class="mana-text-input-native"
+        {placeholder}
+        {disabled}
+        value={inputValue}
+        onfocus={() => {
+          if (!disabled) {
+            if (filter !== false) query = "";
+            isOpen = true;
+          }
+        }}
+        oninput={(e) => {
+          query = e.currentTarget.value;
           isOpen = true;
-        }
-      }}
-      oninput={(e) => {
-        query = e.currentTarget.value;
-        isOpen = true;
-        onquerychange?.(query);
-      }}
-      onkeydown={(e) => {
-        if (e.key === "Escape") {
-          isOpen = false;
-        } else if (e.key === "ArrowDown" && !isOpen) {
-          isOpen = true;
-        }
-      }}
-    />
+          onquerychange?.(query);
+        }}
+        onkeydown={(e) => {
+          if (e.key === "Escape") {
+            isOpen = false;
+          } else if (e.key === "ArrowDown" && !isOpen) {
+            isOpen = true;
+          }
+        }}
+      />
+    {/if}
     {#if clearable && (value || query) && !disabled}
       <button
         type="button"

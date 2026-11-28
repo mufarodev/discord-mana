@@ -4,12 +4,12 @@
   import { focusLock, portal } from "../actions.js";
 
   interface Props {
-    open?: boolean;
-    dismissable?: boolean;
-    "aria-label"?: string;
-    class?: string;
-    onclose?: () => void;
-    children?: Snippet;
+    open?: boolean | undefined;
+    dismissable?: boolean | undefined;
+    "aria-label"?: string | undefined;
+    class?: string | undefined;
+    onclose?: (() => void ) | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

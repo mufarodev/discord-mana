@@ -3,11 +3,11 @@
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
 
-  interface Props extends HTMLAttributes<HTMLDivElement> {
-    orientation?: "vertical" | "horizontal";
-    variant?: "thin" | "auto" | "none";
-    fade?: boolean;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+    orientation?: "vertical" | "horizontal" | undefined;
+    variant?: "thin" | "auto" | "none" | undefined;
+    fade?: boolean | undefined;
+    children?: Snippet | undefined;
   }
 
   let {

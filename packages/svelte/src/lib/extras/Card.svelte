@@ -4,11 +4,11 @@
   import { cx } from "@mana/core";
   import type { SpaceToken } from "@mana/tokens";
 
-  interface Props extends HTMLAttributes<HTMLDivElement> {
-    type?: "primary" | "editable" | "warning" | "danger" | "success" | "brand" | (string & {});
-    outline?: boolean;
-    padding?: SpaceToken | string;
-    children?: Snippet;
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+    type?: "primary" | "editable" | "warning" | "danger" | "success" | "brand" | (string & {}) | undefined;
+    outline?: boolean | undefined;
+    padding?: SpaceToken | string | undefined;
+    children?: Snippet | undefined;
   }
 
   let {
