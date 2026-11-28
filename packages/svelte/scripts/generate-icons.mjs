@@ -62,7 +62,20 @@ function parseGeneratedIcons(source) {
   return results;
 }
 
-const manual = parseManualIcons(fs.readFileSync(REACT_ICONS, "utf8"));
+// `export const FooIcon = makeIcon(['d…', 'd…'], evenOdd?)` helpers in react/src/icons.tsx
+function parseMakeIconConsts(source) {
+  const results = [];
+  const re = /^export const (\w+Icon) = makeIcon\((\[[^\]]*\])(?:,\s*(true|false))?\);$/gm;
+  for (const m of source.matchAll(re)) {
+    const paths = JSON.parse(m[2].replace(/'/g, '"'));
+    const evenOdd = m[3] === "true";
+    results.push([m[1], paths.map((d) => ["path", evenOdd ? { d, "fill-rule": "evenodd", "clip-rule": "evenodd" } : { d }])]);
+  }
+  return results;
+}
+
+const reactIconsSource = fs.readFileSync(REACT_ICONS, "utf8");
+const manual = [...parseManualIcons(reactIconsSource), ...parseMakeIconConsts(reactIconsSource)];
 const generated = parseGeneratedIcons(fs.readFileSync(REACT_ICONS_ALL, "utf8"));
 
 const seen = new Set();

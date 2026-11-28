@@ -1,41 +1,35 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { HTMLFieldsetAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
+  import type { SpaceToken } from "@mana/tokens";
+  import Badge from "./Badge.svelte";
+  import Stack from "./Stack.svelte";
+  import Text from "./Text.svelte";
 
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+  interface Props extends Omit<HTMLFieldsetAttributes, "children"> {
     label?: string | undefined;
     description?: string | undefined;
-    disabled?: boolean | undefined;
+    badge?: string | undefined;
+    spacing?: SpaceToken | undefined;
     children?: Snippet | undefined;
   }
 
-  let {
-    label,
-    description,
-    disabled = false,
-    class: className = "",
-    children,
-    ...rest
-  }: Props = $props();
+  let { label, description, badge, spacing = 24, class: className, children, ...rest }: Props = $props();
+  const descId = `mana-fieldset-${Math.random().toString(36).slice(2, 9)}`;
 </script>
 
-<div
-  class={cx("mana-fieldset", className)}
-  role="group"
-  aria-label={label}
-  data-disabled={disabled ? "true" : undefined}
-  {...rest}
->
-  {#if label}
-    <div class="mana-fieldset-legend mana-text-heading-sm-semibold mana-heading-default-color">{label}</div>
+<fieldset class={cx("mana-fieldset", className)} aria-describedby={description ? descId : undefined} {...rest}>
+  {#if label != null}
+    <Text tag="legend" variant="body-lg/medium" color="text-strong" class="mana-fieldset-legend">
+      {label}
+      {#if badge != null}<Badge type={badge} variant="primary" />{/if}
+    </Text>
   {/if}
-  {#if description}
-    <div class="mana-fieldset-description mana-text-body-sm-normal" style="color: var(--text-subtle);">
-      {description}
-    </div>
+  {#if description != null}
+    <Text id={descId} variant="body-sm/normal" color="text-default" class="mana-fieldset-description">{description}</Text>
   {/if}
-  <div class="mana-stack" data-direction="vertical" style="gap: var(--space-12);">
+  <Stack direction="vertical" gap={spacing}>
     {@render children?.()}
-  </div>
-</div>
+  </Stack>
+</fieldset>

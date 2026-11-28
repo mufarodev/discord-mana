@@ -58,7 +58,15 @@ pnpm pack:dist       # Build and pack the discord-mana-ui npm tarball locally
 pnpm typecheck       # Type-check all workspace packages
 pnpm test            # Run the Vitest test suite
 pnpm fetch:markdown  # Download the markdown WASM parser asset
+pnpm dev:svelte      # Svelte parity harness (port 4175): /?case=<name> (Svelte) next to /react.html?case=<name> (React)
 ```
+
+### Keeping Svelte and React in sync
+
+`apps/svelte-playground` renders the same component with the same props in both frameworks. `pnpm test` runs
+`apps/svelte-playground/src/__tests__/parity.test.tsx`, which fails when the Svelte DOM (tags, `mana-*` classes,
+`data-*`/`aria-*`/`role` attributes, text) drifts from the React DOM. When you add or change a component, add a case to
+`cases.react.tsx` and `Parity.svelte`; use the dev server to compare them visually.
 
 ## Releasing
 

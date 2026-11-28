@@ -1,98 +1,98 @@
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements";
+  /** Port of React `DatePicker`: Field > date-picker > InputField(datepicker-input-row) + calendar FloatingLayer. */
   import { cx } from "@mana/core";
-  import { floating, portal } from "../actions.js";
+  import { getManaContext } from "../context.js";
+  import IconButton from "../buttons/IconButton.svelte";
   import { CalendarIcon } from "../icons/generated.js";
+  import Field from "../primitives/Field.svelte";
+  import FloatingLayer from "../primitives/FloatingLayer.svelte";
+  import InputField from "../primitives/InputField.svelte";
+  import type { FieldProps } from "../primitives/fieldContext.js";
   import Calendar from "./Calendar.svelte";
 
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange"> {
+  interface Props extends FieldProps {
     value?: string | undefined;
     min?: string | undefined;
     max?: string | undefined;
     placeholder?: string | undefined;
-    disabled?: boolean | undefined;
-    onchange?: ((value: string) => void ) | undefined;
+    /** Wider field for date+time pickers. */
+    granularity?: "day" | "minute" | undefined;
+    class?: string | undefined;
+    onchange?: ((value: string) => void) | undefined;
   }
 
   let {
+    id, label, hideLabel, badge, required, disabled, description, helperText, errorMessage, successMessage,
+    layout, layoutConfig, interactiveLabel, auxiliaryContentPosition,
     value = $bindable(""),
     min,
     max,
     placeholder = "YYYY-MM-DD",
-    disabled = false,
-    class: className = "",
+    granularity = "day",
+    class: className,
     onchange,
-    ...rest
   }: Props = $props();
 
-  let isOpen = $state(false);
-  let rowEl = $state<HTMLDivElement | null>(null);
-  let popupEl = $state<HTMLDivElement | null>(null);
-
-  $effect(() => {
-    if (!isOpen || typeof document === "undefined") return;
-    const onPointerDown = (e: PointerEvent) => {
-      const t = e.target as Node | null;
-      if (!t || rowEl?.contains(t) || popupEl?.contains(t)) return;
-      isOpen = false;
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") isOpen = false;
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  });
+  const { i18n } = $derived(getManaContext());
+  let open = $state(false);
+  let anchorEl = $state<HTMLDivElement | null>(null);
 </script>
 
-<div data-mana-component="date-picker" class={cx(className)} {...rest}>
-  <div
-    bind:this={rowEl}
-    class="mana-input-field-wrapper mana-datepicker-input-row"
-    data-disabled={disabled ? "true" : undefined}
-  >
-    <input
-      type="text"
-      class="mana-text-input-native"
-      {placeholder}
-      {disabled}
-      aria-label={placeholder}
-      bind:value
-      onchange={() => onchange?.(value)}
-    />
-    <button
-      type="button"
-      class="mana-text-input-icon mana-text-input-accessory"
-      aria-label="Open calendar"
-      {disabled}
-      onclick={() => { if (!disabled) isOpen = !isOpen; }}
-    >
-      <CalendarIcon size="xs" />
-    </button>
-  </div>
-</div>
+{#snippet control()}
+  <div data-mana-component="date-picker" class={cx(className)}>
+    <div bind:this={anchorEl} style="max-width: {granularity === 'minute' ? '320px' : '180px'}; width: 100%;">
+      <InputField {disabled} hasError={Boolean(errorMessage)}>
+        <div class="mana-datepicker-input-row">
+          <input
+            type="text"
+            class="mana-text-input-native"
+            {placeholder}
+            {disabled}
+            aria-label={label ?? placeholder}
+            bind:value
+            onchange={() => onchange?.(value)}
+          />
+          <IconButton
+            aria-label={i18n.DATE_INPUT_OPEN_CALENDAR_LABEL}
+            icon={CalendarIcon}
+            {disabled}
+            onclick={() => (open = !open)}
+          />
+        </div>
+      </InputField>
+    </div>
 
-{#if isOpen}
-  <div
-    bind:this={popupEl}
-    use:portal
-    use:floating={{ anchor: rowEl, placement: "bottom-start", spacing: 6 }}
-    class="mana-datepicker-dialog mana-floating-layer"
-    role="dialog"
-  >
-    <Calendar
-      {value}
-      {min}
-      {max}
-      {disabled}
-      onchange={(iso) => {
-        value = iso;
-        isOpen = false;
-        onchange?.(iso);
-      }}
-    />
+    <FloatingLayer
+      {open}
+      onOpenChange={(v) => { open = v; }}
+      anchor={anchorEl}
+      placement="bottom-start"
+      spacing={4}
+      transition="dropdown"
+    >
+      {#snippet layer()}
+        <div class="mana-datepicker-dialog">
+          <Calendar
+            {value}
+            {min}
+            {max}
+            {disabled}
+            onchange={(iso) => {
+              value = iso;
+              open = false;
+              onchange?.(iso);
+            }}
+          />
+        </div>
+      {/snippet}
+    </FloatingLayer>
   </div>
+{/snippet}
+
+{#if label || description || errorMessage}
+  <Field {id} {label} {hideLabel} {badge} {required} {disabled} {description} {helperText} {errorMessage} {successMessage} {layout} {layoutConfig} {interactiveLabel} {auxiliaryContentPosition}>
+    {@render control()}
+  </Field>
+{:else}
+  {@render control()}
 {/if}

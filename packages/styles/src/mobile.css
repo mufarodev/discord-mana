@@ -1032,11 +1032,11 @@
 
 /* AlertModal (Discord mobile): 24px padding, 24px between sections, radius xl, 1px subtle border, max 400 wide.
    Enter/exit: scale 0.7 <-> 1 and translateY 50px <-> 0 with opacity on MODAL_SPRING. */
-@keyframes mana-modal-in {
+@keyframes mana-alert-modal-in {
   from { opacity: 0; transform: translateY(50px) scale(0.7); }
 }
 
-@keyframes mana-modal-out {
+@keyframes mana-alert-modal-out {
   to { opacity: 0; transform: translateY(50px) scale(0.7); }
 }
 
@@ -1057,7 +1057,7 @@
   color: var(--text-default);
   box-sizing: border-box;
   overflow: hidden;
-  animation: mana-modal-in 450ms var(--mobile-modal-spring, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
+  animation: mana-alert-modal-in 450ms var(--mobile-modal-spring, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
 }
 
 [data-mana-component="alert-modal"][data-align="start"] {
@@ -1066,7 +1066,7 @@
 }
 
 [data-mana-component="alert-modal"][data-state="exit"] {
-  animation: mana-modal-out 300ms var(--mobile-modal-spring, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation: mana-alert-modal-out 300ms var(--mobile-modal-spring, cubic-bezier(0.22, 1, 0.36, 1)) both;
   pointer-events: none;
 }
 

@@ -2,7 +2,6 @@ export { default as DragHandle } from "./DragHandle.svelte";
 export { default as BottomSheet } from "./BottomSheet.svelte";
 export { default as ActionSheet, type ActionSheetAction, type ActionSheetSection } from "./ActionSheet.svelte";
 export { default as TableRowGroup } from "./TableRowGroup.svelte";
-export { default as TableRow } from "./TableRow.svelte";
 export { default as MobileTableRow } from "./TableRow.svelte";
 export { default as RowButton } from "./RowButton.svelte";
 export { default as TableSwitchRow } from "./TableSwitchRow.svelte";

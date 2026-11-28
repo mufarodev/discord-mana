@@ -1,7 +1,12 @@
 <script module lang="ts">
+  import type { Component } from "svelte";
+  import type { ManaIconProps } from "../icons/makeIcon.js";
+
   export interface BottomTabItem {
     id: string;
     label: string;
+    icon?: Component<ManaIconProps> | undefined;
+    activeIcon?: Component<ManaIconProps> | undefined;
     badgeCount?: number | undefined;
     unread?: boolean | undefined;
     disabled?: boolean | undefined;
@@ -60,15 +65,21 @@
       <span class="mana-bottom-tab-icon-wrap">
         {#if icon}
           {@render icon(item, selected)}
+        {:else if selected && item.activeIcon}
+          {@const ActiveIcon = item.activeIcon}
+          <ActiveIcon size="md" color="currentColor" />
+        {:else if item.icon}
+          {@const ItemIcon = item.icon}
+          <ItemIcon size="md" color="currentColor" />
         {:else}
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="12" r="5" fill="currentColor" />
           </svg>
         {/if}
         {#if item.badgeCount && item.badgeCount > 0}
-          <span class="mana-bottom-tab-badge">{item.badgeCount > 99 ? "99+" : item.badgeCount}</span>
+          <span class="mana-bottom-tab-badge" aria-label="{item.badgeCount} unread">{item.badgeCount > 99 ? "99+" : item.badgeCount}</span>
         {:else if item.unread}
-          <span class="mana-bottom-tab-dot"></span>
+          <span class="mana-bottom-tab-dot" aria-label="Unread"></span>
         {/if}
       </span>
       <span class="mana-bottom-tab-label">{item.label}</span>

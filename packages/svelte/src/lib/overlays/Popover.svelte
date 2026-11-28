@@ -1,21 +1,36 @@
 <script lang="ts">
+  /** Port of React `Popover` on top of FloatingLayer (caret, 160ms scale/fade transition, dismissal). */
   import type { Snippet } from "svelte";
-  import { cx, getBasePlacement, type Placement } from "@mana/core";
-  import { floating, portal } from "../actions.js";
+  import type { Placement } from "@mana/core";
+  import FloatingLayer from "../primitives/FloatingLayer.svelte";
+  import PopoverCaret from "../primitives/PopoverCaret.svelte";
+  import Badge from "../primitives/Badge.svelte";
+  import Graphic from "../primitives/Graphic.svelte";
+  import Heading from "../primitives/Heading.svelte";
+  import Text from "../primitives/Text.svelte";
+  import Button from "../buttons/Button.svelte";
+  import ButtonGroup from "../buttons/ButtonGroup.svelte";
   import CloseButton from "../buttons/CloseButton.svelte";
-
-  const OPP: Record<string, string> = { top: "bottom", bottom: "top", left: "right", right: "left" };
+  import type { ModalAction } from "./ModalActionBar.svelte";
+  import type { ModalGraphic } from "./ModalHeader.svelte";
 
   interface Props {
     open?: boolean | undefined;
     title?: string | undefined;
     body?: string | undefined;
-    size?: "sm" | "md" | "lg" | undefined;
+    size?: "sm" | "md" | undefined;
     gradient?: string | undefined;
     placement?: Placement | undefined;
+    /** Shows the close button (React `showCloseButton`). */
     dismissable?: boolean | undefined;
+    badge?: string | undefined;
+    graphic?: ModalGraphic | undefined;
+    actions?: readonly ModalAction[] | undefined;
     class?: string | undefined;
-    trigger?: (Snippet<[{ toggle: () => void; open: boolean }]>) | undefined;
+    onclose?: (() => void) | undefined;
+    trigger?: Snippet<[{ toggle: () => void; open: boolean }]> | undefined;
+    /** Replaces the default action buttons (React `footerSlot`). */
+    footer?: Snippet | undefined;
     children?: Snippet | undefined;
   }
 
@@ -25,76 +40,75 @@
     body,
     size = "md",
     gradient,
-    placement = "top",
+    placement = "bottom",
     dismissable = true,
-    class: className = "",
+    badge,
+    graphic,
+    actions,
+    class: className,
+    onclose,
     trigger,
+    footer,
     children,
   }: Props = $props();
 
-  let anchorEl = $state<HTMLDivElement | null>(null);
-  let layerEl = $state<HTMLDivElement | null>(null);
-  let caretSide = $derived(OPP[getBasePlacement(placement)] ?? "bottom");
+  let anchorEl = $state<HTMLSpanElement | null>(null);
 
-  function toggle() {
-    open = !open;
+  function setOpen(v: boolean) {
+    open = v;
+    if (!v) onclose?.();
   }
-
-  $effect(() => {
-    if (!open || typeof document === "undefined") return;
-    const onOutside = (e: PointerEvent) => {
-      const t = e.target as Node | null;
-      if (!t || anchorEl?.contains(t) || layerEl?.contains(t)) return;
-      open = false;
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") open = false;
-    };
-    document.addEventListener("pointerdown", onOutside);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onOutside);
-      document.removeEventListener("keydown", onKey);
-    };
-  });
 </script>
 
-<div bind:this={anchorEl} style="display: inline-flex;">
-  {@render trigger?.({ toggle, open })}
-</div>
+<span bind:this={anchorEl} style="display: inline-flex;">
+  {@render trigger?.({ toggle: () => setOpen(!open), open })}
+</span>
 
-{#if open}
-  <div
-    bind:this={layerEl}
-    use:portal
-    use:floating={{ anchor: anchorEl, placement, spacing: 10 }}
-    class="mana-floating-layer"
-  >
+<FloatingLayer
+  {open}
+  onOpenChange={setOpen}
+  anchor={anchorEl}
+  {placement}
+  spacing={12}
+  transition="popover"
+>
+  {#snippet layer({ placement: resolved })}
     <div
       data-mana-component="popover"
       data-size={size}
+      data-placement={resolved}
       data-gradient={gradient}
       role="dialog"
-      class={cx(className)}
+      class={className}
     >
+      <PopoverCaret placement={resolved} withGradient={Boolean(gradient)} />
       {#if dismissable}
-        <CloseButton size="xs" class="mana-popover-close" onclick={() => { open = false; }} />
+        <div class="mana-popover-close">
+          <CloseButton onclick={() => setOpen(false)} />
+        </div>
       {/if}
-      {#if title || body}
+      {#if graphic}<Graphic {...graphic} />{/if}
+      {#if title || body || badge}
         <div class="mana-popover-header">
+          {#if badge}
+            <div class="mana-popover-badge"><Badge type={badge} variant="primary" /></div>
+          {/if}
           {#if title}
-            <div class="mana-popover-title mana-text-heading-md-semibold mana-heading-default-color">{title}</div>
+            <Heading variant="heading-md/semibold" class="mana-popover-title">{title}</Heading>
           {/if}
           {#if body}
-            <div class="mana-popover-body mana-text-body-sm-normal">{body}</div>
+            <Text variant="body-sm/normal" color="text-subtle" class="mana-popover-body">{body}</Text>
           {/if}
         </div>
       {/if}
       {@render children?.()}
-      <svg class="mana-popover-caret mana-popover-caret--{caretSide}" width="16" height="10" viewBox="0 0 16 10" aria-hidden="true">
-        <path class="mana-popover-caret-fill" d="M0 0 L8 9 L16 0 Z" />
-        <path class="mana-popover-caret-stroke" d="M0 0 L8 9 L16 0" fill="none" />
-      </svg>
+      {#if footer}
+        {@render footer()}
+      {:else if actions && actions.length > 0}
+        <ButtonGroup fullWidth>
+          {#each actions as a, i (i)}<Button size="sm" {...a} />{/each}
+        </ButtonGroup>
+      {/if}
     </div>
-  </div>
-{/if}
+  {/snippet}
+</FloatingLayer>

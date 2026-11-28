@@ -87,7 +87,7 @@
         {#if itemContent}
           {@render itemContent(item)}
         {:else if item.content}
-          <span class="mana-text-body-sm-normal">{item.content}</span>
+          {item.content}
         {/if}
       </Collapsible>
     {/each}

@@ -45,30 +45,35 @@
   );
 </script>
 
+{#snippet circlePath(extra: string)}
+  <circle class={cx("mana-spinner-path", extra)} cx="50" cy="50" r="20" />
+{/snippet}
+
 <div
   class={cx("mana-spinner", className)}
   data-type={effectiveType}
   data-static={!animated ? "" : undefined}
-  role="status"
+  role="img"
   aria-label={ariaLabel}
   {...rest}
 >
-  <span class="mana-spinner-inner" aria-hidden="true">
-    {#if effectiveType === "spinningCircle" || effectiveType === "spinningCircleSimple"}
+  {#if effectiveType === "spinningCircle" || effectiveType === "spinningCircleSimple"}
+    <div class="mana-spinner-inner">
       <svg class="mana-spinner-circular" viewBox="25 25 50 50">
-        <circle class="mana-spinner-path" cx="50" cy="50" r="20" />
         {#if effectiveType === "spinningCircle"}
-          <circle class="mana-spinner-path mana-spinner-path-2" cx="50" cy="50" r="20" />
-          <circle class="mana-spinner-path mana-spinner-path-3" cx="50" cy="50" r="20" />
+          {@render circlePath("mana-spinner-path-3")}
+          {@render circlePath("mana-spinner-path-2")}
         {/if}
+        {@render circlePath("")}
       </svg>
-    {:else if effectiveType === "pulsingEllipsis" || effectiveType === "lowMotion"}
+    </div>
+  {:else}
+    <span class="mana-spinner-inner">
       <span class="mana-spinner-item"></span>
       <span class="mana-spinner-item"></span>
-      <span class="mana-spinner-item"></span>
-    {:else}
-      <span class="mana-spinner-item"></span>
-      <span class="mana-spinner-item"></span>
-    {/if}
-  </span>
+      {#if effectiveType === "pulsingEllipsis" || effectiveType === "lowMotion"}
+        <span class="mana-spinner-item"></span>
+      {/if}
+    </span>
+  {/if}
 </div>

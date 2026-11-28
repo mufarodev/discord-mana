@@ -2,73 +2,81 @@
   export interface RadioOptionItem<V extends string = string> {
     value: V;
     name: string;
+    /** @deprecated Use `desc`. */
     description?: string | undefined;
+    desc?: string | undefined;
     disabled?: boolean | undefined;
   }
 </script>
 
 <script lang="ts" generics="T extends string = string">
-  import type { HTMLAttributes } from "svelte/elements";
-  import { cx } from "@mana/core";
+  /** Port of React `BaseRadioGroup`. */
+  import Field from "../primitives/Field.svelte";
+  import Text from "../primitives/Text.svelte";
+  import type { FieldProps } from "../primitives/fieldContext.js";
 
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange"> {
+  interface Props extends FieldProps {
     options: readonly RadioOptionItem<T>[];
     value?: T | undefined;
-    disabled?: boolean | undefined;
-    onchange?: ((value: T) => void ) | undefined;
+    "aria-label"?: string | undefined;
+    "aria-labelledby"?: string | undefined;
+    onchange?: ((value: T) => void) | undefined;
   }
 
   let {
+    id, label, hideLabel, badge, required, disabled, description, helperText, errorMessage, successMessage,
+    layout, layoutConfig, interactiveLabel, auxiliaryContentPosition,
     options,
     value = $bindable<T>("" as T),
-    disabled = false,
-    class: className = "",
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
     onchange,
-    ...rest
   }: Props = $props();
 
-  function select(val: T) {
-    value = val;
-    onchange?.(val);
+  const groupName = `mana-radio-${Math.random().toString(36).slice(2, 9)}`;
+  const current = $derived(value || options[0]?.value);
+
+  function select(next: T) {
+    if (disabled) return;
+    value = next;
+    onchange?.(next);
   }
 </script>
 
-<div data-mana-component="BaseRadioGroup" role="radiogroup" class={cx(className)} {...rest}>
-  {#each options as opt, idx (opt.value)}
-    {@const isSelected = opt.value === value}
-    {@const isDisabled = disabled || Boolean(opt.disabled)}
-    <div
-      class="mana-radio-item"
-      role="radio"
-      aria-checked={isSelected ? "true" : "false"}
-      aria-disabled={isDisabled ? "true" : undefined}
-      data-selected={isSelected ? "true" : undefined}
-      data-disabled={isDisabled ? "true" : undefined}
-      tabindex={isDisabled ? -1 : isSelected || (!value && idx === 0) ? 0 : -1}
-      onclick={() => !isDisabled && select(opt.value)}
-      onkeydown={(e) => {
-        if (isDisabled) return;
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          select(opt.value);
-        } else if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowLeft") {
-          e.preventDefault();
-          const enabled = options.filter((o) => !(disabled || o.disabled));
-          if (!enabled.length) return;
-          const curIdx = enabled.findIndex((o) => o.value === opt.value);
-          const dir = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
-          const target = enabled[(curIdx + dir + enabled.length) % enabled.length];
-          select(target.value);
-        }
-      }}
-    >
-      <span class="mana-radio-indicator" data-checked={isSelected ? "true" : undefined} aria-hidden="true"></span>
-      <span class="mana-stack" data-direction="vertical" style="gap: var(--space-4);">
-        <span class="mana-text-body-md-medium mana-text-default-color">{opt.name}</span>
-        {#if opt.description}
-          <span class="mana-text-body-sm-normal" style="color: var(--text-subtle);">{opt.description}</span>
-        {/if}
-      </span>
-    </div>
-  {/each}
-</div>
+<Field
+  {id} {label} {hideLabel} {badge} {required} {disabled} {description} {helperText} {errorMessage} {successMessage}
+  {layout} {layoutConfig} {interactiveLabel} {auxiliaryContentPosition}
+  role="radiogroup"
+>
+  <div data-mana-component="BaseRadioGroup" role="radiogroup" aria-label={ariaLabel} aria-labelledby={ariaLabelledBy}>
+    {#each options as opt (opt.value)}
+      {@const isSelected = current === opt.value}
+      {@const isDisabled = Boolean(disabled || opt.disabled)}
+      <label class="mana-radio-item" data-selected={isSelected ? "true" : undefined} data-disabled={isDisabled ? "true" : undefined}>
+        <input
+          type="radio"
+          name={groupName}
+          value={opt.value}
+          checked={isSelected}
+          disabled={isDisabled}
+          onchange={() => !isDisabled && select(opt.value)}
+          class="mana-hidden-visually"
+        />
+        <span
+          class="mana-radio-indicator"
+          data-checked={isSelected ? "true" : undefined}
+          data-disabled={isDisabled ? "true" : undefined}
+          aria-hidden="true"
+        ></span>
+        <span style="display: flex; flex-direction: column; gap: 2px; flex: 1;">
+          <span style="display: inline-flex; align-items: center; gap: 6px;">
+            <Text tag="span" variant="body-md/medium" color="text-strong">{opt.name}</Text>
+          </span>
+          {#if opt.desc ?? opt.description}
+            <Text tag="span" variant="body-sm/normal" color="text-subtle">{opt.desc ?? opt.description}</Text>
+          {/if}
+        </span>
+      </label>
+    {/each}
+  </div>
+</Field>

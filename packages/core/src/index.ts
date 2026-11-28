@@ -41,3 +41,14 @@ export function kebabCase(str: string): string {
     .replace(/_/g, "-")
     .toLowerCase();
 }
+
+// Framework-agnostic Markdown pieces (parser bridge, AST types/helpers) shared by the React and Svelte blocks.
+export * from "./markdown/ast";
+export * from "./markdown/syntax";
+export * from "./markdown/wasm";
+export * from "./markdown/link";
+export * from "./markdown/timestamp";
+export * from "./chat/media";
+export * from "./chat/embed";
+export * from "./chat/components";
+export * from "./expressiveGlow.riv";

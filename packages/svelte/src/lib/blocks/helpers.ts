@@ -15,7 +15,6 @@ export function avatarDataUrl(name: string): string {
 }
 
 export function twemojiUrl(emoji: string): string {
-  const cp = [...emoji].map((c) => c.codePointAt(0)!.toString(16));
-  const cleaned = cp.includes("200d") ? cp : cp.filter((c) => c !== "fe0f");
-  return `https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/svg/${cleaned.join("-")}.svg`;
+  const raw = emoji.includes("\u200d") ? emoji : emoji.replaceAll("\ufe0f", "");
+  return `https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/${[...raw].map((c) => c.codePointAt(0)!.toString(16)).join("-")}.svg`;
 }

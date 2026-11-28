@@ -32,8 +32,8 @@
 <span
   data-variant={variant}
   data-text-variant="body-xs/semibold"
-  class={cx("mana-text-body-xs-semibold mana-badge", `mana-badge--${variant}`, className)}
+  class={cx("mana-badge", `mana-badge--${variant}`, "mana-text-body-xs-semibold", "mana-text-default-color", className)}
   {...rest}
 >
-  {#if children}{@render children()}{:else}{label}{/if}
+  <span class="mana-badge-label">{#if children}{@render children()}{:else}{label}{/if}</span>
 </span>

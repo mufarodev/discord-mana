@@ -3,7 +3,18 @@
   import type { HTMLAnchorAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
 
-  const SAFE_INTERNAL_RE = /^\/(?!\/|\\)/;
+  // Same rule as React's `isInternalHref`.
+  function isInternalHref(href: string): boolean {
+    // eslint-disable-next-line no-control-regex
+    const url = href.replace(/[\t\n\r]/g, "").replace(/^[\u0000- ]+/, "");
+    const first = url.charAt(0);
+    if (first === "#" || first === "?" || first === ".") return true;
+    if (first === "/" || first === "\\") {
+      const second = url.charAt(1);
+      return second !== "/" && second !== "\\";
+    }
+    return false;
+  }
 
   interface Props extends Omit<HTMLAnchorAttributes, "children"> {
     href?: string | undefined;
@@ -21,11 +32,9 @@
     ...rest
   }: Props = $props();
 
-  let isExternal = $derived(!SAFE_INTERNAL_RE.test(href) && !href.startsWith("#"));
-  let resolvedTarget = $derived(target ?? (isExternal ? "_blank" : undefined));
-  let resolvedRel = $derived(
-    rel ?? (isExternal || resolvedTarget === "_blank" ? "noopener noreferrer" : undefined),
-  );
+  let isExternal = $derived(!isInternalHref(href));
+  let resolvedTarget = $derived(isExternal ? (target ?? "_blank") : target);
+  let resolvedRel = $derived(isExternal ? (rel ?? "noreferrer noopener") : rel);
 </script>
 
 <a

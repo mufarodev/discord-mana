@@ -21,7 +21,7 @@
 <span
   data-variant={variant}
   data-text-variant="body-xs/semibold"
-  class={cx("mana-text-body-xs-semibold mana-chip", `mana-chip--${kebabCase(variant)}`, className)}
+  class={cx("mana-chip", `mana-chip--${kebabCase(variant)}`, "mana-text-body-xs-semibold", "mana-text-default-color", className)}
   {...rest}
 >
   {#if children}{@render children()}{:else}{text}{/if}

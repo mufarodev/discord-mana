@@ -13,7 +13,10 @@
     WEEKDAY_LABELS,
     type CalendarDateValue,
   } from "@mana/core";
+  import { getManaContext } from "../context.js";
+  import IconButton from "../buttons/IconButton.svelte";
   import { ChevronSmallLeftIcon, ChevronSmallRightIcon } from "../icons/generated.js";
+  import Text from "../primitives/Text.svelte";
 
   function parseIso(raw?: string | null): CalendarDateValue | null {
     if (!raw) return null;
@@ -27,6 +30,8 @@
     min?: string | undefined;
     max?: string | undefined;
     disabled?: boolean | undefined;
+    /** Show two months side by side. */
+    visibleMonths?: 1 | 2 | undefined;
     onchange?: (range: { start: string; end: string }) => void | undefined;
   }
 
@@ -36,16 +41,20 @@
     min,
     max,
     disabled = false,
+    visibleMonths = 1,
+    "aria-label": ariaLabel = "Range Calendar",
     class: className = "",
     onchange,
     ...rest
   }: Props = $props();
 
+  const { i18n, locale } = $derived(getManaContext());
   const initial = parseIso(start) ?? todayDate();
   let viewYear = $state(initial.year);
   let viewMonth = $state(initial.month);
   let pendingStart = $state<CalendarDateValue | null>(null);
 
+  const months = $derived([{ year: viewYear, month: viewMonth }, ...(visibleMonths === 2 ? [addMonths(viewYear, viewMonth, 1)] : [])]);
   let startDate = $derived(pendingStart ?? parseIso(start));
   let endDate = $derived(pendingStart ? null : parseIso(end));
   let minDate = $derived(parseIso(min) ?? undefined);
@@ -71,43 +80,41 @@
   }
 </script>
 
-<div data-mana-component="range-calendar" class={cx(className)} {...rest}>
+<div data-mana-component="range-calendar" role="application" aria-label={ariaLabel} class={cx(className)} {...rest}>
   <div class="mana-calendar-header">
-    <button type="button" class="mana-calendar-cell" aria-label="Previous month" {disabled} onclick={() => shift(-1)}>
-      <ChevronSmallLeftIcon size="xs" />
-    </button>
-    <span class="mana-text-body-md-semibold mana-heading-default-color">
-      {formatMonthYear(viewYear, viewMonth)}
-    </span>
-    <button type="button" class="mana-calendar-cell" aria-label="Next month" {disabled} onclick={() => shift(1)}>
-      <ChevronSmallRightIcon size="xs" />
-    </button>
+    <IconButton aria-label={i18n.CALENDAR_PREVIOUS_MONTH_LABEL} icon={ChevronSmallLeftIcon} {disabled} onclick={() => shift(-1)} />
+    <Text tag="span" variant="body-sm/semibold" color="text-strong">{months.map((m) => formatMonthYear(m.year, m.month, locale)).join(" – ")}</Text>
+    <IconButton aria-label={i18n.CALENDAR_NEXT_MONTH_LABEL} icon={ChevronSmallRightIcon} {disabled} onclick={() => shift(1)} />
   </div>
-  <div class="mana-calendar-grid" role="grid">
-    {#each WEEKDAY_LABELS as wd (wd)}
-      <span class="mana-calendar-weekday mana-text-body-xs-semibold">{wd}</span>
-    {/each}
-    {#each grid as cell, idx (idx)}
-      {#if !cell}
-        <span class="mana-calendar-weekday" aria-hidden="true"></span>
-      {:else}
-        {@const isStart = isSameDate(cell, startDate)}
-        {@const isEnd = isSameDate(cell, endDate)}
-        {@const inRange = Boolean(startDate && endDate && compareDates(cell, startDate) >= 0 && compareDates(cell, endDate) <= 0)}
-        {@const isOob = disabled || isDateOutOfBounds(cell, minDate, maxDate)}
-        <button
-          type="button"
-          class="mana-calendar-cell"
-          data-selected={isStart || isEnd ? "true" : undefined}
-          data-in-range={inRange && !isStart && !isEnd ? "true" : undefined}
-          data-selection-start={isStart ? "true" : undefined}
-          data-selection-end={isEnd ? "true" : undefined}
-          disabled={isOob}
-          onclick={() => !isOob && pick(cell)}
-        >
-          {cell.day}
-        </button>
-      {/if}
+  <div class="mana-calendar-months">
+    {#each months as m (`${m.year}-${m.month}`)}
+      <div class="mana-calendar-grid" role="grid">
+        {#each WEEKDAY_LABELS as wd (wd)}
+          <Text tag="span" variant="footnote/semibold" color="text-muted" class="mana-calendar-weekday">{wd}</Text>
+        {/each}
+        {#each getMonthGrid(m.year, m.month) as cell, idx (idx)}
+          {#if !cell}
+            <span></span>
+          {:else}
+            {@const isStart = isSameDate(cell, startDate)}
+            {@const isEnd = isSameDate(cell, endDate)}
+            {@const inRange = Boolean(startDate && endDate && compareDates(cell, startDate) > 0 && compareDates(cell, endDate) < 0)}
+            {@const isOob = disabled || isDateOutOfBounds(cell, minDate, maxDate)}
+            <button
+              type="button"
+              disabled={isOob}
+              data-selected={isStart || isEnd ? "true" : undefined}
+              data-selection-start={isStart ? "true" : undefined}
+              data-selection-end={isEnd ? "true" : undefined}
+              data-in-range={inRange ? "true" : undefined}
+              class="mana-calendar-cell"
+              onclick={() => !isOob && pick(cell)}
+            >
+              {cell.day}
+            </button>
+          {/if}
+        {/each}
+      </div>
     {/each}
   </div>
 </div>

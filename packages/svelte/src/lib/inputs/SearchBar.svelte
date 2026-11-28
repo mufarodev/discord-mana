@@ -1,66 +1,37 @@
 <script lang="ts">
-  import type { HTMLInputAttributes } from "svelte/elements";
-  import { cx } from "@mana/core";
-  import { MagnifyingGlassIcon, XSmallIcon } from "../icons/generated.js";
+  /** Port of React `SearchBar`: a clearable `type="search"` TextInput with a magnifier. */
+  import type { ComponentProps } from "svelte";
+  import { getManaContext } from "../context.js";
+  import { MagnifyingGlassIcon } from "../icons/generated.js";
+  import TextInput from "./TextInput.svelte";
 
-  interface Props extends Omit<HTMLInputAttributes, "size" | "value" | "oninput"> {
-    value?: string | undefined;
-    size?: "sm" | "md" | undefined;
-    oninput?: ((value: string) => void ) | undefined;
-    onclear?: (() => void ) | undefined;
+  type InputProps = Omit<ComponentProps<typeof TextInput>, "type" | "leading">;
+  interface Props extends InputProps {
+    onquerychange?: ((query: string) => void) | undefined;
   }
 
   let {
     value = $bindable(""),
-    size = "sm",
-    placeholder = "Search",
-    disabled = false,
-    "aria-label": ariaLabel,
-    class: className = "",
+    placeholder,
+    clearable = true,
     oninput,
-    onclear,
+    onquerychange,
     ...rest
   }: Props = $props();
 
-  let inputEl = $state<HTMLInputElement | null>(null);
-  let hasVal = $derived(!disabled && value.length > 0);
+  const { i18n } = $derived(getManaContext());
 </script>
 
-<div
-  class={cx("mana-input-field-wrapper", className)}
-  data-mana-component="text-input"
-  data-size={size}
-  data-disabled={disabled ? "true" : undefined}
-  data-has-leading="true"
-  data-has-trailing={hasVal ? "true" : undefined}
+<TextInput
+  type="search"
+  placeholder={placeholder ?? i18n.SEARCH}
+  {clearable}
+  bind:value
+  oninput={(v, e) => {
+    oninput?.(v, e);
+    onquerychange?.(v);
+  }}
+  {...rest}
 >
-  <span class="mana-text-input-icon" aria-hidden="true">
-    <MagnifyingGlassIcon size="xs" />
-  </span>
-  <input
-    bind:this={inputEl}
-    type="search"
-    {placeholder}
-    {disabled}
-    aria-label={ariaLabel ?? placeholder}
-    class="mana-text-input-native"
-    bind:value
-    oninput={() => oninput?.(value)}
-    {...rest}
-  />
-  {#if hasVal}
-    <button
-      type="button"
-      class="mana-text-input-icon mana-text-input-clear"
-      aria-label="Clear search"
-      onclick={() => {
-        value = "";
-        oninput?.("");
-        onclear?.();
-        inputEl?.focus();
-      }}
-    >
-      <XSmallIcon size="xs" />
-    </button>
-  {/if}
-</div>
+  {#snippet leading()}<MagnifyingGlassIcon size="xs" color="icon-muted" />{/snippet}
+</TextInput>

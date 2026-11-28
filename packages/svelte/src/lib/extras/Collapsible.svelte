@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { untrack } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
   import { ChevronSmallDownIcon } from "../icons/generated.js";
@@ -31,6 +32,17 @@
   }: Props = $props();
 
   const contentId = `mana-collapsible-${Math.random().toString(36).slice(2, 9)}`;
+
+  // Keep the body mounted while the grid-rows transition plays out so closing animates instead of snapping.
+  let bodyMounted = $state(untrack(() => open));
+  $effect(() => {
+    if (open) {
+      bodyMounted = true;
+      return;
+    }
+    const timer = setTimeout(() => (bodyMounted = false), 200);
+    return () => clearTimeout(timer);
+  });
 
   function toggle() {
     if (disabled) return;
@@ -83,7 +95,7 @@
     aria-hidden={open ? undefined : "true"}
   >
     <div class="mana-collapsible-inner">
-      {#if open}
+      {#if open || bodyMounted}
         <div class="mana-collapsible-body">
           {@render children?.()}
         </div>

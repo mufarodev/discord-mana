@@ -1,13 +1,17 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  /** Port of React `ToggleButton`. */
+  import type { Component, Snippet } from "svelte";
   import type { HTMLButtonAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
+  import type { ManaIconProps } from "../icons/makeIcon.js";
+  import Text from "../primitives/Text.svelte";
 
   interface Props extends Omit<HTMLButtonAttributes, "onchange" | "children"> {
     pressed?: boolean | undefined;
-    size?: "xs" | "sm" | "md" | undefined;
+    size?: "sm" | "md" | undefined;
     text?: string | undefined;
-    onchange?: ((pressed: boolean) => void ) | undefined;
+    icon?: Component<ManaIconProps> | undefined;
+    onchange?: ((pressed: boolean) => void) | undefined;
     children?: Snippet | undefined;
   }
 
@@ -15,9 +19,10 @@
     pressed = $bindable(false),
     size = "md",
     text,
+    icon: Icon,
     type = "button",
     disabled = false,
-    class: className = "",
+    class: className,
     onclick,
     onchange,
     children,
@@ -37,14 +42,17 @@
   {disabled}
   data-mana-component="toggle-button"
   data-size={size}
-  aria-pressed={pressed ? "true" : "false"}
+  aria-pressed={pressed}
   class={cx(className)}
   onclick={handleClick}
   {...rest}
 >
   <span class="mana-button-children-wrapper">
     <span class="mana-button-children">
-      {#if children}{@render children()}{:else}{text}{/if}
+      {#if Icon}<Icon size="xs" aria-hidden="true" />{/if}
+      <Text tag="span" variant="body-sm/medium" color="currentColor">
+        {#if children}{@render children()}{:else}{text}{/if}
+      </Text>
     </span>
   </span>
 </button>

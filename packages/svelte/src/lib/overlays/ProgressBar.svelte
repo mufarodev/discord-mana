@@ -1,32 +1,27 @@
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements";
-  import { cx } from "@mana/core";
-
-  interface Props extends HTMLAttributes<HTMLDivElement> {
-    value: number;
+  /** Port of React `ProgressBar`. */
+  interface Props {
+    value?: number | undefined;
     max?: number | undefined;
+    isIndeterminate?: boolean | undefined;
     size?: "xs" | "sm" | "md" | "lg" | undefined;
+    "aria-label"?: string | undefined;
+    /** @deprecated Use `aria-label`. */
+    ariaLabel?: string | undefined;
   }
 
-  let {
-    value,
-    max = 100,
-    size = "md",
-    class: className = "",
-    ...rest
-  }: Props = $props();
-
-  let pct = $derived(max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0);
+  let { value = 0, max = 100, isIndeterminate = false, size = "md", "aria-label": ariaLabelProp, ariaLabel }: Props = $props();
+  const pct = $derived(Math.min(100, Math.max(0, (value / max) * 100)));
 </script>
 
 <div
-  class={cx("mana-progress-bar", className)}
+  class="mana-progress-bar"
   data-size={size}
   role="progressbar"
-  aria-valuenow={value}
+  aria-label={ariaLabelProp ?? ariaLabel ?? "Progress"}
+  aria-valuenow={isIndeterminate ? undefined : value}
   aria-valuemin={0}
   aria-valuemax={max}
-  {...rest}
 >
-  <div class="mana-progress-bar-fill" style="width: {pct}%;"></div>
+  <div class="mana-progress-bar-fill" style="width: {isIndeterminate ? '40%' : `${pct}%`}"></div>
 </div>

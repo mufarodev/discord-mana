@@ -1,14 +1,19 @@
 <script lang="ts">
   import type { Component, Snippet } from "svelte";
   import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
+  import { getContext } from "svelte";
   import { cx } from "@mana/core";
+  import Spinner from "../extras/Spinner.svelte";
+  import ExpressiveGlow from "./ExpressiveGlow.svelte";
+  import { BUTTON_GROUP_CONTEXT, type ButtonGroupContextValue } from "./buttonGroupContext.js";
   import { variantToSlug, type TextVariant } from "@mana/tokens";
   import type { ManaIconProps } from "../icons/makeIcon.js";
 
+  // Same as React: only `xs` uses body-xs, every other size is body-sm/medium.
   const BUTTON_TEXT_VARIANT: Record<string, TextVariant> = {
     xs: "body-xs/medium",
     sm: "body-sm/medium",
-    md: "body-md/medium",
+    md: "body-sm/medium",
   };
 
   export type ButtonVariant =
@@ -44,7 +49,7 @@
 
   let {
     variant = "primary",
-    size = "md",
+    size: sizeProp,
     text,
     type = "button",
     href,
@@ -53,7 +58,7 @@
     download,
     disabled = false,
     loading = false,
-    fullWidth = false,
+    fullWidth: fullWidthProp,
     rounded = false,
     minWidth,
     icon: Icon,
@@ -65,11 +70,16 @@
     ...rest
   }: Props = $props();
 
+  const groupCtx = getContext<ButtonGroupContextValue | undefined>(BUTTON_GROUP_CONTEXT);
+  const size = $derived(sizeProp ?? groupCtx?.size ?? "md");
+  const fullWidth = $derived(fullWidthProp ?? groupCtx?.fullWidth ?? false);
+  let buttonEl = $state<HTMLButtonElement | null>(null);
+  const expressive = $derived(variant === "expressive");
   let tv = $derived<TextVariant>(BUTTON_TEXT_VARIANT[size] ?? "body-md/medium");
   let hasText = $derived(
     variant !== "icon-only" && variant !== "input-accessory" && Boolean(text || children),
   );
-  let iconSize = $derived<"xs" | "sm">(size === "xs" ? "xs" : "sm");
+  let iconSize = $derived<"xxs" | "xs">(size === "xs" ? "xxs" : "xs");
   let isDisabled = $derived(Boolean(disabled || loading));
   let inlineStyle = $derived(
     [
@@ -84,10 +94,11 @@
 </script>
 
 {#snippet inner()}
+  {#if expressive}<ExpressiveGlow disabled={isDisabled} {buttonEl} />{/if}
   <span class="mana-button-children-wrapper">
     <span class="mana-button-children">
       {#if Icon && iconPosition === "start"}
-        <Icon size={iconSize} />
+        <span aria-hidden="true"><Icon size={iconSize} color="currentColor" /></span>
       {/if}
       {#if children}
         <span class={`mana-text-${variantToSlug(tv)}`} data-text-variant={tv}>
@@ -97,18 +108,12 @@
         <span class={`mana-text-${variantToSlug(tv)}`} data-text-variant={tv}>{text}</span>
       {/if}
       {#if Icon && iconPosition === "end"}
-        <Icon size={iconSize} />
+        <span aria-hidden="true"><Icon size={iconSize} color="currentColor" /></span>
       {/if}
     </span>
     {#if loading}
-      <span class="mana-button-spinner-wrapper">
-        <span class="mana-spinner" data-type="pulsingEllipsis" aria-hidden="true">
-          <span class="mana-spinner-inner">
-            <span class="mana-spinner-item"></span>
-            <span class="mana-spinner-item"></span>
-            <span class="mana-spinner-item"></span>
-          </span>
-        </span>
+      <span class="mana-button-spinner-wrapper" aria-hidden="true">
+        <Spinner type="pulsingEllipsis" aria-hidden="true" />
       </span>
     {/if}
   </span>
@@ -134,7 +139,18 @@
     {@render inner()}
   </a>
 {:else}
+  {#if expressive}
+    <div class="mana-button-expressive-wrapper" data-full-width={fullWidth && hasText ? "true" : undefined}>
+      {@render buttonEl_()}
+    </div>
+  {:else}
+    {@render buttonEl_()}
+  {/if}
+{/if}
+
+{#snippet buttonEl_()}
   <button
+    bind:this={buttonEl}
     {type}
     disabled={isDisabled}
     data-mana-component="button"
@@ -151,4 +167,4 @@
   >
     {@render inner()}
   </button>
-{/if}
+{/snippet}

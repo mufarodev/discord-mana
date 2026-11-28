@@ -66,12 +66,12 @@
 </script>
 
 {#snippet alertBody()}
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
     class="mana-sheet-backdrop"
     data-contained={contained ? "true" : undefined}
     data-state={exiting ? "exit" : "enter"}
     style="align-items: center;"
-    role="presentation"
     onclick={(e) => { if (dismissible && !exiting && e.target === e.currentTarget) close(); }}
   >
     <div

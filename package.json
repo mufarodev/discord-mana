@@ -8,6 +8,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "dev": "pnpm --filter @mana/playground dev",
+    "dev:svelte": "vite --config apps/svelte-playground/vite.config.ts",
     "pack:dist": "pnpm build && pnpm --filter discord-mana-ui pack",
     "fetch:markdown": "node scripts/fetch_markdown_wasm.mjs"
   },

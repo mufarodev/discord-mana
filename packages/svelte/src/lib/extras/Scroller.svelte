@@ -7,6 +7,8 @@
     orientation?: "vertical" | "horizontal" | undefined;
     variant?: "thin" | "auto" | "none" | undefined;
     fade?: boolean | undefined;
+    /** Bindable reference to the scroll container element. */
+    el?: HTMLDivElement | null | undefined;
     children?: Snippet | undefined;
   }
 
@@ -14,6 +16,7 @@
     orientation = "vertical",
     variant = "thin",
     fade = false,
+    el = $bindable(null),
     class: className = "",
     children,
     ...rest
@@ -21,6 +24,7 @@
 </script>
 
 <div
+  bind:this={el}
   class={cx("mana-scroller", className)}
   data-orientation={orientation}
   data-variant={variant}

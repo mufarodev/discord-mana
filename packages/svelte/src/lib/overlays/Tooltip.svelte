@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { getBasePlacement, type Placement } from "@mana/core";
-  import { floating, portal } from "../actions.js";
+  import type { Placement } from "@mana/core";
+  import FloatingLayer from "../primitives/FloatingLayer.svelte";
+  import PopoverCaret from "../primitives/PopoverCaret.svelte";
 
   interface Props {
     text: string;
@@ -11,6 +12,9 @@
     delay?: number | undefined;
     closeDelay?: number | undefined;
     touchMode?: "tap" | "none" | undefined;
+    /** Replaces the plain `text` content (used by RichTooltip). */
+    content?: Snippet | undefined;
+    maxWidth?: number | string | undefined;
     children?: Snippet | undefined;
   }
 
@@ -22,14 +26,19 @@
     delay = 0,
     closeDelay = 0,
     touchMode = "tap",
+    content,
+    maxWidth,
     children,
   }: Props = $props();
 
-  let open = $state(false);
+  let hovered = $state(false);
   let anchorEl = $state<HTMLSpanElement | null>(null);
   let openTimer: ReturnType<typeof setTimeout> | null = null;
   let closeTimer: ReturnType<typeof setTimeout> | null = null;
-  let visible = $derived((open || forceOpen) && Boolean(text));
+  let open = $derived((hovered || forceOpen) && Boolean(text || content));
+  let maxWidthStyle = $derived(
+    maxWidth == null ? undefined : typeof maxWidth === "number" ? `${maxWidth}px` : maxWidth,
+  );
 
   function clearTimers() {
     if (openTimer) { clearTimeout(openTimer); openTimer = null; }
@@ -39,48 +48,22 @@
   function scheduleOpen(immediate = false) {
     clearTimers();
     if (immediate || delay <= 0) {
-      open = true;
+      hovered = true;
     } else {
-      openTimer = setTimeout(() => {
-        open = true;
-        openTimer = null;
-      }, delay);
+      openTimer = setTimeout(() => { hovered = true; openTimer = null; }, delay);
     }
   }
 
   function scheduleClose(immediate = false) {
     clearTimers();
     if (immediate || closeDelay <= 0) {
-      open = false;
+      hovered = false;
     } else {
-      closeTimer = setTimeout(() => {
-        open = false;
-        closeTimer = null;
-      }, closeDelay);
+      closeTimer = setTimeout(() => { hovered = false; closeTimer = null; }, closeDelay);
     }
   }
 
-  $effect(() => {
-    return () => clearTimers();
-  });
-
-  $effect(() => {
-    if (!open || typeof document === "undefined") return;
-    const onPointerDown = (e: PointerEvent) => {
-      const target = e.target as Node | null;
-      if (target && anchorEl?.contains(target)) return;
-      scheduleClose(true);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") scheduleClose(true);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  });
+  $effect(() => () => clearTimers());
 </script>
 
 <span
@@ -93,24 +76,36 @@
   onpointerdown={(e) => {
     if (touchMode === "tap" && e.pointerType === "touch") {
       clearTimers();
-      open = !open;
+      hovered = !hovered;
     }
   }}
 >
   {@render children?.()}
 </span>
 
-{#if visible}
-  <div
-    use:portal
-    use:floating={{ anchor: anchorEl, placement: position, spacing: 8 }}
-    data-mana-component="tooltip"
-    data-position={getBasePlacement(position)}
-    role="tooltip"
-  >
-    <span class="mana-text-body-sm-medium">{text}</span>
-    {#if shortcut}
-      <kbd class="mana-tooltip-shortcut mana-text-body-xs-semibold">{shortcut}</kbd>
-    {/if}
-  </div>
-{/if}
+<FloatingLayer
+  {open}
+  onOpenChange={(v) => { if (!v) scheduleClose(true); }}
+  anchor={anchorEl}
+  placement={position}
+  spacing={8}
+  transition="tooltip"
+  dismissOnClickOutside={touchMode === "tap"}
+>
+  {#snippet layer({ placement })}
+    <div
+      data-mana-component="tooltip"
+      data-position={placement.split("-")[0]}
+      role="tooltip"
+      style:max-width={maxWidthStyle}
+    >
+      <PopoverCaret {placement} />
+      <span class="mana-text-body-xs-medium" data-text-variant="body-xs/medium" style="color: var(--text-default);">
+        {#if content}{@render content()}{:else}{text}{/if}
+      </span>
+      {#if shortcut && !content}
+        <kbd class="mana-tooltip-shortcut">{shortcut}</kbd>
+      {/if}
+    </div>
+  {/snippet}
+</FloatingLayer>

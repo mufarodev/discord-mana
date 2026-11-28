@@ -37,7 +37,7 @@
 {#snippet inner()}
   <span class="mana-button-children-wrapper">
     <span class="mana-button-children">
-      {#if Icon}<Icon size={size === "xs" ? "xs" : "sm"} />{:else}{@render children?.()}{/if}
+      {#if Icon}<span aria-hidden="true"><Icon size={size === "xs" ? "xxs" : "xs"} color="currentColor" /></span>{:else}{@render children?.()}{/if}
     </span>
   </span>
 {/snippet}

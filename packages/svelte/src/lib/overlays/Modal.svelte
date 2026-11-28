@@ -1,129 +1,105 @@
 <script lang="ts">
+  /** Port of React `Modal`: BaseModal + header / notice / body / preview / action bar. */
   import type { Snippet } from "svelte";
-  import { cx } from "@mana/core";
-  import { focusLock, lockBodyScroll, portal } from "../actions.js";
-  import CloseButton from "../buttons/CloseButton.svelte";
+  import BaseModal from "./BaseModal.svelte";
+  import ModalHeader, { type ModalGraphic } from "./ModalHeader.svelte";
+  import ModalActionBar, { type ModalAction } from "./ModalActionBar.svelte";
+  import Text from "../primitives/Text.svelte";
+  import type { ModalProps } from "./modalTypes.js";
 
-  interface Props {
-    open?: boolean | undefined;
-    size?: "sm" | "md" | "lg" | "dynamic" | undefined;
-    title?: string | undefined;
-    subtitle?: string | undefined;
-    dismissable?: boolean | undefined;
-    paddingSize?: "sm" | "md" | "lg" | undefined;
-    "aria-label"?: string | undefined;
-    class?: string | undefined;
-    onclose?: ((() => void) ) | undefined;
-    headerTrailing?: Snippet | undefined;
-    children?: Snippet | undefined;
-    footer?: Snippet | undefined;
-  }
 
   let {
     open = $bindable(false),
-    size = "md",
+    size,
     title,
     subtitle,
+    body,
     dismissable = true,
     paddingSize,
+    role,
+    animationVariant,
+    portal,
+    badge,
+    badgePosition,
+    graphic,
+    gradientColor,
+    alignCenter,
+    titleTextVariant,
     "aria-label": ariaLabel,
-    class: className = "",
+    class: className,
     onclose,
+    actions,
+    actionBarInput,
+    notice,
+    input,
+    preview,
+    headerLeading,
     headerTrailing,
     children,
     footer,
-  }: Props = $props();
+  }: ModalProps = $props();
 
   function close() {
     open = false;
     onclose?.();
   }
 
-  $effect(() => {
-    if (!open || typeof document === "undefined") return;
-    const unlock = lockBodyScroll();
-    const onKey = (e: KeyboardEvent) => {
-      if (dismissable && e.key === "Escape") {
-        e.preventDefault();
-        close();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      unlock();
-    };
-  });
+  const hasBody = $derived(Boolean(children || input || body));
+  const resolvedSize = $derived(size ?? (input || actionBarInput || hasBody ? "md" : "sm"));
 </script>
 
-{#if open}
-  <div
-    use:portal
-    class="mana-modal-backdrop"
-    role="presentation"
-    onclick={(e) => {
-      if (dismissable && e.target === e.currentTarget) close();
-    }}
-  >
-    <div
-      class="mana-modal-outer"
-      role="presentation"
-      onclick={(e) => {
-        if (dismissable && e.target === e.currentTarget) close();
-      }}
-    >
-      <div
-        use:focusLock={{ enabled: true }}
-        data-mana-component="modal"
-        data-size={size}
-        data-padding-size={paddingSize}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title ?? ariaLabel ?? "Dialog"}
-        tabindex="-1"
-        class={cx(className)}
-      >
-        {#if title || subtitle || headerTrailing || dismissable}
-          <div class="mana-modal-section mana-modal-header">
-            <div class="mana-modal-header-layout">
-              <div class="mana-modal-header-main">
-                {#if title}
-                  <h2 class="mana-modal-header-title mana-text-heading-lg-semibold mana-heading-default-color">
-                    {title}
-                  </h2>
-                {/if}
-                {#if subtitle}
-                  <div class="mana-modal-header-subtitle mana-text-body-sm-normal" style="color: var(--text-subtle);">
-                    {subtitle}
-                  </div>
-                {/if}
-              </div>
-              {#if headerTrailing || dismissable}
-                <div class="mana-modal-header-trailing">
-                  {#if headerTrailing}
-                    {@render headerTrailing()}
-                  {/if}
-                  {#if dismissable}
-                    <CloseButton onclick={close} />
-                  {/if}
-                </div>
-              {/if}
-            </div>
-          </div>
+<BaseModal
+  {open}
+  size={resolvedSize}
+  {paddingSize}
+  {dismissable}
+  {role}
+  {animationVariant}
+  {portal}
+  aria-label={ariaLabel ?? title}
+  class={className}
+  onclose={close}
+>
+  {#if title || subtitle || dismissable || headerLeading || headerTrailing}
+    <ModalHeader
+      {title}
+      {titleTextVariant}
+      {subtitle}
+      {badge}
+      {badgePosition}
+      {graphic}
+      {gradientColor}
+      {alignCenter}
+      {dismissable}
+      onclose={close}
+      leading={headerLeading}
+      trailing={headerTrailing}
+    />
+  {/if}
+  {#if notice}
+    <div class="mana-modal-section mana-modal-notice">{@render notice()}</div>
+  {/if}
+  {#if hasBody}
+    <div class="mana-modal-body-spacer-top"></div>
+    {#if input}
+      <div class="mana-modal-body-controls">{@render input()}</div>
+    {/if}
+    <div class="mana-modal-body">
+      <div class="mana-modal-body-inner">
+        {#if body}
+          <Text variant="body-md/normal" color="text-subtle">{body}</Text>
         {/if}
-
-        <div class="mana-modal-body">
-          <div class="mana-modal-body-inner">
-            {@render children?.()}
-          </div>
-        </div>
-
-        {#if footer}
-          <div class="mana-modal-section mana-modal-action-bar">
-            {@render footer()}
-          </div>
-        {/if}
+        {@render children?.()}
       </div>
     </div>
-  </div>
-{/if}
+    <div class="mana-modal-body-spacer-bottom"></div>
+  {/if}
+  {#if preview}
+    <footer class="mana-modal-section mana-modal-footer">{@render preview()}</footer>
+  {/if}
+  {#if footer}
+    <div class="mana-modal-section mana-modal-action-bar">{@render footer()}</div>
+  {:else}
+    <ModalActionBar leading={actionBarInput} {actions} actionsFullWidth={actionBarInput == null} />
+  {/if}
+</BaseModal>

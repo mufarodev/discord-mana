@@ -96,10 +96,10 @@ describe("@mana/svelte — native Svelte 5 components", () => {
     const { getByRole: getCbRole } = render(Checkbox, {
       props: { checked: false, label: "Accept terms", onchange: onCheck },
     });
-    const cb = getCbRole("checkbox");
+    const cb = getCbRole("checkbox") as HTMLInputElement;
     await fireEvent.click(cb);
-    expect(cb.getAttribute("aria-checked")).toBe("true");
-    expect(onCheck).toHaveBeenCalledWith(true);
+    expect(cb.checked).toBe(true);
+    expect(onCheck).toHaveBeenCalledWith(true, undefined);
   });
 
   it("supports TextInput clearable, Select dropdown, and Tabs switching", async () => {
@@ -156,7 +156,7 @@ describe("@mana/svelte — native Svelte 5 components", () => {
     const toastView = render(ToastContainer, { props: { surface: "app" } });
     showToast({ text: "Saved in Svelte!", variant: "success", duration: 0 });
     await vi.waitFor(() => {
-      expect(toastView.container.textContent).toContain("Saved in Svelte!");
+      expect(document.body.textContent).toContain("Saved in Svelte!");
     });
     toastView.unmount();
 
@@ -273,7 +273,7 @@ describe("@mana/svelte — native Svelte 5 components", () => {
       },
     });
     expect(lb.container.textContent).toContain("First option");
-    expect(lb.container.querySelector(".mana-listbox-option-leading svg")).toBeTruthy();
+    expect(lb.container.querySelector(".mana-listbox-option-content > svg")).toBeTruthy();
     expect(lb.getByTestId("lb-footer").textContent).toBe("Showing 2 of 50");
 
     await lb.rerender({
@@ -284,8 +284,7 @@ describe("@mana/svelte — native Svelte 5 components", () => {
     expect(lb.getByTestId("custom-opt").textContent).toBe("Alpha :: ON");
 
     await lb.rerender({ items: [], loading: true });
-    expect(lb.container.querySelector(".mana-listbox-loading")).toBeTruthy();
-    expect(lb.container.querySelector('[role="listbox"]')?.getAttribute("aria-busy")).toBe("true");
+    expect(lb.container.querySelector(".mana-listbox-empty .mana-spinner")).toBeTruthy();
   });
 
   it("supports Menu item icons and trailing labels", () => {
@@ -303,7 +302,7 @@ describe("@mana/svelte — native Svelte 5 components", () => {
     expect(baseElement.querySelector(".mana-menu-item-trailing")?.textContent).toBe("⌘E");
   });
 
-  it("renders RichTooltip with title, body, and data-rich attribute", () => {
+  it("renders RichTooltip (a Tooltip with graphic/title/body stack, like React)", async () => {
     const { baseElement } = render(RichTooltip, {
       props: {
         title: "Experiment Locked",
@@ -312,8 +311,9 @@ describe("@mana/svelte — native Svelte 5 components", () => {
         maxWidth: 300,
       },
     });
-    const tip = baseElement.querySelector('[data-mana-component="tooltip"][data-rich="true"]') as HTMLElement;
-    expect(tip).toBeTruthy();
+    await vi.waitFor(() => expect(baseElement.querySelector('[data-mana-component="tooltip"]')).toBeTruthy());
+    const tip = baseElement.querySelector('[data-mana-component="tooltip"]') as HTMLElement;
+    expect(tip.querySelector(".mana-popover-caret")).toBeTruthy();
     expect(tip.textContent).toContain("Experiment Locked");
     expect(tip.textContent).toContain("Requires admin permission");
     expect(tip.style.maxWidth).toBe("300px");
@@ -332,7 +332,7 @@ describe("@mana/svelte — native Svelte 5 components", () => {
     const linkTab = container.querySelector('a[role="tab"]') as HTMLAnchorElement;
     expect(linkTab).toBeTruthy();
     expect(linkTab.getAttribute("href")).toBe("/overview");
-    expect(linkTab.querySelector(".mana-tab-item-icon svg")).toBeTruthy();
+    expect(linkTab.querySelector(".mana-tab-item svg")).toBeTruthy();
     expect(linkTab.textContent).toContain("(3)");
 
     const disabledTab = container.querySelector('button[role="tab"]') as HTMLButtonElement;
@@ -368,7 +368,8 @@ describe("@mana/svelte — native Svelte 5 components", () => {
     await fireEvent.click(acc.getByText("Section 2"));
     expect(onAcc).toHaveBeenCalledWith("s2");
     expect(acc.container.textContent).toContain("Body 2");
-    expect(acc.container.textContent).not.toContain("Body 1");
+    // the closing body stays mounted for the 200ms collapse transition, then unmounts
+    await vi.waitFor(() => expect(acc.container.textContent).not.toContain("Body 1"));
   });
 
   it("supports v0.6.0 Button/IconButton href link mode, purple-light/pink-light Chips, Modal headerTrailing & scroll lock", async () => {

@@ -1,8 +1,11 @@
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "@mana/core";
+  import Field from "../primitives/Field.svelte";
+  import type { FieldProps } from "../primitives/fieldContext.js";
 
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "onchange" | "oninput"> {
+  interface Props extends FieldProps, Omit<HTMLAttributes<HTMLDivElement>, "onchange" | "oninput" | "id"> {
+    snapToMarks?: boolean | undefined;
     value?: number | undefined;
     min?: number | undefined;
     max?: number | undefined;
@@ -15,6 +18,9 @@
   }
 
   let {
+    id, label, hideLabel, badge, required, description, helperText, errorMessage, successMessage,
+    layout, layoutConfig, interactiveLabel, auxiliaryContentPosition,
+    snapToMarks = false,
     value = $bindable(0),
     min = 0,
     max = 100,
@@ -32,7 +38,13 @@
   let rootEl = $state<HTMLDivElement | null>(null);
   let dragging = $state(false);
 
+  let hovered = $state(false);
+
   function clampStep(raw: number): number {
+    if (snapToMarks && marks.length > 0) {
+      const c = Math.min(max, Math.max(min, raw));
+      return marks.reduce((best, m) => (Math.abs(m - c) < Math.abs(best - c) ? m : best), marks[0]!);
+    }
     const stepped = Math.round((raw - min) / step) * step + min;
     return Math.min(max, Math.max(min, Number(stepped.toFixed(6))));
   }
@@ -83,6 +95,7 @@
   }
 </script>
 
+{#snippet control()}
 <div
   bind:this={rootEl}
   class={cx("mana-slider", className)}
@@ -90,6 +103,8 @@
   data-dragging={dragging ? "true" : undefined}
   data-has-marks={marks.length > 0 ? "true" : undefined}
   onpointerdown={onPointerDown}
+  onmouseenter={() => (hovered = true)}
+  onmouseleave={() => (hovered = false)}
   {...rest}
 >
   {#if marks.length > 0}
@@ -111,7 +126,7 @@
       class="mana-slider-grabber"
       role="slider"
       tabindex={disabled ? -1 : 0}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? label}
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={clamped}
@@ -119,9 +134,21 @@
       style="inset-inline-start: {pct}%;"
       onkeydown={onKeyDown}
     >
-      {#if showBubble || dragging}
+      {#if (showBubble || dragging || hovered) && !disabled}
         <div class="mana-slider-bubble">{clamped}</div>
       {/if}
     </div>
   </div>
 </div>
+{/snippet}
+
+{#if label || description}
+  <Field
+    {id} {label} {hideLabel} {badge} {required} {disabled} {description} {helperText} {errorMessage} {successMessage}
+    {layout} {layoutConfig} {interactiveLabel} {auxiliaryContentPosition}
+  >
+    {@render control()}
+  </Field>
+{:else}
+  {@render control()}
+{/if}

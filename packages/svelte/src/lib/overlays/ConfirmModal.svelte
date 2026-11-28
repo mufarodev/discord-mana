@@ -1,58 +1,111 @@
 <script lang="ts">
+  /** Port of React `ConfirmModal`: alertdialog with cancel/confirm actions, async confirm + inline error. */
   import type { Snippet } from "svelte";
-  import Button from "../buttons/Button.svelte";
   import Modal from "./Modal.svelte";
+  import InlineNotice from "./InlineNotice.svelte";
+  import Checkbox from "../inputs/Checkbox.svelte";
+  import type { ModalAction } from "./ModalActionBar.svelte";
+  import type { ComponentProps } from "svelte";
 
   interface Props {
     open?: boolean | undefined;
     title?: string | undefined;
+    subtitle?: string | undefined;
     body?: string | undefined;
     confirmText?: string | undefined;
     cancelText?: string | undefined;
     variant?: "primary" | "critical" | undefined;
-    onconfirm?: (() => void ) | undefined;
-    oncancel?: (() => void ) | undefined;
+    size?: ComponentProps<typeof Modal>["size"];
+    portal?: boolean | undefined;
+    /** Renders a checkbox in the action bar's leading area. */
+    checkboxProps?: ComponentProps<typeof Checkbox> | undefined;
+    onconfirm?: (() => void | Promise<void>) | undefined;
+    oncancel?: (() => void) | undefined;
+    onclose?: (() => void) | undefined;
     children?: Snippet | undefined;
   }
 
   let {
     open = $bindable(false),
     title = "Confirm",
+    subtitle,
     body = "",
     confirmText = "Confirm",
     cancelText = "Cancel",
     variant = "primary",
+    size,
+    portal,
+    checkboxProps,
     onconfirm,
     oncancel,
+    onclose,
     children,
   }: Props = $props();
 
-  function cancel() {
+  let loading = $state(false);
+  let error = $state<string | null>(null);
+
+  function handleClose() {
     open = false;
-    oncancel?.();
+    onclose?.();
   }
 
-  function confirm() {
-    open = false;
-    onconfirm?.();
+  async function handleConfirm() {
+    if (!onconfirm) {
+      handleClose();
+      return;
+    }
+    try {
+      loading = true;
+      error = null;
+      await onconfirm();
+      handleClose();
+    } catch (err) {
+      error = err instanceof Error ? err.message : "Something went wrong";
+    } finally {
+      loading = false;
+    }
   }
+
+  const actions = $derived<ModalAction[]>([
+    {
+      text: cancelText,
+      variant: "secondary",
+      disabled: loading,
+      onclick: () => {
+        oncancel?.();
+        handleClose();
+      },
+    },
+    {
+      text: confirmText,
+      variant: variant === "critical" ? "critical-primary" : "primary",
+      loading,
+      onclick: () => void handleConfirm(),
+    },
+  ]);
 </script>
 
-<Modal bind:open size="sm" {title} onclose={oncancel}>
-  {#if children}
-    {@render children()}
-  {:else if body}
-    <p class="mana-text-body-md-normal mana-text-default-color" style="margin: 0;">{body}</p>
-  {/if}
-  {#snippet footer()}
-    <div class="mana-modal-action-bar-trailing">
-      <Button variant="secondary" size="md" text={cancelText} onclick={cancel} />
-      <Button
-        variant={variant === "critical" ? "critical-primary" : "primary"}
-        size="md"
-        text={confirmText}
-        onclick={confirm}
-      />
-    </div>
-  {/snippet}
+<Modal
+  {open}
+  role="alertdialog"
+  {title}
+  {subtitle}
+  {size}
+  {portal}
+  {body}
+  {actions}
+  onclose={handleClose}
+  notice={error ? errorNotice : undefined}
+  actionBarInput={checkboxProps ? checkbox : undefined}
+>
+  {@render children?.()}
 </Modal>
+
+{#snippet errorNotice()}
+  <InlineNotice type="critical" message={error ?? ""} />
+{/snippet}
+
+{#snippet checkbox()}
+  {#if checkboxProps}<Checkbox {...checkboxProps} />{/if}
+{/snippet}

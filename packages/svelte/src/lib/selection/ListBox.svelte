@@ -5,6 +5,9 @@
   import type { ManaIconProps } from "../icons/makeIcon.js";
   import { CheckmarkSmallBoldIcon } from "../icons/generated.js";
   import Spinner from "../extras/Spinner.svelte";
+  import Checkbox from "../inputs/Checkbox.svelte";
+  import Text from "../primitives/Text.svelte";
+  import { getManaContext } from "../context.js";
 
   export interface ListOptionItem {
     id?: string | undefined;
@@ -12,6 +15,8 @@
     label: string;
     description?: string | undefined;
     group?: string | undefined;
+    /** Rendered before the label (React `leading`). */
+    leading?: Snippet | undefined;
     disabled?: boolean | undefined;
     icon?: Component<ManaIconProps> | undefined;
     [key: string]: unknown;
@@ -26,6 +31,7 @@
     loading?: boolean | undefined;
     scrollable?: boolean | undefined;
     maxVisibleItems?: number | undefined;
+    "aria-label"?: string | undefined;
     onchange?: ((value: string, item: ListOptionItem) => void ) | undefined;
     onselectionchange?: ((values: string[], item: ListOptionItem) => void ) | undefined;
     option?: Snippet<[{ item: ListOptionItem; selected: boolean; active: boolean; index: number }]> | undefined;
@@ -38,10 +44,11 @@
     value = $bindable(""),
     values = $bindable<string[]>([]),
     selectionMode = "single",
-    emptyText = "No items",
+    emptyText,
     loading = false,
-    scrollable = false,
-    maxVisibleItems,
+    scrollable,
+    maxVisibleItems = 5,
+    "aria-label": ariaLabel,
     class: className = "",
     onchange,
     onselectionchange,
@@ -51,7 +58,23 @@
     ...rest
   }: Props = $props();
 
+  const { i18n } = $derived(getManaContext());
+  const listId = `mana-listbox-${Math.random().toString(36).slice(2, 9)}`;
   let activeIndex = $state(-1);
+  const isScrollable = $derived(scrollable ?? items.length > maxVisibleItems);
+  const grouped = $derived.by(() => {
+    const map = new Map<string, ListOptionItem[]>();
+    for (const item of items) {
+      const g = item.group ?? "";
+      const arr = map.get(g) ?? [];
+      arr.push(item);
+      map.set(g, arr);
+    }
+    return [...map.entries()].map(([name, groupItems]) => ({
+      name,
+      items: groupItems.map((item) => ({ item, idx: items.indexOf(item) })),
+    }));
+  });
 
   function isSelected(item: ListOptionItem): boolean {
     if (selectionMode === "multiple") return values.includes(item.value);
@@ -90,7 +113,7 @@
   }
 
   let maxHeightStyle = $derived(
-    maxVisibleItems != null
+    isScrollable
       ? `calc(var(--select-option-height, 40px) * ${maxVisibleItems} + var(--space-4) * 2)`
       : undefined,
   );
@@ -98,68 +121,78 @@
 
 <div
   data-mana-component="listbox"
-  data-scrollable={scrollable ? "true" : undefined}
+  data-scrollable={isScrollable ? "true" : undefined}
   role="listbox"
-  aria-multiselectable={selectionMode === "multiple" ? "true" : undefined}
-  aria-busy={loading ? "true" : undefined}
   tabindex="0"
+  aria-label={ariaLabel}
+  aria-multiselectable={selectionMode === "multiple" || undefined}
+  aria-activedescendant={activeIndex >= 0 && items[activeIndex] ? `${listId}-opt-${activeIndex}` : undefined}
   class={cx(className)}
   style:max-height={maxHeightStyle}
   onkeydown={onKeyDown}
+  onmouseleave={() => (activeIndex = -1)}
   {...rest}
 >
   {#if loading}
-    <div class="mana-listbox-loading">
+    <div class="mana-listbox-empty">
       <Spinner type="spinningCircle" style="width: 24px; height: 24px;" />
     </div>
   {:else if items.length === 0}
-    <div class="mana-listbox-empty mana-text-body-sm-normal">
+    <div class="mana-listbox-empty">
       {#if empty}
         {@render empty()}
       {:else}
-        {emptyText}
+        <Text variant="body-sm/normal" color="text-subtle">{emptyText ?? i18n.LISTBOX_EMPTY_STATE}</Text>
       {/if}
     </div>
   {:else}
-    {#each items as item, idx (item.id ?? item.value)}
-      {@const prevGroup = idx > 0 ? items[idx - 1].group : undefined}
-      {#if item.group && item.group !== prevGroup}
-        <div class="mana-listbox-group-label mana-text-body-xs-semibold">{item.group}</div>
+    {#each grouped as group (group.name || "__default")}
+      {#if group.name}
+        <Text variant="footnote/semibold" color="text-muted" class="mana-listbox-group-label">{group.name}</Text>
       {/if}
-      {@const selected = isSelected(item)}
-      {@const active = idx === activeIndex}
-      <div
-        class="mana-listbox-option"
-        role="option"
-        aria-selected={selected ? "true" : "false"}
-        aria-disabled={item.disabled ? "true" : undefined}
-        data-focus-visible={active ? "true" : undefined}
-        onclick={() => select(item, idx)}
-      >
-        <div class="mana-listbox-option-content">
-          {#if option}
-            {@render option({ item, selected, active, index: idx })}
-          {:else}
-            {#if item.icon}
-              {@const Icon = item.icon}
-              <span class="mana-listbox-option-leading" aria-hidden="true">
-                <Icon size="sm" />
-              </span>
-            {/if}
-            <span class="mana-listbox-option-text">
-              <span class="mana-listbox-option-label mana-text-body-md-medium">{item.label}</span>
-              {#if item.description}
-                <span class="mana-listbox-option-description mana-text-body-xs-normal">{item.description}</span>
+      {#each group.items as { item, idx } (item.id ?? item.value)}
+        {@const selected = isSelected(item)}
+        {@const active = idx === activeIndex}
+        <div
+          id="{listId}-opt-{idx}"
+          class="mana-listbox-option"
+          role="option"
+          aria-selected={selected}
+          aria-disabled={item.disabled || undefined}
+          data-selected={selected ? "true" : undefined}
+          data-focus-visible={active ? "true" : undefined}
+          onmouseenter={() => (activeIndex = idx)}
+          onclick={() => select(item, idx)}
+        >
+          <div class="mana-listbox-option-content">
+            {#if option}
+              {@render option({ item, selected, active, index: idx })}
+            {:else}
+              {#if item.leading}
+                {@render item.leading()}
+              {:else if item.icon}
+                {@const Icon = item.icon}
+                <Icon size="sm" color="currentColor" />
               {/if}
-            </span>
-            {#if selected}
-              <span class="mana-listbox-selected-icon" aria-hidden="true">
-                <CheckmarkSmallBoldIcon size="xs" />
+              <span class="mana-listbox-option-text">
+                <Text tag="span" variant="body-md/normal" color="currentColor" lineClamp={1} class="mana-listbox-option-label">{item.label}</Text>
+                {#if item.description != null}
+                  <Text tag="span" variant="body-xs/normal" color="text-subtle" class="mana-listbox-option-description">{item.description}</Text>
+                {/if}
               </span>
             {/if}
+          </div>
+          {#if !option}
+            <div class="mana-listbox-selected-icon" aria-hidden="true">
+              {#if selectionMode === "multiple"}
+                <Checkbox displayOnly checked={selected} />
+              {:else if selected}
+                <CheckmarkSmallBoldIcon size="sm" color="currentColor" />
+              {/if}
+            </div>
           {/if}
         </div>
-      </div>
+      {/each}
     {/each}
   {/if}
 

@@ -12,7 +12,10 @@
     WEEKDAY_LABELS,
     type CalendarDateValue,
   } from "@mana/core";
+  import { getManaContext } from "../context.js";
+  import IconButton from "../buttons/IconButton.svelte";
   import { ChevronSmallLeftIcon, ChevronSmallRightIcon } from "../icons/generated.js";
+  import Text from "../primitives/Text.svelte";
 
   function parseIso(raw?: string | null): CalendarDateValue | null {
     if (!raw) return null;
@@ -25,6 +28,7 @@
     min?: string | undefined;
     max?: string | undefined;
     disabled?: boolean | undefined;
+    readonly?: boolean | undefined;
     onchange?: ((value: string, date: CalendarDateValue) => void ) | undefined;
   }
 
@@ -33,11 +37,14 @@
     min,
     max,
     disabled = false,
+    readonly = false,
+    "aria-label": ariaLabel = "Calendar",
     class: className = "",
     onchange,
     ...rest
   }: Props = $props();
 
+  const { i18n, locale } = $derived(getManaContext());
   const initial = parseIso(value) ?? todayDate();
   let viewYear = $state(initial.year);
   let viewMonth = $state(initial.month);
@@ -54,36 +61,30 @@
   }
 </script>
 
-<div data-mana-component="calendar" class={cx(className)} {...rest}>
+<div data-mana-component="calendar" role="application" aria-label={ariaLabel} class={cx(className)} {...rest}>
   <div class="mana-calendar-header">
-    <button type="button" class="mana-calendar-cell" aria-label="Previous month" {disabled} onclick={() => shift(-1)}>
-      <ChevronSmallLeftIcon size="xs" />
-    </button>
-    <span class="mana-text-body-md-semibold mana-heading-default-color">
-      {formatMonthYear(viewYear, viewMonth)}
-    </span>
-    <button type="button" class="mana-calendar-cell" aria-label="Next month" {disabled} onclick={() => shift(1)}>
-      <ChevronSmallRightIcon size="xs" />
-    </button>
+    <IconButton aria-label={i18n.CALENDAR_PREVIOUS_MONTH_LABEL} icon={ChevronSmallLeftIcon} {disabled} onclick={() => shift(-1)} />
+    <Text tag="span" variant="body-sm/semibold" color="text-strong">{formatMonthYear(viewYear, viewMonth, locale)}</Text>
+    <IconButton aria-label={i18n.CALENDAR_NEXT_MONTH_LABEL} icon={ChevronSmallRightIcon} {disabled} onclick={() => shift(1)} />
   </div>
   <div class="mana-calendar-grid" role="grid">
     {#each WEEKDAY_LABELS as wd (wd)}
-      <span class="mana-calendar-weekday mana-text-body-xs-semibold">{wd}</span>
+      <Text tag="span" variant="footnote/semibold" color="text-muted" class="mana-calendar-weekday">{wd}</Text>
     {/each}
     {#each grid as cell, idx (idx)}
       {#if !cell}
-        <span class="mana-calendar-weekday" aria-hidden="true"></span>
+        <span></span>
       {:else}
         {@const isSelected = isSameDate(cell, selected)}
-        {@const isOob = disabled || isDateOutOfBounds(cell, minDate, maxDate)}
+        {@const unavailable = disabled || readonly || isDateOutOfBounds(cell, minDate, maxDate)}
         <button
           type="button"
-          class="mana-calendar-cell"
+          disabled={disabled || isDateOutOfBounds(cell, minDate, maxDate)}
           data-selected={isSelected ? "true" : undefined}
-          aria-selected={isSelected ? "true" : "false"}
-          disabled={isOob}
+          aria-selected={isSelected}
+          class="mana-calendar-cell"
           onclick={() => {
-            if (isOob) return;
+            if (unavailable) return;
             const iso = formatCalendarDate(cell);
             value = iso;
             onchange?.(iso, cell);

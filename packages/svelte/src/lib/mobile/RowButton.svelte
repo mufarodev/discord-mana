@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ChevronSmallRightIcon } from "../icons/generated.js";
   import type { Snippet } from "svelte";
   import { cx } from "@mana/core";
 
@@ -56,9 +57,7 @@
       {@render trailing?.()}
       {#if arrow}
         <span class="mana-table-row-arrow" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <path fill="currentColor" d="M9.3 5.3a1 1 0 0 0 0 1.4l5.29 5.3-5.3 5.3a1 1 0 1 0 1.42 1.4l6-6a1 1 0 0 0 0-1.4l-6-6a1 1 0 0 0-1.42 0Z" />
-          </svg>
+          <ChevronSmallRightIcon size="xs" />
         </span>
       {/if}
     </span>

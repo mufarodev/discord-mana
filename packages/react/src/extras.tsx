@@ -586,6 +586,16 @@ export function Collapsible({
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const isOpen = controlledOpen ?? internalOpen;
   const contentId = React.useId();
+  // Keep the body mounted while the grid-rows transition plays out so closing animates instead of snapping.
+  const [bodyMounted, setBodyMounted] = useState(isOpen);
+  useEffect(() => {
+    if (isOpen) {
+      setBodyMounted(true);
+      return;
+    }
+    const timer = setTimeout(() => setBodyMounted(false), 200);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
 
   const toggle = () => {
     if (disabled) return;
@@ -627,7 +637,7 @@ export function Collapsible({
       )}
       <div id={contentId} className="mana-collapsible-content" aria-hidden={isOpen ? undefined : true}>
         <div className="mana-collapsible-inner">
-          {isOpen && <div className="mana-collapsible-body">{children}</div>}
+          {(isOpen || bodyMounted) && <div className="mana-collapsible-body">{children}</div>}
         </div>
       </div>
     </div>

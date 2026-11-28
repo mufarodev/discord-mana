@@ -179,3 +179,11 @@ export const scrollLock: Action<HTMLElement, boolean | undefined> = (_node, enab
     },
   };
 };
+
+/** Port of React `FocusRingControls`: globally toggles focus rings (read by consumers that render them). */
+export const FocusRingControls = {
+  ringsEnabled: true,
+  setRingsEnabled(enabled: boolean) {
+    this.ringsEnabled = enabled;
+  },
+};

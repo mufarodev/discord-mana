@@ -7,6 +7,8 @@
   interface Props extends Omit<HTMLAttributes<HTMLElement>, "color" | "children"> {
     variant?: TextVariant | undefined;
     tag?: string | undefined;
+    /** For `tag="label"`. */
+    for?: string | undefined;
     selectable?: boolean | undefined;
     lineClamp?: number | undefined;
     color?: "currentColor" | "none" | string | undefined;
