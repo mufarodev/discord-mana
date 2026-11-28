@@ -122,7 +122,8 @@ The CDN script automatically registers all 96 `<mana-*>` custom elements and exp
 | `discord-mana-ui/css` | Full standalone CSS bundle (all themes + high-contrast + component styles) |
 | `discord-mana-ui/css/base` | Slim base CSS (primitives + density + typography + motion + component styles; pair with a theme) |
 | `discord-mana-ui/css/tokens-core` | Core tokens only (no themes or component styles) |
-| `discord-mana-ui/css/themes/*` | Individual themes: `dark`, `darker`, `light`, `midnight`, `high-contrast` |
+| `discord-mana-ui/css/themes/*` | Individual themes: `dark`, `darker`, `light`, `midnight`, `high-contrast` (~43 KB each) |
+| `discord-mana-ui/css/custom-theme` | Opt-in custom-theme tinting (`--custom-theme-*-color` / `-amount`). Not needed otherwise, and not part of the default bundles |
 | `discord-mana-ui/tokens.css` | All CSS custom properties and themes |
 | `discord-mana-ui/styles.css` | Component styles only (bring your own tokens) |
 | `discord-mana-ui/blocks.css` | Composite blocks & chat stylesheets |
@@ -133,7 +134,9 @@ The CDN script automatically registers all 96 `<mana-*>` custom elements and exp
 | `discord-mana-ui/elements/jsx` | TypeScript JSX intrinsic element declarations for all 96 `<mana-*>` tags |
 | `discord-mana-ui/elements/svelte` | Svelte `svelte/elements` type augmentation for all 96 `<mana-*>` tags |
 | `discord-mana-ui/svelte` | Native Svelte 5 components (`$props`, `$bindable`, actions, reactive toasts, mobile web components, SSR-ready) |
-| `discord-mana-ui/svelte/icons` | 667 tree-shakeable native Svelte 5 SVG icons |
+| `discord-mana-ui/svelte/icons` | 672 tree-shakeable native Svelte 5 SVG icons |
+| `discord-mana-ui/svelte/icons/<Name>` | One icon per module, e.g. `import SparklesIcon from "discord-mana-ui/svelte/icons/SparklesIcon"` (no 400 KB barrel in dev) |
+| `discord-mana-ui/svelte/<dir>/<Name>.svelte` | One component per module, e.g. `import Checkbox from "discord-mana-ui/svelte/inputs/Checkbox.svelte"` (avoids the ~160-file barrel waterfall in `vite dev`) |
 | `discord-mana-ui/svelte/blocks` | Native Svelte 5 composite blocks (`AppShell`, `GuildRail`, `ChannelSidebar`, `MessageItem`, `Embed`, `SettingsModal`, etc.) |
 | `discord-mana-ui/svelte/mobile` | Native Svelte 5 Discord Mobile web components (`BottomSheet`, `ActionSheet`, `MobileDrawer`, `NavigationStack`, `FloatingTabBar`, `TableRowGroup`, `SegmentedControl`, `NavigatorHeader`, `MobileChatInput`, etc.) |
 | `discord-mana-ui/icons` | 640+ tree-shakeable SVG React icons (RSC-safe) |
@@ -142,3 +145,10 @@ The CDN script automatically registers all 96 `<mana-*>` custom elements and exp
 | `discord-mana-ui/custom-elements.json` | Custom Elements Manifest (schema 2.1.0) |
 | `discord-mana-ui/vscode.html-custom-data.json` | VS Code HTML Custom Data (version 1.1) |
 | `discord-mana-ui/cdn/*` | Pre-minified browser IIFE and CSS bundles (`mana.min.css`, `mana-base.min.css`, `themes/*.min.css`) |
+
+## Performance
+
+- **Ship one theme, not all.** `css/base` + `css/themes/dark` is ~480 KB raw; the full `css` bundle contains every theme and high-contrast.
+- **No `color-mix` bloat.** Custom-theme tinting used to duplicate every token of every theme (~1,900 `color-mix(in oklab, …)` declarations). It now lives in `css/custom-theme`, which you only import if you tint themes at runtime.
+- **Individual imports.** In `vite dev` the Svelte barrels make the browser fetch every component; import `discord-mana-ui/svelte/<dir>/<Name>.svelte` and `discord-mana-ui/svelte/icons/<Name>` to load only what a page uses (a 3-component page: ~160 → ~38 module requests).
+- **Tabs indicator.** The sliding indicator is positioned after hydration; until then a CSS fallback draws the same bar under `[aria-selected="true"]`, so SSR output no longer shows an unmarked tab strip.

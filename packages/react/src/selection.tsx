@@ -820,7 +820,7 @@ export function Tabs({
   return (
     <div data-mana-component="tabs" data-variant={variant} className={className}>
       <div className="mana-tabs-strip">
-        <div ref={listRef} role="tablist" aria-label={ariaLabel} className="mana-tabs-list">
+        <div ref={listRef} role="tablist" aria-label={ariaLabel} className="mana-tabs-list" data-indicator-ready={indicatorStyle ? "true" : undefined}>
           {items.map((item, idx) => {
             const isSelected = item.id === activeId;
             const isDisabled = disabled || item.disabled;

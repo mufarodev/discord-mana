@@ -56,6 +56,7 @@
     "./css/layered/base": "./dist/css/layered/base.css",
     "./css/layered/blocks": "./dist/css/layered/blocks.css",
     "./css/tokens-core": "./dist/css/tokens-core.css",
+    "./css/custom-theme": "./dist/css/custom-theme.css",
     "./css/themes/*": "./dist/css/themes/*.css",
     "./css/themes/*.css": "./dist/css/themes/*.css",
     "./blocks.css": "./dist/mana-blocks.css",
@@ -93,6 +94,16 @@
       "types": "./dist/svelte/mobile/index.d.ts",
       "svelte": "./dist/svelte/mobile/index.js",
       "default": "./dist/svelte/mobile/index.js"
+    },
+    "./svelte/icons/*": {
+      "types": "./dist/svelte/icons/*.d.ts",
+      "svelte": "./dist/svelte/icons/*.js",
+      "default": "./dist/svelte/icons/*.js"
+    },
+    "./svelte/*.svelte": {
+      "types": "./dist/svelte/*.svelte.d.ts",
+      "svelte": "./dist/svelte/*.svelte",
+      "default": "./dist/svelte/*.svelte"
     },
     "./icons": {
       "types": "./dist/icons.d.ts",

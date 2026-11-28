@@ -467,6 +467,22 @@
   transition-timing-function: var(--motion-spring-subtle);
 }
 
+/* Server-rendered / pre-hydration fallback: the sliding indicator is positioned by JS after measuring, so until
+   then draw the same 2px bar under the selected tab. It disappears the moment the real indicator is ready. */
+.mana-tabs-list:not([data-indicator-ready]) > .mana-tab-item[aria-selected="true"]::after {
+  background-color: var(--tabs-indicator-default);
+  border-radius: var(--radius-round);
+  bottom: 0;
+  content: "";
+  height: 2px;
+  inset-inline: 0;
+  position: absolute;
+}
+
+[data-mana-component="tabs"][data-variant="overlay"] .mana-tabs-list:not([data-indicator-ready]) > .mana-tab-item[aria-selected="true"]::after {
+  background-color: var(--tabs-indicator-overlay);
+}
+
 [data-mana-component="tabs"][data-variant="overlay"] .mana-tabs-indicator {
   background-color: var(--tabs-indicator-overlay);
 }

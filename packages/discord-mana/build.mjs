@@ -133,6 +133,30 @@ function copySvelteTree(srcDir, destDir) {
   }
 }
 
+/**
+ * `icons/generated.js` holds ~670 icons in one 400 KB module, so a dev server has to fetch and parse all of
+ * it for a single icon. Emit one tiny module per icon (`svelte/icons/<Name>.js`) for subpath imports:
+ *   import SparklesIcon from "discord-mana-ui/svelte/icons/SparklesIcon";
+ */
+function splitSvelteIcons(iconsDir) {
+  const src = fs.readFileSync(path.join(iconsDir, "generated.js"), "utf8");
+  const re = /^export const (\w+Icon) = \/\*#__PURE__\*\/ makeIcon\((\[.*\])\);$/gm;
+  let count = 0;
+  for (const m of src.matchAll(re)) {
+    const [, name, els] = m;
+    fs.writeFileSync(
+      path.join(iconsDir, `${name}.js`),
+      `import { makeIcon } from "./makeIcon.js";\nexport const ${name} = /*#__PURE__*/ makeIcon(${els});\nexport default ${name};\n`,
+    );
+    fs.writeFileSync(
+      path.join(iconsDir, `${name}.d.ts`),
+      `import type { Component } from "svelte";\nimport type { ManaIconProps } from "./makeIcon.js";\nexport declare const ${name}: Component<ManaIconProps>;\nexport default ${name};\n`,
+    );
+    count++;
+  }
+  if (count < 600) throw new Error(`splitSvelteIcons: expected ~670 icons, found ${count}`);
+}
+
 async function main() {
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(CDN_THEMES_DIR, { recursive: true });
@@ -219,6 +243,11 @@ async function main() {
   await writeCssBundle(path.join(LAYERED_DIR, "base.css"), [...tokensCoreEntries, stylesEntry], false, "mana");
   await writeCssBundle(path.join(LAYERED_DIR, "blocks.css"), [blocksEntry], false, "mana");
 
+  // Opt-in custom-theme tinting (color-mix of every token); kept out of the default bundles.
+  const customThemeSrc = path.join(tokensCssDir, "custom-theme.css");
+  await writeCssBundle(path.join(CSS_DIR, "custom-theme.css"), [customThemeSrc], false);
+  await writeCssBundle(path.join(CDN, "custom-theme.min.css"), [customThemeSrc], true);
+
   const themeFiles = [
     ["dark", "theme-dark.css"],
     ["darker", "theme-darker.css"],
@@ -239,6 +268,7 @@ async function main() {
     copyDtsTree(path.join(ROOT, `packages/${p}/dist`), path.join(DIST, `types/${p}`), pkgs);
   }
   copySvelteTree(path.join(ROOT, "packages/svelte/dist"), path.join(DIST, "svelte"));
+  splitSvelteIcons(path.join(DIST, "svelte/icons"));
 
   const cemStats = generateCustomElementsArtifacts({ rootDir: ROOT, distDir: DIST });
 

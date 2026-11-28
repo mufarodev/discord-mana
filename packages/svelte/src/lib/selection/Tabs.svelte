@@ -85,7 +85,7 @@
 
 <div data-mana-component="tabs" data-variant={variant} class={cx(className)} {...rest}>
   <div class="mana-tabs-strip">
-    <div bind:this={listEl} class="mana-tabs-list" role="tablist" aria-label={ariaLabel}>
+    <div bind:this={listEl} class="mana-tabs-list" role="tablist" aria-label={ariaLabel} data-indicator-ready={indicator ? "true" : undefined}>
       {#each items as item, idx (item.id)}
         {@const selected = item.id === activeId}
         {#if tabSnippet}
