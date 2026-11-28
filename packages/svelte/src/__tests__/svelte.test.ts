@@ -18,7 +18,6 @@ import {
   ListBox,
   ManaProvider,
   Menu,
-  MobilePage,
   Modal,
   RichTooltip,
   SearchableSelect,
@@ -409,7 +408,7 @@ describe("@mana/svelte — native Svelte 5 components", () => {
     expect(document.documentElement.style.overflow).toBe("");
   });
 
-  it("supports v0.6.0 ComboBox leading + closed selectedOption, Tooltip delay/touch, MobilePage, Avatar/GuildIcon & interactive AvatarPile", async () => {
+  it("supports v0.6.0 ComboBox leading + closed selectedOption, Tooltip delay/touch, Avatar/GuildIcon & interactive AvatarPile", async () => {
     const leadingSnip = createRawSnippet(() => ({
       render: () => `<span data-testid="cb-lead">@</span>`,
     }));
@@ -441,15 +440,6 @@ describe("@mana/svelte — native Svelte 5 components", () => {
     } finally {
       vi.useRealTimers();
     }
-
-    const onClosePage = vi.fn();
-    const page = render(MobilePage, {
-      props: { open: true, title: "Experiment Details", onclose: onClosePage },
-    });
-    expect(page.baseElement.querySelector('[data-mana-component="mobile-page"]')).toBeTruthy();
-    expect(document.documentElement.style.overflow).toBe("hidden");
-    await fireEvent.keyDown(document, { key: "Escape" });
-    expect(onClosePage).toHaveBeenCalledTimes(1);
 
     const onAvatarClick = vi.fn();
     const av = render(Avatar, {

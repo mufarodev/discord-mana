@@ -21,7 +21,6 @@ export { default as SplitTextInput } from "./SplitTextInput.svelte";
 export { default as AvatarPile, type PileItem } from "./AvatarPile.svelte";
 export { default as MobileChatInput } from "./MobileChatInput.svelte";
 export { default as MobileDrawer } from "./MobileDrawer.svelte";
-export { default as MobilePage } from "./MobilePage.svelte";
 export { default as NavigationStack } from "./NavigationStack.svelte";
 export {
   getNavigationStack,

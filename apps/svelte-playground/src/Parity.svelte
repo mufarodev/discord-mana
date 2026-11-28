@@ -9,7 +9,7 @@
     Spinner, Stack, TextButton, ToggleButton, ToggleIconButton, ListBox, Calendar, Anchor, CloseButton, ButtonGroup, Text, Toast,
   } from "@mana/svelte";
   import { SparklesIcon } from "@mana/svelte/icons";
-  import { NavigationStack, MobilePage, SegmentedControl, TableRowGroup, RowButton, TableSwitchRow, TwinButtons, NavigatorHeader, BottomTabBar, FloatingActionButton, AlertModal } from "@mana/svelte/mobile";
+  import { NavigationStack, SegmentedControl, TableRowGroup, RowButton, TableSwitchRow, TwinButtons, NavigatorHeader, BottomTabBar, FloatingActionButton, AlertModal } from "@mana/svelte/mobile";
   import { SettingsModal, SettingCategory, SettingRow, GuildRail, ChannelSidebar, UserDock, HeaderBar, MemberList, AppSidebar, AppShell, AppStatusBar, Embed, MediaMosaic, MessageComponents, MessageComposer, FileAttachment, Markdown, MessageItem, MessageList, MessageDivider, initMarkdown } from "@mana/svelte/blocks";
   import wasmUrl from "../../../packages/blocks/assets/discord_markdown_wasm_bg.wasm?url";
   initMarkdown(wasmUrl).catch(() => {});
@@ -28,7 +28,6 @@
   let modalOpen = $state(true);
   let menuOpen = $state(false);
   let popOpen = $state(true);
-  let pageOpen = $state(false);
 
   onMount(() => {
     requestAnimationFrame(() => {
@@ -155,9 +154,6 @@
       <EditableText value="hello" />
     {:else if name === "clickable-container"}
       <ClickableContainer onclick={() => {}}>Body</ClickableContainer>
-    {:else if name === "mobile-page"}
-      <button id="open" onclick={() => (pageOpen = true)}>open</button>
-      <MobilePage bind:open={pageOpen} title="Detail"><div style="padding: 16px;">Body</div></MobilePage>
     {:else if name === "nav-stack"}
       <div style="height: 500px; width: 380px; position: relative;">
         <NavigationStack initialScreen="home" initialTitle="Home">

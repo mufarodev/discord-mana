@@ -1940,7 +1940,7 @@ button.mana-split-input-leading:active:not(:disabled) {
   min-height: 40px;
 }
 
-/* ─── RTL mirroring for NavigationStack & MobilePage ──────────────────────── */
+/* ─── RTL mirroring for NavigationStack ──────────────────────── */
 
 @keyframes mana-nav-card-in-rtl {
   from {
@@ -1961,8 +1961,7 @@ button.mana-split-input-leading:active:not(:disabled) {
 }
 
 [dir="rtl"] [data-mana-component="navigator-screen"][data-layer="top"][data-has-shadow="true"],
-[dir="rtl"] [data-mana-component="navigator-screen"][data-layer="exiting"],
-[dir="rtl"] [data-mana-component="mobile-page"] {
+[dir="rtl"] [data-mana-component="navigator-screen"][data-layer="exiting"] {
   box-shadow: 12px 0 32px rgba(0, 0, 0, 0.45);
 }
 
@@ -1982,104 +1981,6 @@ button.mana-split-input-leading:active:not(:disabled) {
 
 [dir="rtl"] [data-mana-component="navigator-screen"][data-layer="exiting"][data-presentation="card"] {
   animation-name: mana-nav-card-out-rtl;
-}
-
-/* ─── Overlay MobilePage drill-in primitive ───────────────────────────────── */
-
-.mana-mobile-page-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1050;
-  background: rgba(0, 0, 0, 0.32);
-  display: flex;
-  overflow: hidden;
-  transition: opacity 220ms ease;
-}
-
-.mana-mobile-page-backdrop[data-state="enter"] {
-  animation: mana-nav-fade-in 220ms ease backwards;
-}
-
-.mana-mobile-page-backdrop[data-state="exit"] {
-  opacity: 0;
-  pointer-events: none;
-}
-
-[data-mana-component="mobile-page"] {
-  --mana-nav-spring: linear(0, 0.088, 0.251, 0.422, 0.573, 0.696, 0.791, 0.861, 0.911, 0.945, 0.968, 0.982, 0.991, 0.996, 0.998, 1);
-  --mana-nav-duration: 320ms;
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: var(--background-base-low);
-  color: var(--text-default);
-  overflow: hidden;
-  box-sizing: border-box;
-  outline: none;
-  box-shadow: var(--shadow-mobile-navigator-x);
-  will-change: transform, opacity;
-}
-
-[data-mana-component="mobile-page"][data-presentation="card"][data-state="enter"] {
-  animation: mana-nav-card-in var(--mana-nav-duration) var(--mana-nav-spring) both;
-}
-
-[data-mana-component="mobile-page"][data-presentation="card"][data-state="exit"] {
-  animation: mana-nav-card-out 240ms cubic-bezier(0.4, 0, 1, 1) both;
-}
-
-[dir="rtl"] [data-mana-component="mobile-page"][data-presentation="card"][data-state="enter"] {
-  animation-name: mana-nav-card-in-rtl;
-}
-
-[dir="rtl"] [data-mana-component="mobile-page"][data-presentation="card"][data-state="exit"] {
-  animation-name: mana-nav-card-out-rtl;
-}
-
-[data-mana-component="mobile-page"][data-presentation="modal"][data-state="enter"] {
-  animation: mana-nav-modal-in var(--mana-nav-duration) var(--mana-nav-spring) both;
-}
-
-[data-mana-component="mobile-page"][data-presentation="modal"][data-state="exit"] {
-  animation: mana-nav-modal-out 240ms cubic-bezier(0.4, 0, 1, 1) both;
-}
-
-[data-mana-component="mobile-page"][data-presentation="fade"][data-state="enter"] {
-  animation: mana-nav-fade-in 200ms ease both;
-}
-
-[data-mana-component="mobile-page"][data-presentation="fade"][data-state="exit"] {
-  animation: mana-nav-fade-out 160ms ease both;
-}
-
-.mana-mobile-page-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  display: flex;
-  flex-direction: column;
-}
-
-.mana-mobile-page-footer {
-  flex-shrink: 0;
-  padding: var(--space-12) var(--space-16);
-  padding-bottom: max(var(--space-12), env(safe-area-inset-bottom));
-  border-top: 1px solid var(--border-subtle);
-  background: var(--background-base-low);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-mana-component="mobile-page"][data-state="enter"] {
-    animation-name: mana-nav-fade-in;
-    animation-duration: 160ms;
-  }
-  [data-mana-component="mobile-page"][data-state="exit"] {
-    animation-name: mana-nav-fade-out;
-    animation-duration: 140ms;
-  }
 }
 
 /* ─── Interactive AvatarPile item button ──────────────────────────────────── */
