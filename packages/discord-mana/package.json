@@ -1,6 +1,6 @@
 {
   "name": "discord-mana-ui",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "description": "Discord Mana design system: tokens, standard CSS, 96 Web Components, native Svelte 5 & React components (including mobile web & NavigationStack), 660+ icons, and composite UI blocks.",
   "license": "Apache-2.0",
   "type": "module",
