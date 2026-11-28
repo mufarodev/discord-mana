@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { attachStackSwipeBack, cx, NAV_SPRING, springEasing } from "@mana/core";
+  import { attachStackSwipeBack, cx, NAV_SPRING, settleStackExit } from "@mana/core";
   import NavigatorHeader from "./NavigatorHeader.svelte";
   import {
     setNavigationStackContext,
@@ -45,7 +45,7 @@
   ]);
 
   let enteringKey = $state<string | null>(null);
-  let exiting = $state<{ entry: NavigationStackEntry; fromSwipe?: boolean; velocityX?: number } | null>(null);
+  let exiting = $state<{ entry: NavigationStackEntry; fromProgress?: number | undefined; velocityX?: number | undefined } | null>(null);
   let swiping = $state(false);
   let swipeProgress = $state(0);
   let rootEl = $state<HTMLDivElement | null>(null);
@@ -80,17 +80,17 @@
     }
   }
 
-  function popInternal(fromSwipe = false, velocityX = 0) {
+  function popInternal(swipe?: { progress: number; velocityX: number }) {
     if (stack.length <= 1) return;
     const popped = stack[stack.length - 1];
     enteringKey = null;
-    exiting = { entry: popped, fromSwipe, velocityX };
+    exiting = { entry: popped, fromProgress: swipe?.progress, velocityX: swipe?.velocityX };
     stack = stack.slice(0, -1);
     scheduleClearExit();
   }
 
   function pop() {
-    popInternal(false, 0);
+    popInternal();
   }
 
   function popToRoot() {
@@ -153,10 +153,10 @@
       onSwipeProgress: (p) => {
         swipeProgress = p;
       },
-      onSwipeEnd: (shouldPop, velocityX) => {
+      onSwipeEnd: (shouldPop, velocityX, progress) => {
         swiping = false;
         swipeProgress = 0;
-        if (shouldPop) popInternal(true, velocityX);
+        if (shouldPop) popInternal({ progress, velocityX });
       },
     });
   });
@@ -164,7 +164,7 @@
   $effect(() => {
     if (!syncHistory || typeof window === "undefined") return;
     const onPop = () => {
-      if (stack.length > 1) popInternal(false, 0);
+      if (stack.length > 1) popInternal();
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -175,13 +175,15 @@
     return getComputedStyle(rootEl).direction === "rtl";
   }
 
-  function getExitingStyle(item: { fromSwipe?: boolean; velocityX?: number }): string | undefined {
-    if (!item.fromSwipe) return undefined;
-    const width = rootEl?.getBoundingClientRect().width || 390;
-    const distVelocity = ((item.velocityX ?? 0) * 1000) / Math.max(1, width);
-    const easing = springEasing({ ...NAV_SPRING, velocity: distVelocity });
-    const dirSign = isRtl() ? -1 : 1;
-    return `animation: none; transform: translateX(${dirSign * 100}%); transition: transform ${NAV_SPRING.duration}ms ${easing};`;
+  /** Starts the leaving screen where the finger released it and springs it off (see core `settleStackExit`). */
+  function settleExit(node: HTMLElement, item: { fromProgress?: number | undefined; velocityX?: number | undefined }) {
+    if (item.fromProgress === undefined) return;
+    settleStackExit(node, {
+      fromProgress: item.fromProgress,
+      velocityX: item.velocityX ?? 0,
+      width: rootEl?.getBoundingClientRect().width,
+      rtl: isRtl(),
+    });
   }
 </script>
 
@@ -240,7 +242,7 @@
       data-presentation={pres}
       data-layer="exiting"
       aria-hidden="true"
-      style={getExitingStyle(exiting)}
+      use:settleExit={exiting}
     >
       {#if exiting.entry.title || exiting.entry.subtitle}
         <NavigatorHeader

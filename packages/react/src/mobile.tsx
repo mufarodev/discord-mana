@@ -18,7 +18,7 @@ import {
   focusLockStack,
   getTabbableElements,
   NAV_SPRING,
-  springEasing,
+  settleStackExit,
   type SnapPoint,
 } from "@mana/core";
 import { Button, CloseButton, type ButtonVariant } from "./buttons";
@@ -1817,6 +1817,7 @@ export function useNavigationStack(): NavigationStackContextValue {
 }
 
 export interface NavigatorScreenProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+  ref?: React.Ref<HTMLDivElement>;
   title?: React.ReactNode;
   subtitle?: React.ReactNode;
   presentation?: NavigationPresentation;
@@ -2092,15 +2093,6 @@ export function NavigationStack({
     } else if (isSwipingUnder) {
       screenStyle = { transform: `translateX(${-30 * (1 - swipeProgress)}%)` };
       scrimStyle = { opacity: Math.max(0, (1 - swipeProgress) * 0.32) };
-    } else if (layer === "exiting" && exitingMeta?.fromSwipeProgress !== undefined) {
-      const width = rootRef.current?.getBoundingClientRect().width || 390;
-      const distVelocity = ((exitingMeta.swipeVelocityX ?? 0) * 1000) / Math.max(1, width);
-      const easing = springEasing({ ...NAV_SPRING, velocity: distVelocity });
-      screenStyle = {
-        animation: "none",
-        transform: "translateX(100%)",
-        transition: `transform ${NAV_SPRING.duration}ms ${easing}`,
-      };
     }
 
     const isEntering = layer === "top" && enteringKey === entry.key && index > 0;
@@ -2118,6 +2110,18 @@ export function NavigationStack({
         headerTrailing={resolvedTrailing}
         canGoBack={canGoBack}
         onBack={pop}
+        ref={
+          layer === "exiting" && exitingMeta?.fromSwipeProgress !== undefined
+            ? (el: HTMLDivElement | null) => {
+                if (el)
+                  settleStackExit(el, {
+                    fromProgress: exitingMeta.fromSwipeProgress ?? 0,
+                    velocityX: exitingMeta.swipeVelocityX,
+                    width: rootRef.current?.getBoundingClientRect().width,
+                  });
+              }
+            : undefined
+        }
         data-layer={layer}
         data-entering={isEntering ? "true" : undefined}
         data-has-shadow={index > 0 && presentation === "card" ? "true" : undefined}

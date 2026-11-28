@@ -479,3 +479,25 @@ export function attachStackSwipeBack(
     surface.removeEventListener("pointercancel", finish);
   };
 }
+
+/**
+ * Continue a released swipe-back from where the finger left the screen: the leaving screen starts at
+ * `fromProgress` (0-1 of the width) and springs the rest of the way off-screen, carrying the release velocity.
+ * Without this the exiting screen is mounted already at 100% and jumps.
+ */
+export function settleStackExit(
+  node: HTMLElement,
+  opts: { fromProgress: number; velocityX?: number | undefined; width?: number | undefined; rtl?: boolean | undefined },
+): void {
+  if (node.dataset.settled) return;
+  node.dataset.settled = "true";
+  const dir = opts.rtl ? -1 : 1;
+  const width = Math.max(1, opts.width ?? node.getBoundingClientRect().width ?? 390);
+  const easing = springEasing({ ...NAV_SPRING, velocity: ((opts.velocityX ?? 0) * 1000) / width });
+  node.style.animation = "none";
+  node.style.transition = "none";
+  node.style.transform = `translateX(${dir * opts.fromProgress * 100}%)`;
+  void node.getBoundingClientRect(); // commit the start position before transitioning
+  node.style.transition = `transform ${NAV_SPRING.duration}ms ${easing}`;
+  node.style.transform = `translateX(${dir * 100}%)`;
+}

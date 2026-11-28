@@ -1996,6 +1996,10 @@ button.mana-split-input-leading:active:not(:disabled) {
   transition: opacity 220ms ease;
 }
 
+.mana-mobile-page-backdrop[data-state="enter"] {
+  animation: mana-nav-fade-in 220ms ease backwards;
+}
+
 .mana-mobile-page-backdrop[data-state="exit"] {
   opacity: 0;
   pointer-events: none;
