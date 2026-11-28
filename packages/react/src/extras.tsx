@@ -1,6 +1,7 @@
 import React, { cloneElement, createContext, useContext, useEffect, useRef, useState } from "react";
 import { cx, type Placement } from "@mana/core";
 import { FloatingLayer, Text } from "./primitives";
+import { Checkbox } from "./inputs";
 import { CheckmarkSmallBoldIcon, ChevronSmallDownIcon, ChevronSmallUpIcon } from "./icons";
 
 export const SpinnerTypes = {
@@ -537,7 +538,7 @@ export function MenuCheckboxItem({ checked, onCheckedChange, disabled = false, c
     >
       <MenuRowBody {...row} />
       <span className="mana-menu-checkbox" data-checked={checked || undefined} aria-hidden="true">
-        {checked && <CheckmarkSmallBoldIcon size="xxs" />}
+        <Checkbox displayOnly usageVariant="indicator" checked={checked} />
       </span>
     </div>
   );

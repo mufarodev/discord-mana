@@ -2,7 +2,7 @@
   /** Port of React `MenuCheckboxItem`. */
   import type { Component } from "svelte";
   import { cx } from "@mana/core";
-  import { CheckmarkSmallBoldIcon } from "../icons/generated.js";
+  import Checkbox from "../inputs/Checkbox.svelte";
   import type { ManaIconProps } from "../icons/makeIcon.js";
   import MenuRowBody from "./MenuRowBody.svelte";
 
@@ -30,6 +30,6 @@
 >
   <MenuRowBody {label} {icon} {subtext} />
   <span class="mana-menu-checkbox" data-checked={checked || undefined} aria-hidden="true">
-    {#if checked}<CheckmarkSmallBoldIcon size="xxs" />{/if}
+    <Checkbox displayOnly usageVariant="indicator" {checked} />
   </span>
 </div>

@@ -54,6 +54,7 @@
   let colOpen = $state(true);
   let toggle = $state(true);
   let unsaved = $state(false);
+  let cbItems = $state([{ id: "a", type: "checkbox" as const, label: "Show archived", checked: false }]);
 
   const sections: SettingsSection[] = [
     {
@@ -110,6 +111,12 @@
       <Button text="Multi-step" onclick={() => (multiOpen = true)} />
       <Button text="Settings" onclick={() => (settingsOpen = true)} />
       <Button text="Inline settings" onclick={() => (settingsInline = !settingsInline)} />
+    </section>
+
+    <section id="cbmenu">
+      <Menu items={cbItems} onchange={(item, checked) => { cbItems = cbItems.map((i) => (i.id === item.id ? { ...i, checked } : i)); }}>
+        {#snippet trigger({ toggle })}<Button text="Filters" variant="secondary" onclick={toggle} />{/snippet}
+      </Menu>
     </section>
 
     <section id="collapse" style="display:grid;gap:12px">

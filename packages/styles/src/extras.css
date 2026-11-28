@@ -517,22 +517,13 @@ html[data-discord-underline-links="true"] .mana-anchor,
   background-color: var(--background-feedback-mod-critical);
 }
 
+/* Wrapper for the animated indicator Checkbox (the box itself is drawn by [data-mana-component="checkbox"]). */
 .mana-menu-checkbox {
-  box-sizing: border-box;
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
   margin-inline-start: var(--space-8);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-xs);
-  color: var(--white);
-}
-.mana-menu-checkbox[data-checked] {
-  background-color: var(--checkbox-background-selected-default);
-  border-color: var(--checkbox-border-selected-default);
 }
 
 .mana-menu-group-label {

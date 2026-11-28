@@ -5,7 +5,7 @@
   import FloatingLayer from "../primitives/FloatingLayer.svelte";
   import { MENU_CONTEXT } from "./menuContext.js";
   import type { ManaIconProps } from "../icons/makeIcon.js";
-  import { CheckmarkSmallBoldIcon } from "../icons/generated.js";
+  import Checkbox from "../inputs/Checkbox.svelte";
 
   export interface MenuItemDef {
     type?: "item" | "checkbox" | "group" | "separator" | undefined;
@@ -176,9 +176,7 @@
             {/if}
             {#if isCheckbox}
               <span class="mana-menu-checkbox" data-checked={item.checked || undefined} aria-hidden="true">
-                {#if item.checked}
-                  <CheckmarkSmallBoldIcon size="xxs" />
-                {/if}
+                <Checkbox displayOnly usageVariant="indicator" checked={Boolean(item.checked)} />
               </span>
             {/if}
           </div>
