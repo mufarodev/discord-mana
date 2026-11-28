@@ -26,7 +26,7 @@
     layout, layoutConfig, interactiveLabel, auxiliaryContentPosition,
     checked = $bindable(false),
     displayOnly = false,
-    hasIcon = true,
+    hasIcon = false,
     describedBy,
     labelledBy,
     "aria-label": ariaLabel,

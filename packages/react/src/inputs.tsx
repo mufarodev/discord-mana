@@ -335,7 +335,7 @@ export function Switch(allProps: SwitchProps) {
     defaultChecked = false,
     onChange,
     displayOnly = false,
-    hasIcon = true,
+    hasIcon = false,
     describedBy,
     labelledBy,
     innerRef,
