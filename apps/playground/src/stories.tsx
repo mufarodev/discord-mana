@@ -64,7 +64,6 @@ import {
   ToolbarGroup,
   ToolbarSeparator,
   Tooltip,
-  VoidConfirmModal,
   type BadgeVariant,
   type ButtonVariant,
   type ChipVariant,
@@ -1200,58 +1199,6 @@ export const PLAYGROUND_COLLECTIONS: PlaygroundCollection[] = [
       },
     ],
   },
-
-  {
-    id: "void",
-    name: "Void",
-    deprecationNotice: "Void is Discord's deprecated legacy design system. Use Mana components for all new work.",
-    groups: [
-      { title: "Avatar", stories: [missingStory("avatar", "Avatar", "chunks/2020.js")] },
-      {
-        title: "Badges",
-        stories: [
-          missingStory("number-badge", "NumberBadge", "chunks/2020.js"),
-          missingStory("icon-badge", "IconBadge", "chunks/2020.js"),
-        ],
-      },
-      { title: "Chip", stories: [missingStory("void-chip", "Chip", "chunks/2020.js")] },
-      {
-        title: "Form Components",
-        stories: [
-          missingStory("formnotice", "FormNotice", "chunks/2020.js"),
-          missingStory("formtitle", "FormTitle", "chunks/2020.js"),
-        ],
-      },
-      { title: "Menu", stories: [missingStory("menu", "Menu", "chunks/2020.js")] },
-      { title: "Notice", stories: [missingStory("notice", "Notice", "chunks/2020.js")] },
-      { title: "Slider", stories: [missingStory("void-slider", "Slider", "chunks/2020.js")] },
-      { title: "Stacked Avatars", stories: [missingStory("stacked-avatars", "StackedAvatars", "chunks/2020.js")] },
-      { title: "Stacked Guild Icons", stories: [missingStory("stacked-guild-icons", "StackedGuildIcons", "chunks/2020.js")] },
-      { title: "TabBar", stories: [missingStory("tabbar", "TabBar", "chunks/2020.js")] },
-      { title: "Select", stories: [missingStory("void-select", "Select", "chunks/2020.js")] },
-      {
-        title: "Modals",
-        stories: [
-          {
-            id: "void-confirm-modal",
-            name: "VoidConfirmModal",
-            component: function VoidConfirmStory() {
-              const [open, setOpen] = useState(false);
-              return (
-                <>
-                  <Button variant="critical-secondary" text="Open VoidConfirmModal" onClick={() => setOpen(true)} />
-                  <VoidConfirmModal open={open} header="Void Confirm" confirmText="Confirm" onClose={() => setOpen(false)}>
-                    <Text variant="body-sm/normal">Legacy VoidConfirmModal compatibility wrapper.</Text>
-                  </VoidConfirmModal>
-                </>
-              );
-            },
-          },
-        ],
-      },
-    ],
-  },
-
 ];
 
 PLAYGROUND_COLLECTIONS.push(...buildCanaryCollections(), MOBILE_COLLECTION, BLOCKS_COLLECTION, ICONS_COLLECTION);

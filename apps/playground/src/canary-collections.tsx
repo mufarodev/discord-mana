@@ -242,5 +242,5 @@ export function buildCanaryCollections(extraReal: Record<string, Real> = {}): Pl
         };
       }),
     })),
-  }));
+  })).filter((c) => c.groups.some((g) => g.stories.some((s) => !s.missing)));
 }

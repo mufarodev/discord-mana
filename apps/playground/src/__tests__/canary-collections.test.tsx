@@ -14,16 +14,29 @@ const mount = (c: string, s: string, props: Record<string, any> = {}) => {
 };
 
 describe("Canary collections", () => {
-  it("lists every Canary collection in load order, with Icons last", () => {
+  it("lists implemented Canary collections in load order, with Icons last, and omits unimplemented tabs", () => {
     const ids = PLAYGROUND_COLLECTIONS.map((c) => c.id);
-    expect(ids.slice(0, 3)).toEqual(["mana", "void", "payments"]);
+    expect(ids.slice(0, 3)).toEqual(["mana", "mfa", "layout-system"]);
     expect(ids).toContain("ai-visual-identity");
     expect(ids.at(-1)).toBe("icons");
-    expect(ids.length).toBeGreaterThanOrEqual(18);
+    for (const removed of [
+      "void",
+      "payments",
+      "virtual-currency",
+      "nitro",
+      "identity",
+      "video-quest",
+      "marketing",
+      "slayer-storefront",
+    ]) {
+      expect(ids).not.toContain(removed);
+    }
   });
 
-  it("marks product-coupled stories as missing and ports the rest", () => {
-    expect(story("nitro", "burst-reactions-upsell").missing).toBe(true);
+  it("includes only tabs with implemented stories and ports the Canary collections cleanly", () => {
+    for (const c of PLAYGROUND_COLLECTIONS) {
+      expect(c.groups.some((g) => g.stories.some((s) => !s.missing))).toBe(true);
+    }
     for (const [c, s] of [["core", "countdown-bar"], ["safety", "obscured-surface"], ["ai-visual-identity", "ai-shimmer"]])
       expect(story(c, s).missing).toBeFalsy();
   });
