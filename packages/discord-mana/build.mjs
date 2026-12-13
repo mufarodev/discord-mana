@@ -22,12 +22,14 @@ const WORKSPACE_ALIASES = {
   "@mana/elements": path.join(ROOT, "packages/elements/src/index.ts"),
   "@mana/react/icons.all": path.join(ROOT, "packages/react/src/icons.all.tsx"),
   "@mana/react/icons": path.join(ROOT, "packages/react/src/icons.tsx"),
+  "@mana/vue": path.join(ROOT, "packages/vue/src/index.ts"),
   "@mana/react": path.join(ROOT, "packages/react/src/index.ts"),
   "@mana/blocks/css": path.join(ROOT, "packages/blocks/src/styles/blocks.css"),
   "@mana/blocks": path.join(ROOT, "packages/blocks/src/index.ts"),
 };
 
 const EXTERNALS = [
+  "vue",
   "react",
   "react-dom",
   "react/jsx-runtime",
@@ -38,7 +40,7 @@ const EXTERNALS = [
   "highlight.js",
 ];
 
-const CLIENT_ENTRIES = new Set(["index", "elements", "react", "blocks"]);
+const CLIENT_ENTRIES = new Set(["index", "elements", "react", "vue", "blocks"]);
 
 function isExternal(id) {
   return EXTERNALS.some((ext) => id === ext || id.startsWith(`${ext}/`));
@@ -180,6 +182,7 @@ async function main() {
           core: path.join(PKG_DIR, "src/core.ts"),
           elements: path.join(PKG_DIR, "src/elements.ts"),
           icons: path.join(PKG_DIR, "src/icons.ts"),
+          vue: path.join(PKG_DIR, "src/vue.ts"),
           react: path.join(PKG_DIR, "src/react.ts"),
           blocks: path.join(PKG_DIR, "src/blocks.ts"),
         },
@@ -263,7 +266,7 @@ async function main() {
 
   fs.copyFileSync(path.join(ROOT, "packages/tokens/json/tokens.json"), path.join(DIST, "tokens.json"));
 
-  const pkgs = ["tokens", "core", "elements", "react", "blocks"];
+  const pkgs = ["tokens", "core", "elements", "react", "vue", "blocks"];
   for (const p of pkgs) {
     copyDtsTree(path.join(ROOT, `packages/${p}/dist`), path.join(DIST, `types/${p}`), pkgs);
   }

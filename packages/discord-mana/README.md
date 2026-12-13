@@ -152,3 +152,27 @@ The CDN script automatically registers all 96 `<mana-*>` custom elements and exp
 - **No `color-mix` bloat.** Custom-theme tinting used to duplicate every token of every theme (~1,900 `color-mix(in oklab, …)` declarations). It now lives in `css/custom-theme`, which you only import if you tint themes at runtime.
 - **Individual imports.** In `vite dev` the Svelte barrels make the browser fetch every component; import `discord-mana-ui/svelte/<dir>/<Name>.svelte` and `discord-mana-ui/svelte/icons/<Name>` to load only what a page uses (a 3-component page: ~160 → ~38 module requests).
 - **Tabs indicator.** The sliding indicator is positioned after hydration; until then a CSS fallback draws the same bar under `[aria-selected="true"]`, so SSR output no longer shows an unmarked tab strip.
+
+### Vue 3
+
+Install `vue` alongside `discord-mana-ui`. Import Vue components from
+`discord-mana-ui/vue` and load the shared stylesheet once in your app.
+
+```vue
+<script setup>
+import { ref } from "vue";
+import { Button, ManaProvider, PlusSmallIcon } from "discord-mana-ui/vue";
+import "discord-mana-ui/css";
+
+const count = ref(0);
+</script>
+
+<template>
+  <ManaProvider>
+    <Button @click="count++"><PlusSmallIcon size="sm" /> {{ count }}</Button>
+  </ManaProvider>
+</template>
+```
+
+The Vue components wrap the Mana custom elements. Their attributes and DOM
+events follow the Web Components API. Icons render as Vue SVG components.
