@@ -123,6 +123,7 @@
   anchor={anchorEl}
   {placement}
   spacing={8}
+  transition="dropdown"
   dismissOnEscapeKey={false}
 >
   {#snippet layer({ placement: p })}

@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, expect, it } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { Anchor, Button, Menu, MenuCheckboxItem, MenuItem, NumberBadge, Spinner, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow, isInternalHref, getBadgeCountString } from "../index";
 
 describe("official @discord/mana ports", () => {
@@ -55,7 +55,7 @@ describe("official @discord/mana ports", () => {
     expect(screen.getByRole("menu", { hidden: true })).toBeInTheDocument();
     fireEvent.click(screen.getByText("Edit"));
     expect(acted).toBe(1);
-    expect(screen.queryByRole("menu", { hidden: true })).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("menu", { hidden: true })).toBeNull());
   });
 });
 

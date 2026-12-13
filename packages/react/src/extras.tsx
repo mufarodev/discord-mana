@@ -443,6 +443,7 @@ export function Menu({
       onOpenChange={setOpen}
       placement={placement}
       spacing={8}
+      transition="dropdown"
       dismissOnEscapeKey={false}
       renderLayer={({ placement: p }) => (
         <div
