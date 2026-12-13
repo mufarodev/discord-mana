@@ -2179,7 +2179,7 @@ export function NavigationStack({
         headerBordered={cfg.headerBordered}
         headerTrailing={resolvedTrailing}
         canGoBack={canGoBack}
-        onBack={layer === "exiting" ? undefined : pop}
+        onBack={pop}
         ref={(el: HTMLDivElement | null) => {
           if (el) screenNodesRef.current.set(entry.key, el);
           else screenNodesRef.current.delete(entry.key);

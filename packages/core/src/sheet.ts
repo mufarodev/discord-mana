@@ -533,6 +533,7 @@ export function settleStackExit(
   node.style.transition = "none";
   node.style.transform = `translateX(${dir * opts.fromProgress * 100}%)`;
   void node.getBoundingClientRect(); // commit the start position before transitioning
+  if (typeof getComputedStyle !== "undefined") void getComputedStyle(node).transform;
   node.style.transition = `transform ${NAV_SPRING.duration}ms ${easing}`;
   node.style.transform = `translateX(${dir * 100}%)`;
 
@@ -578,6 +579,7 @@ export function settleStackReturn(
   node.style.transition = "none";
   node.style.transform = `translateX(${dir * -30 * (1 - opts.fromProgress)}%)`;
   void node.getBoundingClientRect();
+  if (typeof getComputedStyle !== "undefined") void getComputedStyle(node).transform;
   node.style.transition = `transform ${NAV_SPRING.duration}ms ${easing}`;
   node.style.transform = "translateX(0%)";
 

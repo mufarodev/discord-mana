@@ -212,55 +212,80 @@
   }
 
   interface TransitionParams {
+    swipingTop: boolean;
+    swipingUnder: boolean;
+    swipeProgress: number;
     exiting: { entry: NavigationStackEntry; fromProgress?: number | undefined; velocityX?: number | undefined } | null;
     returning: { key: string; fromProgress: number; velocityX: number } | null;
   }
 
   /**
-   * Drives swipe-release transitions on the existing DOM nodes (no remount):
-   * - Exiting card continues from `fromProgress` off-screen with release velocity.
-   * - Returning under-card glides from `-30% * (1 - fromProgress)` to `0%` in lockstep.
+   * Exclusively owns inline `transform` / `transition` on each screen node so Svelte's `style:transform`
+   * never clears `transform` after `settleStackExit` / `settleStackReturn` starts a release transition.
    */
   function manageScreenTransition(node: HTMLElement, initial: TransitionParams) {
     let cleanupExit: (() => void) | null = null;
     let cleanupReturn: (() => void) | null = null;
+    let activeExitKey: string | null = null;
     let activeReturnKey: string | null = null;
+    let wasSwiping = false;
 
     function apply(params: TransitionParams) {
       if (params.exiting) {
-        if (params.exiting.fromProgress !== undefined) {
-          const key = params.exiting.entry.key;
+        wasSwiping = false;
+        const key = params.exiting.entry.key;
+        if (activeExitKey !== key) {
+          activeExitKey = key;
           cleanupExit?.();
-          cleanupExit = settleStackExit(node, {
-            fromProgress: params.exiting.fromProgress,
-            velocityX: params.exiting.velocityX ?? 0,
-            width: rootEl?.getBoundingClientRect().width,
-            rtl: isRtl(),
-            onDone: () => clearExit(key),
-          });
-        } else if (!cleanupExit) {
-          const key = params.exiting.entry.key;
-          const onAnimEnd = (e: AnimationEvent) => {
-            if (e.target === node) clearExit(key);
-          };
-          node.addEventListener("animationend", onAnimEnd);
-          cleanupExit = () => node.removeEventListener("animationend", onAnimEnd);
+          if (params.exiting.fromProgress !== undefined) {
+            cleanupExit = settleStackExit(node, {
+              fromProgress: params.exiting.fromProgress,
+              velocityX: params.exiting.velocityX ?? 0,
+              width: rootEl?.getBoundingClientRect().width,
+              rtl: isRtl(),
+              onDone: () => clearExit(key),
+            });
+          } else {
+            const onAnimEnd = (e: AnimationEvent) => {
+              if (e.target === node) clearExit(key);
+            };
+            node.addEventListener("animationend", onAnimEnd);
+            cleanupExit = () => node.removeEventListener("animationend", onAnimEnd);
+          }
         }
+        return;
       }
 
-      if (params.returning && activeReturnKey !== params.returning.key) {
-        activeReturnKey = params.returning.key;
-        cleanupReturn?.();
-        cleanupReturn = settleStackReturn(node, {
-          fromProgress: params.returning.fromProgress,
-          velocityX: params.returning.velocityX,
-          width: rootEl?.getBoundingClientRect().width,
-          rtl: isRtl(),
-        });
-      } else if (!params.returning && activeReturnKey !== null) {
+      if (params.returning) {
+        wasSwiping = false;
+        if (activeReturnKey !== params.returning.key) {
+          activeReturnKey = params.returning.key;
+          cleanupReturn?.();
+          cleanupReturn = settleStackReturn(node, {
+            fromProgress: params.returning.fromProgress,
+            velocityX: params.returning.velocityX,
+            width: rootEl?.getBoundingClientRect().width,
+            rtl: isRtl(),
+          });
+        }
+        return;
+      }
+
+      if (activeReturnKey !== null) {
         activeReturnKey = null;
         cleanupReturn?.();
         cleanupReturn = null;
+      }
+
+      if (params.swipingTop) {
+        wasSwiping = true;
+        node.style.transform = `translateX(${(isRtl() ? -1 : 1) * params.swipeProgress * 100}%)`;
+      } else if (params.swipingUnder) {
+        wasSwiping = true;
+        node.style.transform = `translateX(${(isRtl() ? 30 : -30) * (1 - params.swipeProgress)}%)`;
+      } else if (wasSwiping) {
+        wasSwiping = false;
+        node.style.transform = "";
       }
     }
 
@@ -305,12 +330,10 @@
       data-under-presentation={layer === "under" ? topPresentation : undefined}
       data-swiping={isSwipingTop || isSwipingUnder ? "true" : undefined}
       aria-hidden={layer !== "top" ? "true" : undefined}
-      style:transform={isSwipingTop
-        ? `translateX(${(isRtl() ? -1 : 1) * swipeProgress * 100}%)`
-        : isSwipingUnder
-          ? `translateX(${(isRtl() ? 30 : -30) * (1 - swipeProgress)}%)`
-          : undefined}
       use:manageScreenTransition={{
+        swipingTop: isSwipingTop,
+        swipingUnder: isSwipingUnder,
+        swipeProgress,
         exiting: isExiting ? exiting : null,
         returning: !isExiting && returning?.key === entry.key ? returning : null,
       }}
@@ -321,7 +344,7 @@
           subtitle={entry.subtitle}
           bordered
           leadingAction={pres === "modal" ? "close" : "back"}
-          onback={idx > 0 && !isExiting ? pop : undefined}
+          onback={idx > 0 || isExiting ? pop : undefined}
         />
       {/if}
       <div class="mana-nav-screen-body">
