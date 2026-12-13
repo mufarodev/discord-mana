@@ -7,3 +7,6 @@ extracted/
 packages/blocks/assets/*.wasm
 scripts/*
 !scripts/fetch_markdown_wasm.mjs
+
+test-results/
+playwright-report/

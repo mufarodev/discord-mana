@@ -457,7 +457,7 @@ html[data-discord-underline-links="true"] .mana-anchor,
 .mana-menu-item:hover:not([aria-disabled="true"]) {
   background-color: var(--background-mod-subtle);
 }
-.mana-menu-item:focus {
+.mana-menu-item:focus-visible {
   background-color: var(--interactive-background-hover);
   border-radius: var(--radius-xs);
 }
@@ -512,7 +512,7 @@ html[data-discord-underline-links="true"] .mana-anchor,
 .mana-menu-item[data-variant="danger"] .mana-menu-item-label-text {
   color: var(--text-feedback-critical);
 }
-.mana-menu-item[data-variant="danger"]:focus,
+.mana-menu-item[data-variant="danger"]:focus-visible,
 .mana-menu-item[data-variant="danger"]:active:not([aria-disabled="true"]) {
   background-color: var(--background-feedback-mod-critical);
 }

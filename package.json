@@ -7,12 +7,14 @@
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "dev": "pnpm --filter @mana/playground dev",
     "dev:svelte": "vite --config apps/svelte-playground/vite.config.ts",
     "pack:dist": "pnpm build && pnpm --filter discord-mana-ui pack",
     "fetch:markdown": "node scripts/fetch_markdown_wasm.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@sveltejs/package": "^2.5.8",
     "@sveltejs/vite-plugin-svelte": "^5.1.1",
     "@testing-library/dom": "^10.4.0",
