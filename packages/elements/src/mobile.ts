@@ -4,7 +4,10 @@ import {
   attachStackSwipeBack,
   focusFirstOrContainer,
   focusLockStack,
+  NAV_SCRIM_OPACITY,
   NAV_SPRING,
+  settleStackExit,
+  settleStackReturn,
   type SnapPoint,
 } from "@mana/core";
 import {
@@ -1252,24 +1255,27 @@ export class ManaNavigationStackElement extends ManaElement {
       onSwipeProgress: (p) => {
         const top = this.entries[this.entries.length - 1];
         const under = this.entries[this.entries.length - 2];
-        if (top) top.el.style.transform = `translateX(${p * 100}%)`;
+        const rtl = typeof getComputedStyle !== "undefined" && getComputedStyle(this).direction === "rtl";
+        const dir = rtl ? -1 : 1;
+        if (top) top.el.style.transform = `translateX(${dir * p * 100}%)`;
         if (under) {
-          under.el.style.transform = `translateX(${-30 * (1 - p)}%)`;
-          under.scrim.style.opacity = String(Math.max(0, (1 - p) * 0.32));
+          under.el.style.transform = `translateX(${dir * -30 * (1 - p)}%)`;
+          under.scrim.style.opacity = String(Math.max(0, (1 - p) * NAV_SCRIM_OPACITY));
         }
       },
-      onSwipeEnd: (shouldPop) => {
+      onSwipeEnd: (shouldPop, velocityX, progress) => {
         this.removeAttribute("data-swiping");
         const top = this.entries[this.entries.length - 1];
         const under = this.entries[this.entries.length - 2];
         top?.el.removeAttribute("data-swiping");
         under?.el.removeAttribute("data-swiping");
-        if (top) top.el.style.transform = "";
-        if (under) {
-          under.el.style.transform = "";
-          under.scrim.style.opacity = "";
+        if (under) under.scrim.style.opacity = "";
+        if (shouldPop) {
+          this.pop({ progress, velocityX });
+        } else {
+          if (top) top.el.style.transform = "";
+          if (under) under.el.style.transform = "";
         }
-        if (shouldPop) this.pop();
       },
     });
   }
@@ -1331,17 +1337,38 @@ export class ManaNavigationStackElement extends ManaElement {
     emitEvent(this, "change", { depth: this.entries.length, topId: def.id });
   }
 
-  pop(): void {
+  pop(swipe?: { progress: number; velocityX: number }): void {
     if (this.entries.length <= 1) return;
     const popped = this.entries.pop()!;
+    const nextTop = this.entries[this.entries.length - 1];
     popped.el.removeAttribute("data-entering");
     popped.el.setAttribute("data-layer", "exiting");
     this.syncLayers();
     emitEvent(this, "change", {
       depth: this.entries.length,
-      topId: this.entries[this.entries.length - 1]?.def.id,
+      topId: nextTop?.def.id,
     });
-    setTimeout(() => popped.el.remove(), NAV_SPRING.duration);
+    if (swipe) {
+      const rtl = typeof getComputedStyle !== "undefined" && getComputedStyle(this).direction === "rtl";
+      const width = this.getBoundingClientRect().width || 390;
+      settleStackExit(popped.el, {
+        fromProgress: swipe.progress,
+        velocityX: swipe.velocityX,
+        width,
+        rtl,
+        onDone: () => popped.el.remove(),
+      });
+      if (nextTop) {
+        settleStackReturn(nextTop.el, {
+          fromProgress: swipe.progress,
+          velocityX: swipe.velocityX,
+          width,
+          rtl,
+        });
+      }
+    } else {
+      setTimeout(() => popped.el.remove(), NAV_SPRING.duration + 60);
+    }
   }
 
   popToRoot(): void {

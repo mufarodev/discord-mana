@@ -1,11 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   computeDrawerReleaseOpen,
   computeSheetReleaseTarget,
   computeStackPopRelease,
+  NAV_SCRIM_OPACITY,
+  NAV_SPRING,
   NAV_SPRING_EASING,
   resolveSnapPointPx,
   rubberBand,
+  settleStackExit,
+  settleStackReturn,
   springEasing,
   resolveSnapPointsPx,
 } from "../sheet";
@@ -87,5 +91,55 @@ describe("springEasing", () => {
   });
   it("initial velocity away from target dips below 0 first", () => {
     expect(Math.min(...nums(springEasing({ velocity: 8 })))).toBeLessThan(0);
+  });
+  it("NAV_SPRING_EASING is critically damped and settles >99% before the final sample", () => {
+    const pts = nums(NAV_SPRING_EASING);
+    expect(pts[0]).toBe(0);
+    expect(pts[pts.length - 1]).toBe(1);
+    expect(pts[pts.length - 2]).toBeGreaterThan(0.99);
+    expect(Math.max(...pts)).toBeLessThanOrEqual(1);
+    expect(NAV_SCRIM_OPACITY).toBe(0.07);
+  });
+});
+
+describe("settleStackExit & settleStackReturn", () => {
+  const extractLinearPts = (transition: string) => {
+    const match = transition.match(/linear\(([^)]+)\)/);
+    return match ? match[1].split(",").map(Number) : [];
+  };
+
+  it("carries positive swipe velocity forward (never dips negative) and fires onDone on transitionend", () => {
+    const el = document.createElement("div");
+    const onDone = vi.fn();
+    settleStackExit(el, { fromProgress: 0.4, velocityX: 0.9, width: 400, onDone });
+
+    expect(el.style.transform).toBe("translateX(100%)");
+    expect(el.style.transition).toContain(`${NAV_SPRING.duration}ms`);
+    const pts = extractLinearPts(el.style.transition);
+    expect(pts.length).toBeGreaterThan(10);
+    expect(Math.min(...pts)).toBeGreaterThanOrEqual(0);
+    expect(pts[1]).toBeGreaterThan(0);
+    expect(pts[pts.length - 2]).toBeGreaterThan(0.99);
+
+    const ev = new Event("transitionend") as TransitionEvent;
+    Object.defineProperty(ev, "propertyName", { value: "transform" });
+    el.dispatchEvent(ev);
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it("settleStackReturn uses the same velocity-matched easing and cleans up on transitionend", () => {
+    const exitingEl = document.createElement("div");
+    const underEl = document.createElement("div");
+    settleStackExit(exitingEl, { fromProgress: 0.35, velocityX: 0.8, width: 390 });
+    settleStackReturn(underEl, { fromProgress: 0.35, velocityX: 0.8, width: 390 });
+
+    expect(underEl.style.transform).toBe("translateX(0%)");
+    expect(underEl.style.transition).toBe(exitingEl.style.transition);
+
+    const ev = new Event("transitionend") as TransitionEvent;
+    Object.defineProperty(ev, "propertyName", { value: "transform" });
+    underEl.dispatchEvent(ev);
+    expect(underEl.style.transition).toBe("");
+    expect(underEl.style.transform).toBe("");
   });
 });

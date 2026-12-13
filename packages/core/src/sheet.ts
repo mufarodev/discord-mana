@@ -346,14 +346,23 @@ export function attachHorizontalDrawerDrag(
 }
 
 
+/**
+ * Critically damped spring for NavigationStack transitions (zeta = 1.0, zero overshoot, settles >99.4%
+ * in 360ms). Discord mobile's JS stack uses React Navigation's TransitionIOSSpec ({ mass: 3, stiffness: 1000,
+ * damping: 500 }) which relies on RN's pixel restDisplacementThreshold; in CSS linear() sampling, a critically
+ * damped 360ms spring reproduces the same crisp iOS/Discord native stack feel without stalling mid-screen.
+ */
 export const NAV_SPRING = {
-  mass: 3,
-  stiffness: 1000,
-  damping: 500,
-  duration: 380,
+  mass: 1,
+  stiffness: 400,
+  damping: 40,
+  duration: 360,
 } as const;
 
 export const NAV_SPRING_EASING = springEasing(NAV_SPRING);
+
+/** Discord mobile `CardStyleInterpolators.forHorizontalIOS` overlay scrim max opacity. */
+export const NAV_SCRIM_OPACITY = 0.07;
 
 export interface StackPopReleaseOptions {
   progress: number;
@@ -400,6 +409,21 @@ export function attachStackSwipeBack(
     return getComputedStyle(surface).direction === "rtl";
   };
 
+  const hasScrollableHorizontalAncestor = (target: HTMLElement | null, isRtlDir: boolean): boolean => {
+    let el = target;
+    while (el && el !== surface) {
+      if (el.scrollWidth > el.clientWidth + 1 && typeof getComputedStyle !== "undefined") {
+        const ox = getComputedStyle(el).overflowX;
+        if (ox === "auto" || ox === "scroll") {
+          // If the container can still scroll toward the start edge, let it handle the horizontal drag.
+          if (isRtlDir ? Math.abs(el.scrollLeft) > 0 : el.scrollLeft > 0) return true;
+        }
+      }
+      el = el.parentElement;
+    }
+    return false;
+  };
+
   const onPointerDown = (e: PointerEvent) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     if (!callbacks.canSwipeBack()) return;
@@ -409,6 +433,7 @@ export function attachStackSwipeBack(
     const rect = surface.getBoundingClientRect();
     const edgeDist = rtl ? rect.right - e.clientX : e.clientX - rect.left;
     if (edgeDist > edgeWidth) return;
+    if (hasScrollableHorizontalAncestor(target, rtl)) return;
 
     pointerId = e.pointerId;
     active = false;
@@ -483,21 +508,92 @@ export function attachStackSwipeBack(
 /**
  * Continue a released swipe-back from where the finger left the screen: the leaving screen starts at
  * `fromProgress` (0-1 of the width) and springs the rest of the way off-screen, carrying the release velocity.
- * Without this the exiting screen is mounted already at 100% and jumps.
+ * Calls `onDone` when the CSS transform transition completes (with a fallback timeout).
  */
 export function settleStackExit(
   node: HTMLElement,
-  opts: { fromProgress: number; velocityX?: number | undefined; width?: number | undefined; rtl?: boolean | undefined },
-): void {
-  if (node.dataset.settled) return;
+  opts: {
+    fromProgress: number;
+    velocityX?: number | undefined;
+    width?: number | undefined;
+    rtl?: boolean | undefined;
+    onDone?: (() => void) | undefined;
+  },
+): () => void {
+  if (node.dataset.settled) return () => {};
   node.dataset.settled = "true";
   const dir = opts.rtl ? -1 : 1;
   const width = Math.max(1, opts.width ?? node.getBoundingClientRect().width ?? 390);
-  const easing = springEasing({ ...NAV_SPRING, velocity: ((opts.velocityX ?? 0) * 1000) / width });
+  const remaining = Math.max(0.05, 1 - opts.fromProgress);
+  const remainingWidth = width * remaining;
+  // springEasing's `velocity` is speed away from target; positive velocityX moves toward exit (100%).
+  const velocityToward = ((opts.velocityX ?? 0) * 1000) / remainingWidth;
+  const easing = springEasing({ ...NAV_SPRING, velocity: -velocityToward });
   node.style.animation = "none";
   node.style.transition = "none";
   node.style.transform = `translateX(${dir * opts.fromProgress * 100}%)`;
   void node.getBoundingClientRect(); // commit the start position before transitioning
   node.style.transition = `transform ${NAV_SPRING.duration}ms ${easing}`;
   node.style.transform = `translateX(${dir * 100}%)`;
+
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    node.removeEventListener("transitionend", onEnd);
+    clearTimeout(timer);
+    opts.onDone?.();
+  };
+  const onEnd = (e: TransitionEvent) => {
+    if (e.target === node && e.propertyName === "transform") finish();
+  };
+  node.addEventListener("transitionend", onEnd);
+  const timer = setTimeout(finish, NAV_SPRING.duration + 60);
+  return () => {
+    finished = true;
+    node.removeEventListener("transitionend", onEnd);
+    clearTimeout(timer);
+  };
+}
+
+/**
+ * Continue the underlying screen's Discord/iOS `-30%` parallax return (`-30% * (1 - fromProgress)` -> `0%`)
+ * in lockstep with `settleStackExit`, using the exact same normalized release velocity and spring curve.
+ */
+export function settleStackReturn(
+  node: HTMLElement,
+  opts: {
+    fromProgress: number;
+    velocityX?: number | undefined;
+    width?: number | undefined;
+    rtl?: boolean | undefined;
+  },
+): () => void {
+  const dir = opts.rtl ? -1 : 1;
+  const width = Math.max(1, opts.width ?? node.getBoundingClientRect().width ?? 390);
+  const remaining = Math.max(0.05, 1 - opts.fromProgress);
+  const remainingWidth = width * remaining;
+  const velocityToward = ((opts.velocityX ?? 0) * 1000) / remainingWidth;
+  const easing = springEasing({ ...NAV_SPRING, velocity: -velocityToward });
+  node.style.transition = "none";
+  node.style.transform = `translateX(${dir * -30 * (1 - opts.fromProgress)}%)`;
+  void node.getBoundingClientRect();
+  node.style.transition = `transform ${NAV_SPRING.duration}ms ${easing}`;
+  node.style.transform = "translateX(0%)";
+
+  let cleaned = false;
+  const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
+    node.removeEventListener("transitionend", onEnd);
+    clearTimeout(timer);
+    node.style.transition = "";
+    node.style.transform = "";
+  };
+  const onEnd = (e: TransitionEvent) => {
+    if (e.target === node && e.propertyName === "transform") cleanup();
+  };
+  node.addEventListener("transitionend", onEnd);
+  const timer = setTimeout(cleanup, NAV_SPRING.duration + 60);
+  return cleanup;
 }

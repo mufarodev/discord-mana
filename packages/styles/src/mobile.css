@@ -1762,7 +1762,7 @@ button.mana-split-input-leading:active:not(:disabled) {
 }
 
 [data-mana-component="navigation-stack"] {
-  --mana-nav-spring: linear(0, 0.088, 0.251, 0.422, 0.573, 0.696, 0.791, 0.861, 0.911, 0.945, 0.968, 0.982, 0.991, 0.996, 0.998, 1);
+  --mana-nav-spring: linear(0, 0.084, 0.25, 0.422, 0.572, 0.692, 0.782, 0.849, 0.896, 0.929, 0.952, 0.968, 0.979, 0.986, 0.991, 1);
   --mana-nav-duration: 360ms;
   position: relative;
   width: 100%;
@@ -1869,7 +1869,7 @@ button.mana-split-input-leading:active:not(:disabled) {
 }
 
 [data-mana-component="navigator-screen"][data-layer="under"] > .mana-nav-screen-scrim {
-  opacity: 0.32;
+  opacity: 0.07;
 }
 
 [data-mana-component="navigator-screen"][data-swiping="true"] > .mana-nav-screen-scrim {

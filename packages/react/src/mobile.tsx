@@ -17,8 +17,10 @@ import {
   focusFirstOrContainer,
   focusLockStack,
   getTabbableElements,
+  NAV_SCRIM_OPACITY,
   NAV_SPRING,
   settleStackExit,
+  settleStackReturn,
   type SnapPoint,
 } from "@mana/core";
 import { Button, CloseButton, type ButtonVariant } from "./buttons";
@@ -1908,10 +1910,16 @@ export function NavigationStack({
 
   const [enteringKey, setEnteringKey] = useState<string | null>(null);
   const [exiting, setExiting] = useState<ExitingStackEntry | null>(null);
+  const [returning, setReturning] = useState<{
+    key: string;
+    fromProgress: number;
+    velocityX: number;
+  } | null>(null);
   const [swiping, setSwiping] = useState(false);
   const [swipeProgress, setSwipeProgress] = useState(0);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const screenNodesRef = useRef<Map<string, HTMLDivElement>>(new Map());
   const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stackRef = useRef(stack);
   stackRef.current = stack;
@@ -1924,13 +1932,27 @@ export function NavigationStack({
     [controlledStack, onStackChange],
   );
 
-  const scheduleClearExit = useCallback((ms = NAV_SPRING.duration) => {
-    if (exitTimerRef.current) clearTimeout(exitTimerRef.current);
-    exitTimerRef.current = setTimeout(() => {
-      setExiting(null);
+  const clearExit = useCallback((expectedKey?: string) => {
+    if (exitTimerRef.current) {
+      clearTimeout(exitTimerRef.current);
       exitTimerRef.current = null;
-    }, ms);
+    }
+    setExiting((prev) => {
+      if (expectedKey && prev?.entry.key !== expectedKey) return prev;
+      return null;
+    });
+    setReturning(null);
   }, []);
+
+  const scheduleClearExit = useCallback(
+    (key: string, ms = NAV_SPRING.duration + 60) => {
+      if (exitTimerRef.current) clearTimeout(exitTimerRef.current);
+      exitTimerRef.current = setTimeout(() => {
+        clearExit(key);
+      }, ms);
+    },
+    [clearExit],
+  );
 
   useEffect(() => {
     return () => {
@@ -1952,14 +1974,14 @@ export function NavigationStack({
         subtitle: options?.subtitle,
         presentation: options?.presentation,
       };
-      setExiting(null);
+      clearExit();
       setEnteringKey(entry.key);
       commitStack([...stackRef.current, entry]);
       if (syncHistory && typeof window !== "undefined") {
         window.history.pushState({ manaNavKey: entry.key }, "");
       }
     },
-    [commitStack, syncHistory],
+    [clearExit, commitStack, syncHistory],
   );
 
   const popInternal = useCallback(
@@ -1967,14 +1989,20 @@ export function NavigationStack({
       const curr = stackRef.current;
       if (curr.length <= 1) return;
       const popped = curr[curr.length - 1];
+      const nextTop = curr[curr.length - 2];
       setEnteringKey(null);
       setExiting({
         entry: popped,
         fromSwipeProgress: swipeMeta?.progress,
         swipeVelocityX: swipeMeta?.velocityX,
       });
+      setReturning(
+        swipeMeta && nextTop
+          ? { key: nextTop.key, fromProgress: swipeMeta.progress, velocityX: swipeMeta.velocityX }
+          : null,
+      );
       commitStack(curr.slice(0, -1));
-      scheduleClearExit(NAV_SPRING.duration);
+      scheduleClearExit(popped.key);
     },
     [commitStack, scheduleClearExit],
   );
@@ -1988,9 +2016,10 @@ export function NavigationStack({
     if (curr.length <= 1) return;
     const popped = curr[curr.length - 1];
     setEnteringKey(null);
+    setReturning(null);
     setExiting({ entry: popped });
     commitStack([curr[0]]);
-    scheduleClearExit(NAV_SPRING.duration);
+    scheduleClearExit(popped.key);
   }, [commitStack, scheduleClearExit]);
 
   const replace = useCallback(
@@ -2042,6 +2071,7 @@ export function NavigationStack({
       edgeWidth: gestureResponseDistance,
       onSwipeStart: () => {
         setEnteringKey(null);
+        setReturning(null);
         setSwiping(true);
       },
       onSwipeProgress: (p) => setSwipeProgress(p),
@@ -2054,6 +2084,47 @@ export function NavigationStack({
       },
     });
   }, [gestureEnabled, gestureResponseDistance, screens, popInternal]);
+
+  useLayoutEffect(() => {
+    if (!exiting) return;
+    const el = screenNodesRef.current.get(exiting.entry.key);
+    if (!el) return;
+    const key = exiting.entry.key;
+    const rtl =
+      rootRef.current && typeof getComputedStyle !== "undefined"
+        ? getComputedStyle(rootRef.current).direction === "rtl"
+        : false;
+    if (exiting.fromSwipeProgress !== undefined) {
+      return settleStackExit(el, {
+        fromProgress: exiting.fromSwipeProgress,
+        velocityX: exiting.swipeVelocityX,
+        width: rootRef.current?.getBoundingClientRect().width,
+        rtl,
+        onDone: () => clearExit(key),
+      });
+    }
+    const onAnimEnd = (e: AnimationEvent) => {
+      if (e.target === el) clearExit(key);
+    };
+    el.addEventListener("animationend", onAnimEnd);
+    return () => el.removeEventListener("animationend", onAnimEnd);
+  }, [exiting, clearExit]);
+
+  useLayoutEffect(() => {
+    if (!returning) return;
+    const el = screenNodesRef.current.get(returning.key);
+    if (!el) return;
+    const rtl =
+      rootRef.current && typeof getComputedStyle !== "undefined"
+        ? getComputedStyle(rootRef.current).direction === "rtl"
+        : false;
+    return settleStackReturn(el, {
+      fromProgress: returning.fromProgress,
+      velocityX: returning.velocityX,
+      width: rootRef.current?.getBoundingClientRect().width,
+      rtl,
+    });
+  }, [returning]);
 
   const ctxValue: NavigationStackContextValue = {
     stack,
@@ -2069,7 +2140,6 @@ export function NavigationStack({
     entry: NavigationStackEntry,
     layer: "top" | "under" | "hidden" | "exiting",
     index: number,
-    exitingMeta?: ExitingStackEntry,
   ) => {
     const cfg = screens[entry.id];
     if (!cfg) return null;
@@ -2078,7 +2148,7 @@ export function NavigationStack({
     const resolvedTitle = entry.title ?? (typeof cfg.title === "function" ? cfg.title(params) : cfg.title);
     const resolvedSubtitle = entry.subtitle ?? (typeof cfg.subtitle === "function" ? cfg.subtitle(params) : cfg.subtitle);
     const resolvedTrailing = typeof cfg.headerTrailing === "function" ? cfg.headerTrailing(params) : cfg.headerTrailing;
-    const canGoBack = index > 0;
+    const canGoBack = layer === "exiting" || index > 0;
     const customHeader =
       typeof cfg.header === "function" ? cfg.header({ entry, pop, canGoBack }) : cfg.header;
 
@@ -2092,7 +2162,7 @@ export function NavigationStack({
       screenStyle = { transform: `translateX(${swipeProgress * 100}%)` };
     } else if (isSwipingUnder) {
       screenStyle = { transform: `translateX(${-30 * (1 - swipeProgress)}%)` };
-      scrimStyle = { opacity: Math.max(0, (1 - swipeProgress) * 0.32) };
+      scrimStyle = { opacity: Math.max(0, (1 - swipeProgress) * NAV_SCRIM_OPACITY) };
     }
 
     const isEntering = layer === "top" && enteringKey === entry.key && index > 0;
@@ -2109,22 +2179,14 @@ export function NavigationStack({
         headerBordered={cfg.headerBordered}
         headerTrailing={resolvedTrailing}
         canGoBack={canGoBack}
-        onBack={pop}
-        ref={
-          layer === "exiting" && exitingMeta?.fromSwipeProgress !== undefined
-            ? (el: HTMLDivElement | null) => {
-                if (el)
-                  settleStackExit(el, {
-                    fromProgress: exitingMeta.fromSwipeProgress ?? 0,
-                    velocityX: exitingMeta.swipeVelocityX,
-                    width: rootRef.current?.getBoundingClientRect().width,
-                  });
-              }
-            : undefined
-        }
+        onBack={layer === "exiting" ? undefined : pop}
+        ref={(el: HTMLDivElement | null) => {
+          if (el) screenNodesRef.current.set(entry.key, el);
+          else screenNodesRef.current.delete(entry.key);
+        }}
         data-layer={layer}
         data-entering={isEntering ? "true" : undefined}
-        data-has-shadow={index > 0 && presentation === "card" ? "true" : undefined}
+        data-has-shadow={(index > 0 || layer === "exiting") && presentation === "card" ? "true" : undefined}
         data-under-presentation={layer === "under" ? topPresentation : undefined}
         data-swiping={isSwipingTop || isSwipingUnder ? "true" : undefined}
         style={screenStyle}
@@ -2136,6 +2198,10 @@ export function NavigationStack({
     );
   };
 
+  // Keep the exiting screen in the same keyed list so React preserves the DOM subtree
+  // (no frame flash or scroll reset on finger lift).
+  const renderedEntries = exiting ? [...stack, exiting.entry] : stack;
+
   return (
     <NavigationStackContext.Provider value={ctxValue}>
       <div
@@ -2144,13 +2210,17 @@ export function NavigationStack({
         data-swiping={swiping ? "true" : undefined}
         className={className}
       >
-        {stack.map((entry, idx) => {
-          const isTop = idx === stack.length - 1;
-          const isUnder = idx === stack.length - 2;
-          const layer = isTop ? "top" : isUnder ? "under" : "hidden";
+        {renderedEntries.map((entry, idx) => {
+          const isExiting = exiting !== null && entry.key === exiting.entry.key;
+          const layer = isExiting
+            ? "exiting"
+            : idx === stack.length - 1
+              ? "top"
+              : idx === stack.length - 2
+                ? "under"
+                : "hidden";
           return renderScreenEntry(entry, layer, idx);
         })}
-        {exiting && renderScreenEntry(exiting.entry, "exiting", stack.length, exiting)}
       </div>
     </NavigationStackContext.Provider>
   );

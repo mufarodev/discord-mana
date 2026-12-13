@@ -203,10 +203,13 @@ describe("Mana Mobile Web React components", () => {
     expect(screens[0].getAttribute("data-layer")).toBe("under");
     expect(screens[1].getAttribute("data-layer")).toBe("top");
     expect(screens[1].getAttribute("data-has-shadow")).toBe("true");
+    const topNodeBeforePop = screens[1];
 
     fireEvent.click(screen.getByLabelText("Back"));
     const afterPop = container.querySelectorAll('[data-mana-component="navigator-screen"]');
     expect(afterPop[0].getAttribute("data-layer")).toBe("top");
     expect(afterPop[1].getAttribute("data-layer")).toBe("exiting");
+    // Exiting screen must reuse the exact same DOM node (no remount/flash on pop).
+    expect(afterPop[1]).toBe(topNodeBeforePop);
   });
 });

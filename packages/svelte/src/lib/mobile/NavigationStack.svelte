@@ -1,6 +1,13 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { attachStackSwipeBack, cx, NAV_SPRING, settleStackExit } from "@mana/core";
+  import {
+    attachStackSwipeBack,
+    cx,
+    NAV_SCRIM_OPACITY,
+    NAV_SPRING,
+    settleStackExit,
+    settleStackReturn,
+  } from "@mana/core";
   import NavigatorHeader from "./NavigatorHeader.svelte";
   import {
     setNavigationStackContext,
@@ -45,18 +52,36 @@
   ]);
 
   let enteringKey = $state<string | null>(null);
-  let exiting = $state<{ entry: NavigationStackEntry; fromProgress?: number | undefined; velocityX?: number | undefined } | null>(null);
+  let exiting = $state<{
+    entry: NavigationStackEntry;
+    fromProgress?: number | undefined;
+    velocityX?: number | undefined;
+  } | null>(null);
+  let returning = $state<{
+    key: string;
+    fromProgress: number;
+    velocityX: number;
+  } | null>(null);
   let swiping = $state(false);
   let swipeProgress = $state(0);
   let rootEl = $state<HTMLDivElement | null>(null);
   let exitTimer: ReturnType<typeof setTimeout> | null = null;
 
-  function scheduleClearExit() {
+  function clearExit(expectedKey?: string) {
+    if (expectedKey && exiting?.entry.key !== expectedKey) return;
+    if (exitTimer) {
+      clearTimeout(exitTimer);
+      exitTimer = null;
+    }
+    exiting = null;
+    returning = null;
+  }
+
+  function scheduleClearExit(key: string) {
     if (exitTimer) clearTimeout(exitTimer);
     exitTimer = setTimeout(() => {
-      exiting = null;
-      exitTimer = null;
-    }, NAV_SPRING.duration);
+      clearExit(key);
+    }, NAV_SPRING.duration + 60);
   }
 
   function push<P = Record<string, unknown>>(
@@ -72,7 +97,7 @@
       subtitle: options?.subtitle,
       presentation: options?.presentation,
     };
-    exiting = null;
+    clearExit();
     enteringKey = entry.key;
     stack = [...stack, entry];
     if (syncHistory && typeof window !== "undefined") {
@@ -83,10 +108,15 @@
   function popInternal(swipe?: { progress: number; velocityX: number }) {
     if (stack.length <= 1) return;
     const popped = stack[stack.length - 1];
+    const nextTop = stack[stack.length - 2];
     enteringKey = null;
     exiting = { entry: popped, fromProgress: swipe?.progress, velocityX: swipe?.velocityX };
+    returning =
+      swipe && nextTop
+        ? { key: nextTop.key, fromProgress: swipe.progress, velocityX: swipe.velocityX }
+        : null;
     stack = stack.slice(0, -1);
-    scheduleClearExit();
+    scheduleClearExit(popped.key);
   }
 
   function pop() {
@@ -97,9 +127,10 @@
     if (stack.length <= 1) return;
     const popped = stack[stack.length - 1];
     enteringKey = null;
+    returning = null;
     exiting = { entry: popped };
     stack = [stack[0]];
-    scheduleClearExit();
+    scheduleClearExit(popped.key);
   }
 
   function replace<P = Record<string, unknown>>(
@@ -140,6 +171,10 @@
     stack[stack.length - 1]?.presentation ?? "card",
   );
 
+  // Keep the exiting screen in the same keyed #each list so Svelte preserves the DOM subtree
+  // (no frame flash or scroll reset on finger lift).
+  let renderedEntries = $derived(exiting ? [...stack, exiting.entry] : stack);
+
   $effect(() => {
     if (!rootEl || !gestureEnabled) return;
     return attachStackSwipeBack(rootEl, {
@@ -148,6 +183,7 @@
       edgeWidth: gestureResponseDistance,
       onSwipeStart: () => {
         enteringKey = null;
+        returning = null;
         swiping = true;
       },
       onSwipeProgress: (p) => {
@@ -175,15 +211,69 @@
     return getComputedStyle(rootEl).direction === "rtl";
   }
 
-  /** Starts the leaving screen where the finger released it and springs it off (see core `settleStackExit`). */
-  function settleExit(node: HTMLElement, item: { fromProgress?: number | undefined; velocityX?: number | undefined }) {
-    if (item.fromProgress === undefined) return;
-    settleStackExit(node, {
-      fromProgress: item.fromProgress,
-      velocityX: item.velocityX ?? 0,
-      width: rootEl?.getBoundingClientRect().width,
-      rtl: isRtl(),
-    });
+  interface TransitionParams {
+    exiting: { entry: NavigationStackEntry; fromProgress?: number | undefined; velocityX?: number | undefined } | null;
+    returning: { key: string; fromProgress: number; velocityX: number } | null;
+  }
+
+  /**
+   * Drives swipe-release transitions on the existing DOM nodes (no remount):
+   * - Exiting card continues from `fromProgress` off-screen with release velocity.
+   * - Returning under-card glides from `-30% * (1 - fromProgress)` to `0%` in lockstep.
+   */
+  function manageScreenTransition(node: HTMLElement, initial: TransitionParams) {
+    let cleanupExit: (() => void) | null = null;
+    let cleanupReturn: (() => void) | null = null;
+    let activeReturnKey: string | null = null;
+
+    function apply(params: TransitionParams) {
+      if (params.exiting) {
+        if (params.exiting.fromProgress !== undefined) {
+          const key = params.exiting.entry.key;
+          cleanupExit?.();
+          cleanupExit = settleStackExit(node, {
+            fromProgress: params.exiting.fromProgress,
+            velocityX: params.exiting.velocityX ?? 0,
+            width: rootEl?.getBoundingClientRect().width,
+            rtl: isRtl(),
+            onDone: () => clearExit(key),
+          });
+        } else if (!cleanupExit) {
+          const key = params.exiting.entry.key;
+          const onAnimEnd = (e: AnimationEvent) => {
+            if (e.target === node) clearExit(key);
+          };
+          node.addEventListener("animationend", onAnimEnd);
+          cleanupExit = () => node.removeEventListener("animationend", onAnimEnd);
+        }
+      }
+
+      if (params.returning && activeReturnKey !== params.returning.key) {
+        activeReturnKey = params.returning.key;
+        cleanupReturn?.();
+        cleanupReturn = settleStackReturn(node, {
+          fromProgress: params.returning.fromProgress,
+          velocityX: params.returning.velocityX,
+          width: rootEl?.getBoundingClientRect().width,
+          rtl: isRtl(),
+        });
+      } else if (!params.returning && activeReturnKey !== null) {
+        activeReturnKey = null;
+        cleanupReturn?.();
+        cleanupReturn = null;
+      }
+    }
+
+    apply(initial);
+    return {
+      update(next: TransitionParams) {
+        apply(next);
+      },
+      destroy() {
+        cleanupExit?.();
+        cleanupReturn?.();
+      },
+    };
   }
 </script>
 
@@ -193,17 +283,25 @@
   data-swiping={swiping ? "true" : undefined}
   class={cx(className)}
 >
-  {#each stack as entry, idx (entry.key)}
-    {@const layer = idx === stack.length - 1 ? "top" : idx === stack.length - 2 ? "under" : "hidden"}
+  {#each renderedEntries as entry, idx (entry.key)}
+    {@const isExiting = exiting !== null && entry.key === exiting.entry.key}
+    {@const layer = isExiting
+      ? "exiting"
+      : idx === stack.length - 1
+        ? "top"
+        : idx === stack.length - 2
+          ? "under"
+          : "hidden"}
     {@const pres = entry.presentation ?? "card"}
     {@const isSwipingTop = swiping && layer === "top"}
     {@const isSwipingUnder = swiping && layer === "under"}
+    {@const showHeader = Boolean(entry.title || entry.subtitle || idx > 0 || isExiting)}
     <div
       data-mana-component="navigator-screen"
       data-presentation={pres}
       data-layer={layer}
       data-entering={layer === "top" && enteringKey === entry.key && idx > 0 ? "true" : undefined}
-      data-has-shadow={idx > 0 && pres === "card" ? "true" : undefined}
+      data-has-shadow={(idx > 0 || isExiting) && pres === "card" ? "true" : undefined}
       data-under-presentation={layer === "under" ? topPresentation : undefined}
       data-swiping={isSwipingTop || isSwipingUnder ? "true" : undefined}
       aria-hidden={layer !== "top" ? "true" : undefined}
@@ -212,14 +310,18 @@
         : isSwipingUnder
           ? `translateX(${(isRtl() ? 30 : -30) * (1 - swipeProgress)}%)`
           : undefined}
+      use:manageScreenTransition={{
+        exiting: isExiting ? exiting : null,
+        returning: !isExiting && returning?.key === entry.key ? returning : null,
+      }}
     >
-      {#if entry.title || entry.subtitle || idx > 0}
+      {#if showHeader}
         <NavigatorHeader
           title={entry.title}
           subtitle={entry.subtitle}
           bordered
           leadingAction={pres === "modal" ? "close" : "back"}
-          onback={idx > 0 ? pop : undefined}
+          onback={idx > 0 && !isExiting ? pop : undefined}
         />
       {/if}
       <div class="mana-nav-screen-body">
@@ -228,33 +330,10 @@
       {#if layer === "under"}
         <div
           class="mana-nav-screen-scrim"
-          style:opacity={isSwipingUnder ? Math.max(0, (1 - swipeProgress) * 0.32) : undefined}
+          style:opacity={isSwipingUnder ? Math.max(0, (1 - swipeProgress) * NAV_SCRIM_OPACITY) : undefined}
           aria-hidden="true"
         ></div>
       {/if}
     </div>
   {/each}
-
-  {#if exiting}
-    {@const pres = exiting.entry.presentation ?? "card"}
-    <div
-      data-mana-component="navigator-screen"
-      data-presentation={pres}
-      data-layer="exiting"
-      aria-hidden="true"
-      use:settleExit={exiting}
-    >
-      {#if exiting.entry.title || exiting.entry.subtitle}
-        <NavigatorHeader
-          title={exiting.entry.title}
-          subtitle={exiting.entry.subtitle}
-          bordered
-          leadingAction={pres === "modal" ? "close" : "back"}
-        />
-      {/if}
-      <div class="mana-nav-screen-body">
-        {@render screen(exiting.entry, ctx)}
-      </div>
-    </div>
-  {/if}
 </div>
